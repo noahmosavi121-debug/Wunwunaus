@@ -189,3 +189,13 @@ html[data-hub-theme="rgb"] body {
   pointer-events: none;
   z-index: 9998;
 }
+
+#nh-viz-canvas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  pointer-events: none;
+  z-index: 3;
+}

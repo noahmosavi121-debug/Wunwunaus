@@ -373,19 +373,7 @@ function obfuscateNav(text) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const blockedHostnames = ["gointerstellar.app"];
 
-  
-
-  // The AdSense account is tied to gointerstellar.app, so forks and mirrors must not serve
-  // it. The tabs page never carried the loader either.
-  if (window.location.hostname === "gointerstellar.app" && !document.getElementById("frame-container")) {
-    const ads = document.createElement("script");
-    ads.async = true;
-    ads.crossOrigin = "anonymous";
-    ads.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6840529569014734";
-    document.head.appendChild(ads);
-  }
 
   const nav = document.querySelector(".nav-bar");
 
@@ -393,8 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const html = `
       <div id="icon-container">
         <a class="nh-brand" href="/home">
-          <span class="nh-logo-orb">NH</span>
-          <span class="nh-brand-text">Noah’s Hub</span>
+          <span class="nh-logo-orb">H₂</span>
+          <span class="nh-brand-text">Hydrogen</span>
         </a>
       </div>
       <div class="nav-bar-right">
@@ -471,6 +459,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const storedMode = store.get("backgroundMode");
   const legacyCustom = storedMode === "custom" || (!storedMode && savedBackgroundImage && savedBackgroundImage !== "none");
   const backgroundMode = legacyCustom ? "default" : storedMode || (savedBackgroundImage === "none" ? "none" : "gradient");
+  if (store.get("backgroundImageMode") == null) store.set("backgroundImageMode", "all");
+  if (store.get("backgroundKey") == null) store.set("backgroundKey", "minecraft-blue-night");
   const storedImageMode = store.get("backgroundImageMode");
   const imageMode = legacyCustom || storedImageMode === "custom" ? "custom" : storedImageMode === "all" ? "all" : "none";
   const backgroundBlur = Math.max(0, Math.min(100, Number(store.get("backgroundBlur")) || 0));
@@ -570,9 +560,11 @@ document.addEventListener("DOMContentLoaded", () => {
   window.applyCursorEffects();
 });
 
+document.addEventListener('DOMContentLoaded', () => {
 // --- Noah's Hub Themes, Starfield & Quick Settings ---
 (() => {
   const HUB_THEMES = [
+    { id: "hydrogen", name: "Hydrogen Core", accent: "#00e5ff", bg: "radial-gradient(circle at 20% 20%, #0b1e3b 0%, #050918 60%, #02040a 100%)" },
     { id: "cosmic", name: "Cosmic Cyan", accent: "#38bdf8", bg: "radial-gradient(circle at 20% 20%, #0f172a 0%, #05070e 60%, #020308 100%)" },
     { id: "violet", name: "Shadow Violet", accent: "#a855f7", bg: "radial-gradient(circle at 25% 20%, #1e1035 0%, #090514 60%, #04020a 100%)" },
     { id: "crimson", name: "Crimson Inferno", accent: "#f43f5e", bg: "radial-gradient(circle at 20% 20%, #2a0a14 0%, #0d0407 60%, #050203 100%)" },
@@ -607,43 +599,166 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.style.setProperty("--nh-blur", px);
   }
 
-  applyHubTheme(localStorage.getItem("nh-theme") || "cosmic");
+  applyHubTheme(localStorage.getItem("nh-theme") || "hydrogen");
   applyBlur(localStorage.getItem("nh-blur") || "medium");
 
-  // Starfield Canvas
+  // Cosmic VFX Engine (Constellations, Shooting Stars, Fireflies, Matrix, Click Shockwaves)
   const canvas = document.createElement("canvas");
   canvas.id = "nh-starfield";
   document.body.prepend(canvas);
   const ctx = canvas.getContext("2d");
-  let stars = [];
-  let starOn = localStorage.getItem("nh-stars") !== "0";
+  let vfxMode = localStorage.getItem("nh-vfx") || "constellation";
+  if (localStorage.getItem("nh-stars") === "0" && !localStorage.getItem("nh-vfx")) vfxMode = "off";
+
+  let stars = [], meteors = [], ripples = [], matrixCols = [];
+  let mouse = { x: -9999, y: -9999 };
+
+  window.addEventListener("pointermove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  }, { passive: true });
+
+  window.addEventListener("pointerdown", (e) => {
+    if (vfxMode === "off") return;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--nh-accent").trim() || "#38bdf8";
+    ripples.push({ x: e.clientX, y: e.clientY, r: 4, alpha: 0.75, color: accent });
+  }, { passive: true });
 
   function resizeStars() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    stars = Array.from({ length: 75 }, () => ({
+    stars = Array.from({ length: 85 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 1.7 + 0.4,
-      vy: Math.random() * 0.35 + 0.1,
-      a: Math.random() * 0.7 + 0.2,
+      r: Math.random() * 1.9 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -(Math.random() * 0.35 + 0.08),
+      a: Math.random() * 0.65 + 0.25,
+      phase: Math.random() * Math.PI * 2,
     }));
+    const cols = Math.floor(canvas.width / 22);
+    matrixCols = Array.from({ length: cols }, () => Math.random() * canvas.height);
   }
   resizeStars();
   window.addEventListener("resize", resizeStars);
 
+  function spawnMeteor() {
+    if (meteors.length > 4) return;
+    meteors.push({
+      x: Math.random() * canvas.width * 1.2,
+      y: -20,
+      vx: -(Math.random() * 6 + 7),
+      vy: Math.random() * 4 + 5,
+      len: Math.random() * 90 + 60,
+      alpha: 1,
+    });
+  }
+
   function drawStars() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (starOn) {
-      for (const s of stars) {
-        s.y -= s.vy;
-        if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
-        ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--nh-accent").trim() || "#38bdf8";
+
+    if (vfxMode === "matrix") {
+      ctx.fillStyle = "rgba(2, 6, 18, 0.16)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = accent;
+      ctx.font = "14px monospace";
+      for (let i = 0; i < matrixCols.length; i++) {
+        const ch = String.fromCharCode(0x30A0 + Math.floor(Math.random() * 96));
+        ctx.fillText(ch, i * 22, matrixCols[i]);
+        if (matrixCols[i] > canvas.height && Math.random() > 0.975) matrixCols[i] = 0;
+        else matrixCols[i] += 16;
+      }
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (vfxMode === "constellation" || vfxMode === "meteor") {
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += 0.03;
+        if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
+        if (s.x < -5) s.x = canvas.width + 5;
+        if (s.x > canvas.width + 5) s.x = -5;
+
+        const tw = s.a * (0.7 + 0.3 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255,255,255,${tw})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
+
+        if (vfxMode === "constellation") {
+          const mdx = s.x - mouse.x, mdy = s.y - mouse.y;
+          const mdist = Math.hypot(mdx, mdy);
+          if (mdist < 145) {
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - mdist / 145) * 0.48;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          for (let j = i + 1; j < stars.length; j++) {
+            const s2 = stars[j];
+            const dist = Math.hypot(s.x - s2.x, s.y - s2.y);
+            if (dist < 105) {
+              ctx.strokeStyle = `rgba(255,255,255,${(1 - dist / 105) * 0.14})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(s2.x, s2.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      const meteorChance = vfxMode === "meteor" ? 0.07 : 0.014;
+      if (Math.random() < meteorChance) spawnMeteor();
+
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.alpha -= 0.015;
+        if (m.alpha <= 0) { meteors.splice(i, 1); continue; }
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 6, m.y - m.vy * 6);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.3, accent);
+        grad.addColorStop(1, "transparent");
+        ctx.save();
+        ctx.globalAlpha = m.alpha;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6);
+        ctx.stroke();
+        ctx.restore();
       }
     }
+
+    // Click shockwave ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 4.2;
+      rp.alpha -= 0.025;
+      if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = rp.alpha;
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 2;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = rp.color;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     requestAnimationFrame(drawStars);
   }
   drawStars();
@@ -677,16 +792,19 @@ document.addEventListener("DOMContentLoaded", () => {
   drawer.className = "nh-drawer hidden";
   drawer.innerHTML = `
     <div class="nh-drawer-head">
-      <strong>✨ Noah’s Hub Studio</strong>
+      <strong>⚛️ Hydrogen Studio</strong>
       <button type="button" id="nh-drawer-close" class="nh-close-btn">✕</button>
     </div>
     <div class="nh-sec-label">Themes</div>
     <div class="nh-theme-grid" id="nh-theme-grid"></div>
     <div class="nh-sec-label">Visuals & Audio</div>
     <div class="nh-row-btns">
-      <button type="button" id="nh-toggle-stars" class="nh-pill">⭐ Starfield: ${starOn ? "ON" : "OFF"}</button>
+      <button type="button" id="nh-toggle-stars" class="nh-pill">🌌 VFX: ${vfxMode}</button>
+      <button type="button" id="nh-blue-night-btn" class="nh-pill">🌃 Blue Night BG</button>
       <button type="button" id="nh-toggle-synth" class="nh-pill">🎵 Space Hum: OFF</button>
       <button type="button" id="nh-toggle-cursor" class="nh-pill">✨ Cursor Glow: ON</button>
+      <button type="button" id="nh-toggle-beat" class="nh-pill">🥁 Chill Beat: OFF</button>
+      <button type="button" id="nh-toggle-keys" class="nh-pill">⌨️ Mech Keys: OFF</button>
     </div>
     <div class="nh-sec-label">Glass Blur</div>
     <div class="nh-row-btns">
@@ -726,10 +844,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   drawer.querySelector("#nh-drawer-close").addEventListener("click", () => drawer.classList.add("hidden"));
+  const VFX_MODES = ["constellation", "meteor", "matrix", "off"];
   drawer.querySelector("#nh-toggle-stars").addEventListener("click", (e) => {
-    starOn = !starOn;
-    localStorage.setItem("nh-stars", starOn ? "1" : "0");
-    e.currentTarget.textContent = `⭐ Starfield: ${starOn ? "ON" : "OFF"}`;
+    const idx = (VFX_MODES.indexOf(vfxMode) + 1) % VFX_MODES.length;
+    vfxMode = VFX_MODES[idx];
+    localStorage.setItem("nh-vfx", vfxMode);
+    e.currentTarget.textContent = `🌌 VFX: ${vfxMode}`;
+  });
+  drawer.querySelector("#nh-blue-night-btn")?.addEventListener("click", () => {
+    store.set("backgroundImageMode", "all");
+    store.set("backgroundKey", "minecraft-blue-night");
+    document.body.dataset.customBackground = "true";
+    document.body.style.setProperty("--custom-background-image", "url('/assets/media/background/minecraft-blue-night.webp')");
   });
   let synthOn = false;
   drawer.querySelector("#nh-toggle-synth").addEventListener("click", (e) => {
@@ -830,3 +956,119 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.appendChild(s);
   document.getElementById("nh-cmd-btn")?.addEventListener("click", () => window.openNoahsPalette?.());
 })();
+
+// --- Hydrogen Audio Visualizer, Chill Beat Loop & Mech Keys ---
+(() => {
+  let mechKeys = localStorage.getItem("nh-mech-keys") === "1";
+  let keyAc = null;
+  const keyBtn = document.getElementById("nh-toggle-keys");
+  if (keyBtn) {
+    keyBtn.textContent = `⌨️ Mech Keys: ${mechKeys ? "ON" : "OFF"}`;
+    keyBtn.addEventListener("click", () => {
+      mechKeys = !mechKeys;
+      localStorage.setItem("nh-mech-keys", mechKeys ? "1" : "0");
+      keyBtn.textContent = `⌨️ Mech Keys: ${mechKeys ? "ON" : "OFF"}`;
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!mechKeys || e.repeat) return;
+    try {
+      keyAc = keyAc || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = keyAc.createOscillator();
+      const gain = keyAc.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(e.key === "Backspace" ? 210 : e.key === " " ? 170 : 310 + Math.random() * 70, keyAc.currentTime);
+      gain.gain.setValueAtTime(0.055, keyAc.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, keyAc.currentTime + 0.045);
+      osc.connect(gain);
+      gain.connect(keyAc.destination);
+      osc.start();
+      osc.stop(keyAc.currentTime + 0.05);
+    } catch {}
+  }, { passive: true });
+
+  // Live Neon Audio Visualizer + Chill Beat Loop
+  const vCanvas = document.createElement("canvas");
+  vCanvas.id = "nh-viz-canvas";
+  document.body.appendChild(vCanvas);
+  const vCtx = vCanvas.getContext("2d");
+  const resizeViz = () => { vCanvas.width = window.innerWidth; vCanvas.height = 90; };
+  resizeViz();
+  window.addEventListener("resize", resizeViz);
+
+  let beatOn = false, beatAc = null, beatTimer = null, analyser = null, dataArr = null;
+  const beatBtn = document.getElementById("nh-toggle-beat");
+
+  function playKick(ac, dest) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(135, ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(38, ac.currentTime + 0.16);
+    g.gain.setValueAtTime(0.22, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.22);
+    o.connect(g); g.connect(dest); o.start(); o.stop(ac.currentTime + 0.23);
+  }
+  function playHat(ac, dest) {
+    const buf = ac.createBuffer(1, ac.sampleRate * 0.05, ac.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = "highpass"; f.frequency.value = 6500;
+    g.gain.setValueAtTime(0.04, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.045);
+    src.connect(f); f.connect(g); g.connect(dest); src.start();
+  }
+  function playChord(ac, dest, freq) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.045, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.65);
+    o.connect(g); g.connect(dest); o.start(); o.stop(ac.currentTime + 0.66);
+  }
+
+  beatBtn?.addEventListener("click", () => {
+    beatOn = !beatOn;
+    beatBtn.textContent = `🥁 Chill Beat: ${beatOn ? "ON" : "OFF"}`;
+    if (beatOn) {
+      beatAc = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = beatAc.createAnalyser();
+      analyser.fftSize = 64;
+      dataArr = new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(beatAc.destination);
+      let step = 0;
+      const notes = [220, 261.63, 196, 246.94];
+      beatTimer = setInterval(() => {
+        if (!beatOn || !beatAc) return;
+        if (step % 4 === 0) playKick(beatAc, analyser);
+        if (step % 2 === 1) playHat(beatAc, analyser);
+        if (step % 8 === 0) playChord(beatAc, analyser, notes[(step / 8) % notes.length]);
+        step++;
+      }, 240);
+    } else {
+      clearInterval(beatTimer);
+      try { beatAc?.close(); } catch {}
+      beatAc = null; analyser = null;
+    }
+  });
+
+  function drawViz() {
+    vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+    if (beatOn && analyser && dataArr) {
+      analyser.getByteFrequencyData(dataArr);
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--nh-accent").trim() || "#00e5ff";
+      const bars = dataArr.length;
+      const w = vCanvas.width / bars;
+      vCtx.fillStyle = accent;
+      for (let i = 0; i < bars; i++) {
+        const h = (dataArr[i] / 255) * 78;
+        vCtx.globalAlpha = 0.55;
+        vCtx.fillRect(i * w + 2, vCanvas.height - h, Math.max(2, w - 4), h);
+      }
+      vCtx.globalAlpha = 1;
+    }
+    requestAnimationFrame(drawViz);
+  }
+  drawViz();
+})();
+
+});

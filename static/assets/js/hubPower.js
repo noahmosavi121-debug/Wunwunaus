@@ -180,7 +180,7 @@
       b.querySelector("#prof-dl").addEventListener("click", () => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([exportData()], { type: "application/json" }));
-        a.download = "noahs-hub-profile.json";
+        a.download = "hydrogen-profile.json";
         a.click();
       });
       b.querySelector("#prof-copy").addEventListener("click", () => {
@@ -258,7 +258,7 @@
         }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
-        a.download = "noahs-hub-game-saves.json";
+        a.download = "hydrogen-game-saves.json";
         a.click();
       });
       b.querySelector("#gs-imp").addEventListener("click", () => {

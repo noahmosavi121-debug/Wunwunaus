@@ -305,3 +305,11 @@
   .hub-bento-row { grid-template-columns: 1fr; }
   .dock-item span { display: none; }
 }
+
+body.center[data-custom-background="true"] {
+  background: rgba(4, 10, 26, 0.36) !important;
+}
+.hub-bento-card, .hub-shortcut {
+  transform-style: preserve-3d;
+  will-change: transform;
+}

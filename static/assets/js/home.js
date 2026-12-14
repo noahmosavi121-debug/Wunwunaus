@@ -55,7 +55,7 @@ if (!inFrame && !navigator.userAgent.includes("Firefox") && store.get("ab") === 
 }
 
 const SplashT = [
-  "Welcome to Noah's Hub",
+  "Welcome to Hydrogen",
   "Fast, clean & unblocked",
   "Live Chat • Casino • Arcade • Proxy",
   "Real people only in Chat",
@@ -138,7 +138,7 @@ document.getElementById("about-blank-button")?.addEventListener("click", openHom
 (function buildHeading() {
   const heading = document.querySelector("h1.title");
   if (!heading) return;
-  heading.textContent = "Noah’s Hub";
+  heading.textContent = "Hydrogen";
 })();
 
 (function initHomeWidgets() {
@@ -180,3 +180,60 @@ document.getElementById("about-blank-button")?.addEventListener("click", openHom
 })();
 
 document.getElementById("blob-launch-button")?.addEventListener("click", () => window.launchNoahsBlob?.());
+
+document.querySelectorAll(".hub-bento-card").forEach((card) => {
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+    card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.transform = "";
+  });
+});
+
+// Live FPS HUD & 25m Focus Timer
+(() => {
+  const fpsEl = document.getElementById("hub-fps");
+  if (fpsEl) {
+    let frames = 0, last = performance.now();
+    const tickFps = (now) => {
+      frames++;
+      if (now - last >= 1000) {
+        fpsEl.textContent = `${Math.round((frames * 1000) / (now - last))} FPS`;
+        frames = 0;
+        last = now;
+      }
+      requestAnimationFrame(tickFps);
+    };
+    requestAnimationFrame(tickFps);
+  }
+
+  const timerEl = document.getElementById("hub-timer");
+  if (timerEl) {
+    let secs = 25 * 60, running = false, iv = null;
+    const render = () => {
+      const m = String(Math.floor(secs / 60)).padStart(2, "0");
+      const s = String(secs % 60).padStart(2, "0");
+      timerEl.textContent = `${running ? "⏸️" : "⏱️"} ${m}:${s}`;
+    };
+    timerEl.addEventListener("click", () => {
+      running = !running;
+      if (running && !iv) {
+        iv = setInterval(() => {
+          if (!running) return;
+          if (secs > 0) secs--;
+          else { running = false; clearInterval(iv); iv = null; }
+          render();
+        }, 1000);
+      }
+      render();
+    });
+    timerEl.addEventListener("dblclick", () => {
+      running = false;
+      secs = 25 * 60;
+      render();
+    });
+  }
+})();
