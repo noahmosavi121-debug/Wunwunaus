@@ -1,0 +1,191 @@
+:root {
+  --nh-accent: #38bdf8;
+  --nh-bg: radial-gradient(circle at 20% 20%, #0f172a 0%, #05070e 60%, #020308 100%);
+  --nh-blur: 18px;
+}
+
+#nh-starfield {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nav-bar {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  height: 58px;
+  padding: 0 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(var(--nh-blur));
+  -webkit-backdrop-filter: blur(var(--nh-blur));
+  border-radius: 999px;
+  z-index: 100;
+}
+
+.nh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #f8fafc;
+  font-family: "Inter", sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.nh-logo-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #05070e;
+  background: var(--nh-accent);
+  box-shadow: 0 0 16px var(--nh-accent);
+  transition: transform 0.2s ease;
+}
+
+.nh-brand:hover .nh-logo-orb {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.nav-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav-bar-right .navbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.nav-bar-right .navbar-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--nh-accent);
+  color: #fff;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--nh-accent) 45%, transparent);
+}
+
+.nh-lock-btn {
+  color: #fca5a5 !important;
+}
+.nh-lock-btn:hover {
+  border-color: #f43f5e !important;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.45) !important;
+}
+
+.navbar-link:hover > .settings-icon {
+  animation: spin 0.5s ease;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Studio Drawer */
+.nh-drawer {
+  position: fixed;
+  top: 80px;
+  right: 18px;
+  z-index: 120;
+  width: 310px;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 16px;
+  color: #f8fafc;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "Inter", sans-serif;
+}
+.nh-drawer.hidden { display: none !important; }
+.nh-drawer-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.nh-close-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+.nh-sec-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; font-weight: 700; margin-top: 4px; }
+.nh-theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nh-theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nh-theme-chip:hover { border-color: var(--nh-accent); }
+.nh-swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.nh-row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.nh-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nh-pill:hover { border-color: var(--nh-accent); }
+
+html[data-hub-theme="rgb"] body {
+  animation: nhRgbShift 8s linear infinite;
+}
+@keyframes nhRgbShift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .nh-brand-text { display: none; }
+  .nav-bar-right .navbar-link span { display: none; }
+  .nav-bar-right .navbar-link { padding: 7px 10px; }
+}
+
+#nh-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}

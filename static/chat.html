@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" id="tab-favicon" href="/assets/media/favicon/thesaurus.png" />
+  <title id="page-title">Synonyms and Antonyms of Words | Thesaurus.com</title>
+  <link rel="stylesheet" href="/assets/css/global.css" />
+  <link rel="stylesheet" href="/assets/css/nav.css" />
+  <link rel="stylesheet" href="/assets/css/chat.css" />
+  <script src="/assets/js/storage.js"></script>
+  <script src="/assets/js/main.js"></script>
+  <script src="/assets/js/vendor.js"></script>
+  <script defer src="/assets/js/search.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+  <div class="nav-bar"></div>
+
+  <!-- AUTH OVERLAY -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active">Log In</button>
+        <button type="button" id="tab-register" class="auth-tab">Sign Up</button>
+      </div>
+      <h2 id="auth-heading">Welcome Back</h2>
+      <p class="auth-sub">Real people only — pick a unique username and password.</p>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-username" type="text" maxlength="20" placeholder="Username (2-20 chars)" required autocomplete="username" />
+        <input id="auth-password" type="password" placeholder="Password" required autocomplete="current-password" />
+        <div id="auth-setup-extra" class="auth-setup-extra hidden">
+          <div class="auth-color-row">
+            <span>Avatar Color:</span>
+            <div id="auth-color-picker" class="color-dots"></div>
+          </div>
+          <label class="pfp-upload-btn">
+            <i class="fa-solid fa-image"></i> Upload Custom PFP (optional)
+            <input id="auth-pfp-input" type="file" accept="image/*" hidden />
+          </label>
+          <img id="auth-pfp-preview" class="pfp-preview hidden" alt="PFP preview" />
+        </div>
+        <div id="auth-error" class="auth-error"></div>
+        <button type="submit" id="auth-submit" class="circle-pill-btn primary-btn">Log In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN CHAT SHELL -->
+  <div id="chat-app" class="chat-app hidden">
+    <!-- TOP UTILITY BAR -->
+    <header class="chat-topbar">
+      <div class="topbar-left">
+        <div class="currency-wrapper">
+          <button type="button" id="currency-toggle" class="circle-pill-btn">
+            <i class="fa-solid fa-coins"></i>
+            <span id="top-coins-short">0</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div id="currency-drawer" class="currency-drawer hidden">
+            <div class="curr-row"><span>🪙 Coins</span><strong id="curr-coins">0</strong></div>
+            <div class="curr-row"><span>💎 Gems</span><strong id="curr-gems">0</strong></div>
+            <div class="curr-row"><span>🌀 Void Coins</span><strong id="curr-void">0</strong></div>
+            <div class="curr-row"><span>⚡ Multiplier</span><strong id="curr-mult">1x</strong></div>
+            <div class="curr-row"><span>🍀 Luck</span><strong id="curr-luck">+0%</strong></div>
+            <button type="button" id="btn-convert-void" class="mini-btn">Convert 1,000 Gems → 1 Void</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-open-dms" class="circle-pill-btn badge-host" title="DMs & Group Chats">
+          <i class="fa-solid fa-envelope"></i>
+          <span>DMs</span>
+          <span id="dm-unread-badge" class="unread-badge hidden">0</span>
+        </button>
+
+        <button type="button" id="btn-open-friends" class="circle-pill-btn badge-host" title="Friends">
+          <i class="fa-solid fa-user-group"></i>
+          <span>Friends</span>
+          <span id="friend-req-badge" class="unread-badge hidden">0</span>
+        </button>
+
+        <button type="button" id="btn-open-vc" class="circle-pill-btn" title="Voice & Video Channel">
+          <i class="fa-solid fa-headset"></i>
+          <span>VC</span>
+          <span id="vc-count-pill" class="mini-pill">0</span>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <button type="button" id="btn-open-bp" class="bp-big-btn" title="Season Battle Pass">
+          <i class="fa-solid fa-trophy"></i>
+          <div>
+            <strong>BATTLE PASS</strong>
+            <small id="bp-mini-tier">Tier 0</small>
+          </div>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="circle-icon-btn" data-modal="modal-shop" title="Shop"><i class="fa-solid fa-store"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-rng" title="Lucky Roll RNG"><i class="fa-solid fa-dice-d20"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-pets" title="Pets & Trading Plaza"><i class="fa-solid fa-paw"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-casino" title="Casino"><i class="fa-solid fa-clover"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-arcade" title="Arcade Games"><i class="fa-solid fa-gamepad"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-quests" title="Daily & Quests"><i class="fa-solid fa-scroll"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-leaderboard" title="Leaderboards"><i class="fa-solid fa-ranking-star"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-stats" title="Profile & Stats"><i class="fa-solid fa-chart-line"></i></button>
+        <button type="button" class="circle-icon-btn" data-modal="modal-bg" title="Chat Background & PFP"><i class="fa-solid fa-palette"></i></button>
+        <button type="button" id="btn-logout" class="circle-icon-btn danger" title="Log Out"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </header>
+
+    <div class="chat-body">
+      <!-- LEFT SIDEBAR -->
+      <aside class="chat-sidebar">
+        <section class="side-card">
+          <div class="side-header">
+            <span>Channels</span>
+            <button type="button" id="btn-add-channel" class="mini-icon-btn hidden" title="Create Channel"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div id="channel-list" class="channel-list"></div>
+        </section>
+
+        <section class="side-card side-users">
+          <div class="side-header">
+            <span>People</span>
+            <span id="presence-counts" class="presence-pill">0 on / 0 off</span>
+          </div>
+          <div id="user-list" class="user-list"></div>
+        </section>
+      </aside>
+
+      <!-- MAIN CHAT PANEL -->
+      <main id="chat-main-bg" class="chat-main">
+        <div class="chat-channel-bar">
+          <div class="channel-title-wrap">
+            <span id="active-channel-name">#general</span>
+            <span id="active-channel-lock" class="lock-pill hidden"><i class="fa-solid fa-lock"></i> Staff Only</span>
+            <span id="luck-boost-pill" class="boost-pill hidden"><i class="fa-solid fa-clover"></i> 2x Server Luck!</span>
+          </div>
+          <div class="channel-actions">
+            <button type="button" id="btn-lock-channel" class="mini-btn hidden">Lock/Unlock</button>
+            <button type="button" id="btn-del-channel" class="mini-btn danger hidden">Delete</button>
+            <span id="ws-status-dot" class="ws-dot" title="Connected"></span>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <div id="typing-bar" class="typing-bar">
+          <span id="typing-bubbles" class="typing-bubbles hidden"><span></span><span></span><span></span></span>
+          <span id="typing-text"></span>
+        </div>
+
+        <div id="reply-preview" class="reply-preview hidden">
+          <span id="reply-preview-text"></span>
+          <button type="button" id="reply-cancel" class="mini-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div id="image-preview-bar" class="reply-preview hidden">
+          <img id="chat-img-preview" alt="upload preview" />
+          <button type="button" id="img-cancel" class="mini-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <form id="chat-form" class="chat-input-bar">
+          <label class="circle-icon-btn" title="Upload Image">
+            <i class="fa-solid fa-image"></i>
+            <input id="chat-image-input" type="file" accept="image/*" hidden />
+          </label>
+          <input id="chat-input" type="text" maxlength="600" placeholder="Message #general... (type /help for commands)" autocomplete="off" />
+          <button type="submit" class="circle-pill-btn primary-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <!-- SHOP MODAL -->
+    <div id="modal-shop" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-store"></i> Noah’s Hub Shop</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="m-tab active" data-shop="effects">Name Effects</button>
+        <button type="button" class="m-tab" data-shop="tags">Tags (Max 2)</button>
+        <button type="button" class="m-tab" data-shop="gems">💎 Gem Shop</button>
+        <button type="button" class="m-tab" data-shop="void">🌀 Void Shop</button>
+      </div>
+      <div id="shop-content" class="modal-scroll grid-cards"></div>
+    </div>
+
+    <!-- RNG MODAL -->
+    <div id="modal-rng" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-dice-d20"></i> Lucky Roll (10 Coins)</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="rng-controls">
+        <button type="button" id="btn-rng-roll" class="circle-pill-btn primary-btn">🎲 Roll (10 Coins)</button>
+        <button type="button" id="btn-rng-unlock" class="circle-pill-btn">🔓 Unlock Auto & Quick Roll (500 Coins)</button>
+        <label class="toggle-chip hidden" id="wrap-auto-roll"><input type="checkbox" id="chk-auto-roll" /> Auto Roll</label>
+        <label class="toggle-chip hidden" id="wrap-quick-roll"><input type="checkbox" id="chk-quick-roll" /> Quick Roll</label>
+      </div>
+      <div id="rng-result-box" class="rng-result-box">Roll to test your luck! (0.1% GAMBLER title)</div>
+      <div id="rng-table-list" class="modal-scroll grid-cards"></div>
+    </div>
+
+    <!-- PETS & TRADING PLAZA -->
+    <div id="modal-pets" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-paw"></i> Pets, Eggs & Trading Plaza</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="m-tab active" data-pets="eggs">🥚 Hatch Eggs</button>
+        <button type="button" class="m-tab" data-pets="inv">🐾 My Pets (Max 3 Equipped)</button>
+        <button type="button" class="m-tab" data-pets="plaza">🤝 Trading Plaza</button>
+      </div>
+      <div id="pets-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- CASINO -->
+    <div id="modal-casino" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-clover"></i> Casino</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="m-tab active" data-casino="blackjack">🃏 Blackjack</button>
+        <button type="button" class="m-tab" data-casino="plinko">🟣 Plinko</button>
+        <button type="button" class="m-tab" data-casino="horses">🐎 Horse Racing</button>
+        <button type="button" class="m-tab" data-casino="coinflip">🪙 Coin Flip</button>
+      </div>
+      <div id="casino-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- ARCADE -->
+    <div id="modal-arcade" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-gamepad"></i> Arcade (Earn Coins, Gems & Tags!)</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="m-tab active" data-arcade="dino">🦖 Dino Overdrive</button>
+        <button type="button" class="m-tab" data-arcade="mines">💣 Minesweeper</button>
+        <button type="button" class="m-tab" data-arcade="snake">🐍 Snake</button>
+        <button type="button" class="m-tab" data-arcade="2048">🔢 2048</button>
+        <button type="button" class="m-tab" data-arcade="aim">⚡ Aim Reflex</button>
+      </div>
+      <div id="arcade-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- BATTLE PASS -->
+    <div id="modal-bp" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-trophy"></i> Monthly Battle Pass</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="bp-header-bar" class="bp-header-bar"></div>
+      <div id="bp-tiers-list" class="modal-scroll bp-tiers-list"></div>
+    </div>
+
+    <!-- DAILY & QUESTS -->
+    <div id="modal-quests" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-scroll"></i> Daily Rewards & Quests</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="quests-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- LEADERBOARDS -->
+    <div id="modal-leaderboard" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-ranking-star"></i> Leaderboards</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="leaderboard-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- STATS & TITLES -->
+    <div id="modal-stats" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-chart-line"></i> Stats & Titles</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="stats-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- BACKGROUND & PFP CUSTOMIZER -->
+    <div id="modal-bg" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-palette"></i> Personalize Chat & PFP</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="bg-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- DMs & GROUP CHATS -->
+    <div id="modal-dms" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-envelope"></i> Direct Messages & Groups</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dms-content" class="dm-layout"></div>
+    </div>
+
+    <!-- FRIENDS -->
+    <div id="modal-friends" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-group"></i> Friends</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="friends-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- VC CHANNEL -->
+    <div id="modal-vc" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-headset"></i> Voice, Camera & Screen Share</h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="vc-content" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- INCOMING / ACTIVE 1-ON-1 CALL POPUP -->
+  <div id="call-popup" class="call-popup hidden">
+    <div class="call-popup-card">
+      <div id="call-popup-info" class="call-popup-info"></div>
+      <div id="call-video-grid" class="call-video-grid hidden">
+        <video id="call-remote-video" autoplay playsinline></video>
+        <video id="call-local-video" autoplay playsinline muted></video>
+      </div>
+      <div id="call-popup-actions" class="call-popup-actions"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/chatGames.js"></script>
+  <script src="/assets/js/chatWebrtc.js"></script>
+  <script src="/assets/js/chat.js"></script>
+  <script src="/assets/js/analytics.js"></script>
+</body>
+
+</html>
