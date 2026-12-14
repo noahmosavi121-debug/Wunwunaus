@@ -237,3 +237,189 @@ document.querySelectorAll(".hub-bento-card").forEach((card) => {
     });
   }
 })();
+
+(() => {
+  const sel = document.getElementById("home-engine-select");
+  if (!sel || !window.store) return;
+  const cur = store.get("engine") || "https://search.brave.com/search?q=";
+  if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+  sel.addEventListener("change", () => store.set("engine", sel.value));
+})();
+
+// Greeting & Custom Shortcuts Manager
+(() => {
+  const greetEl = document.getElementById("hub-greeting");
+  if (greetEl) {
+    const h = new Date().getHours();
+    greetEl.textContent = h < 12 ? "☀️ Good Morning" : h < 18 ? "⚡ Good Afternoon" : "🌙 Good Night";
+  }
+
+  const wrap = document.querySelector(".hub-shortcuts");
+  const addBtn = document.getElementById("hub-add-shortcut");
+  if (!wrap || !addBtn) return;
+
+  function loadCustom() {
+    try { return JSON.parse(localStorage.getItem("nh-custom-shortcuts") || "[]"); } catch { return []; }
+  }
+  function saveCustom(list) {
+    localStorage.setItem("nh-custom-shortcuts", JSON.stringify(list));
+  }
+  function renderCustom() {
+    wrap.querySelectorAll(".hub-shortcut-custom").forEach(el => el.remove());
+    const list = loadCustom();
+    list.forEach((item, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hub-shortcut hub-shortcut-custom";
+      b.title = `${item.name} (Right-click to remove)`;
+      b.innerHTML = `<i class="fa-solid fa-globe"></i><span></span>`;
+      b.querySelector("span").textContent = item.name;
+      b.addEventListener("click", () => {
+        if (typeof go === "function") go(item.url);
+        else window.open(item.url, "_blank");
+      });
+      b.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (confirm(`Remove "${item.name}" shortcut?`)) {
+          const next = loadCustom();
+          next.splice(idx, 1);
+          saveCustom(next);
+          renderCustom();
+        }
+      });
+      wrap.insertBefore(b, addBtn);
+    });
+  }
+  renderCustom();
+
+  addBtn.addEventListener("click", () => {
+    const name = prompt("Shortcut name (e.g., Coolmath):");
+    if (!name || !name.trim()) return;
+    let url = prompt("Website URL (e.g., https://coolmathgames.com):");
+    if (!url || !url.trim()) return;
+    url = url.trim();
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    const list = loadCustom();
+    list.push({ name: name.trim().slice(0, 14), url });
+    saveCustom(list);
+    renderCustom();
+  });
+})();
+
+// Live Seconds Clock, Date, Personalized Greeting, Battery HUD & Home Mini Arcade
+(() => {
+  const clockEl = document.getElementById("hub-clock");
+  const dateEl = document.getElementById("hub-date");
+  const heroGreet = document.getElementById("hub-hero-greeting");
+
+  function getUsername() {
+    try {
+      const saved = localStorage.getItem("nh-display-name");
+      if (saved) return saved;
+      const chatRaw = localStorage.getItem("chat_user") || localStorage.getItem("username");
+      if (chatRaw) {
+        if (chatRaw.startsWith("{")) {
+          const parsed = JSON.parse(chatRaw);
+          if (parsed.username) return parsed.username;
+        } else {
+          return chatRaw;
+        }
+      }
+    } catch {}
+    return "Guest";
+  }
+
+  function updateTimeAndGreeting() {
+    const now = new Date();
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    }
+    if (heroGreet) {
+      const h = now.getHours();
+      const part = h < 5 ? "Good Night" : h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : h < 21 ? "Good Evening" : "Good Night";
+      const icon = h < 5 ? "🌙" : h < 12 ? "☀️" : h < 17 ? "⚡" : h < 21 ? "🌆" : "🌙";
+      const uname = getUsername();
+      heroGreet.innerHTML = `${icon} ${part}, <span id="hub-username"></span>!`;
+      heroGreet.querySelector("#hub-username").textContent = uname;
+    }
+  }
+  updateTimeAndGreeting();
+  setInterval(updateTimeAndGreeting, 1000);
+
+  heroGreet?.addEventListener("click", () => {
+    const cur = getUsername();
+    const next = prompt("Enter your display name for Hydrogen OS:", cur === "Guest" ? "" : cur);
+    if (next !== null) {
+      const clean = next.trim().slice(0, 24);
+      if (clean) localStorage.setItem("nh-display-name", clean);
+      else localStorage.removeItem("nh-display-name");
+      updateTimeAndGreeting();
+    }
+  });
+
+  // Live Battery HUD (when supported)
+  const batEl = document.getElementById("hub-battery");
+  if (batEl && navigator.getBattery) {
+    navigator.getBattery().then((bat) => {
+      const renderBat = () => {
+        batEl.style.display = "inline-flex";
+        batEl.textContent = `${bat.charging ? "⚡" : "🔋"} ${Math.round(bat.level * 100)}%`;
+      };
+      renderBat();
+      bat.addEventListener("levelchange", renderBat);
+      bat.addEventListener("chargingchange", renderBat);
+    }).catch(() => {});
+  }
+
+  // Home Mini Arcade (Reaction Test, Coin Flip, d20)
+  const reactBtn = document.getElementById("hub-react-btn");
+  const flipBtn = document.getElementById("hub-flip-btn");
+  const diceBtn = document.getElementById("hub-dice-btn");
+  const miniOut = document.getElementById("hub-mini-out");
+
+  let reactState = "idle", reactStart = 0, reactTimer = null;
+  reactBtn?.addEventListener("click", () => {
+    if (reactState === "idle") {
+      reactState = "wait";
+      reactBtn.textContent = "⏳ Wait for green...";
+      reactBtn.style.borderColor = "#f59e0b";
+      miniOut.textContent = "Hold steady... click when it turns green!";
+      reactTimer = setTimeout(() => {
+        reactState = "go";
+        reactStart = performance.now();
+        reactBtn.textContent = "🟢 CLICK NOW!";
+        reactBtn.style.background = "#22c55e";
+        reactBtn.style.color = "#052e16";
+      }, 1200 + Math.random() * 2200);
+    } else if (reactState === "wait") {
+      clearTimeout(reactTimer);
+      reactState = "idle";
+      reactBtn.textContent = "🎯 Reaction Test";
+      reactBtn.style.borderColor = "";
+      miniOut.textContent = "Too early! Try again.";
+    } else if (reactState === "go") {
+      const ms = Math.round(performance.now() - reactStart);
+      reactState = "idle";
+      reactBtn.textContent = "🎯 Reaction Test";
+      reactBtn.style.background = "";
+      reactBtn.style.color = "";
+      reactBtn.style.borderColor = "";
+      const best = Number(localStorage.getItem("nh-best-react") || 9999);
+      if (ms < best) localStorage.setItem("nh-best-react", String(ms));
+      miniOut.textContent = `⚡ ${ms} ms! (Best: ${Math.min(ms, best)} ms)`;
+    }
+  });
+
+  flipBtn?.addEventListener("click", () => {
+    const res = Math.random() < 0.5 ? "HEADS 👑" : "TAILS 🦅";
+    miniOut.textContent = `Coin Flip: ${res}`;
+  });
+
+  diceBtn?.addEventListener("click", () => {
+    const r = Math.floor(Math.random() * 20) + 1;
+    miniOut.textContent = r === 20 ? "🎲 NAT 20! 🔥" : r === 1 ? "🎲 Nat 1... 💀" : `🎲 Rolled a ${r} / 20`;
+  });
+})();

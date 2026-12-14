@@ -313,3 +313,52 @@ body.center[data-custom-background="true"] {
   transform-style: preserve-3d;
   will-change: transform;
 }
+
+.hub-engine-select {
+  background: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  margin-left: 8px;
+}
+.hub-engine-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.hub-hero-greeting {
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.hub-hero-greeting:hover {
+  border-color: var(--nh-accent);
+  transform: translateY(-1px);
+}
+#hub-username {
+  color: var(--nh-accent);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--nh-accent) 60%, transparent);
+}
+.hub-bento-row {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+}
+.hub-mini-out {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  font-weight: 600;
+  min-height: 20px;
+}

@@ -621,3 +621,11 @@ if (navigator.userAgent.includes("Chrome")) {
     navigator.keyboard.lock(["Escape"]);
   });
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sel = document.getElementById("tabs-engine-select");
+  if (!sel || !window.store) return;
+  const cur = store.get("engine") || "https://search.brave.com/search?q=";
+  if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
+  sel.addEventListener("change", () => store.set("engine", sel.value));
+});

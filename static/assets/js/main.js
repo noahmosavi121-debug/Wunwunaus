@@ -392,6 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <a class="navbar-link" href="/./settings"><i class="fa-solid fa-gear navbar-icon settings-icon"></i><span>${obfuscateNav("Settings")}</span></a>
         <button type="button" id="nh-cmd-btn" class="navbar-link nh-nav-btn" title="Command Palette (Ctrl+K)"><i class="fa-solid fa-terminal"></i><span>⌘K</span></button>
         <button type="button" id="nh-theme-btn" class="navbar-link nh-nav-btn" title="Themes & Quick Settings"><i class="fa-solid fa-palette"></i><span>Themes</span></button>
+        <button type="button" id="nh-term-btn" class="navbar-link nh-nav-btn" title="Hydrogen Terminal (Alt+T)"><i class="fa-solid fa-code"></i></button>
         <button type="button" id="nh-fs-btn" class="navbar-link nh-nav-btn" title="Toggle Fullscreen"><i class="fa-solid fa-expand"></i></button>
         <button type="button" id="nh-lock-btn" class="navbar-link nh-nav-btn nh-lock-btn" title="Lock Back to Calculator"><i class="fa-solid fa-calculator"></i><span>Lock</span></button>
       </div>`;
@@ -797,6 +798,10 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
     <div class="nh-sec-label">Themes</div>
     <div class="nh-theme-grid" id="nh-theme-grid"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span style="font-size:12px;color:#cbd5e1;font-weight:600;">Custom Accent</span>
+      <input type="color" id="nh-custom-accent" value="#00e5ff" style="width:42px;height:26px;border:none;border-radius:8px;background:transparent;cursor:pointer;">
+    </div>
     <div class="nh-sec-label">Visuals & Audio</div>
     <div class="nh-row-btns">
       <button type="button" id="nh-toggle-stars" class="nh-pill">🌌 VFX: ${vfxMode}</button>
@@ -812,6 +817,14 @@ document.addEventListener('DOMContentLoaded', () => {
       <button type="button" class="nh-pill" data-blur="medium">Medium</button>
       <button type="button" class="nh-pill" data-blur="ultra">Ultra</button>
     </div>
+    <div class="nh-sec-label">Wallpaper Brightness</div>
+    <input type="range" id="nh-bg-dim" min="0.2" max="1.2" step="0.05" value="1" style="width:100%;accent-color:var(--nh-accent);cursor:pointer;">
+    <div class="nh-row-btns">
+      <button type="button" id="nh-party-btn" class="nh-pill">🎉 Confetti Burst</button>
+      <button type="button" id="nh-open-term" class="nh-pill">💻 Terminal (Alt+T)</button>
+    </div>
+    <div class="nh-sec-label">Search Engine</div>
+    <div class="nh-row-btns" id="nh-engine-presets"></div>
     <div class="nh-sec-label">1-Click Tab Cloak</div>
     <div class="nh-row-btns" id="nh-cloak-presets"></div>
   `;
@@ -825,6 +838,30 @@ document.addEventListener('DOMContentLoaded', () => {
     b.innerHTML = `<span class="nh-swatch" style="background:${t.accent}"></span>${t.name}`;
     b.addEventListener("click", () => applyHubTheme(t.id));
     tGrid.appendChild(b);
+  }
+
+  const ENGINE_PRESETS = [
+    { name: "Brave", url: "https://search.brave.com/search?q=" },
+    { name: "Google", url: "https://www.google.com/search?q=" },
+    { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=" },
+    { name: "Bing", url: "https://www.bing.com/search?q=" },
+    { name: "Startpage", url: "https://www.startpage.com/sp/search?query=" },
+    { name: "Yahoo", url: "https://search.yahoo.com/search?p=" },
+  ];
+  const eWrap = drawer.querySelector("#nh-engine-presets");
+  for (const ep of ENGINE_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nh-pill";
+    b.textContent = ep.name;
+    b.addEventListener("click", () => {
+      store.set("engine", ep.url);
+      ["home-engine-select", "tabs-engine-select"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = ep.url;
+      });
+    });
+    eWrap?.appendChild(b);
   }
 
   const cWrap = drawer.querySelector("#nh-cloak-presets");
@@ -1071,4 +1108,176 @@ document.addEventListener('DOMContentLoaded', () => {
   drawViz();
 })();
 
+});
+
+// --- Hydrogen Confetti Cannon, Wallpaper Brightness & Mini-Terminal (Alt+T) ---
+document.addEventListener("DOMContentLoaded", () => {
+  // Wallpaper Brightness
+  const dimSlider = document.getElementById("nh-bg-dim");
+  const savedDim = localStorage.getItem("nh-bg-dim") || "1";
+  document.documentElement.style.setProperty("--nh-bg-bright", savedDim);
+  if (dimSlider) {
+    dimSlider.value = savedDim;
+    dimSlider.addEventListener("input", () => {
+      localStorage.setItem("nh-bg-dim", dimSlider.value);
+      document.documentElement.style.setProperty("--nh-bg-bright", dimSlider.value);
+    });
+  }
+
+  // Confetti Cannon
+  function fireConfetti() {
+    const c = document.createElement("canvas");
+    c.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99999;";
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d");
+    const colors = ["#00e5ff", "#a855f7", "#f43f5e", "#34d399", "#facc15", "#ffffff"];
+    const pieces = Array.from({ length: 120 }, () => ({
+      x: c.width / 2 + (Math.random() - 0.5) * 160,
+      y: c.height * 0.55,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -(Math.random() * 14 + 6),
+      w: Math.random() * 9 + 5,
+      h: Math.random() * 6 + 4,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 14,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      let alive = false;
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.38;
+        p.rot += p.vr;
+        if (p.y < c.height + 30) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      frame++;
+      if (alive && frame < 180) requestAnimationFrame(tick);
+      else c.remove();
+    }
+    tick();
+  }
+  window.fireHydrogenConfetti = fireConfetti;
+  document.getElementById("nh-party-btn")?.addEventListener("click", fireConfetti);
+
+  // Hydrogen Mini-Terminal (Alt+T)
+  const term = document.createElement("div");
+  term.id = "nh-terminal";
+  term.className = "nh-terminal hidden";
+  term.innerHTML = `
+    <div class="nh-term-head">
+      <span>⚛️ Hydrogen OS Terminal</span>
+      <button type="button" id="nh-term-close" class="nh-close-btn">✕</button>
+    </div>
+    <div id="nh-term-out" class="nh-term-out">Type <b>help</b> for commands. Press <b>Alt+T</b> to toggle.</div>
+    <form id="nh-term-form" class="nh-term-form">
+      <span class="nh-term-prompt">hydrogen&gt;</span>
+      <input id="nh-term-in" type="text" autocomplete="off" placeholder="help, neofetch, party, matrix, go youtube.com..." />
+    </form>
+  `;
+  document.body.appendChild(term);
+
+  const tOut = term.querySelector("#nh-term-out");
+  const tIn = term.querySelector("#nh-term-in");
+  const toggleTerm = () => {
+    term.classList.toggle("hidden");
+    if (!term.classList.contains("hidden")) tIn.focus();
+  };
+  document.getElementById("nh-term-btn")?.addEventListener("click", toggleTerm);
+  document.getElementById("nh-open-term")?.addEventListener("click", toggleTerm);
+  term.querySelector("#nh-term-close")?.addEventListener("click", () => term.classList.add("hidden"));
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.key.toLowerCase() === "t") {
+      e.preventDefault();
+      toggleTerm();
+    }
+  });
+
+  function logTerm(html) {
+    const line = document.createElement("div");
+    line.innerHTML = html;
+    tOut.appendChild(line);
+    tOut.scrollTop = tOut.scrollHeight;
+  }
+
+  term.querySelector("#nh-term-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = tIn.value.trim();
+    if (!raw) return;
+    tIn.value = "";
+    logTerm(`<span style="color:var(--nh-accent)">hydrogen&gt;</span> ${raw.replace(/</g, "&lt;")}`);
+    const [cmd, ...rest] = raw.split(/\s+/);
+    const arg = rest.join(" ");
+    switch (cmd.toLowerCase()) {
+      case "help":
+        logTerm("Commands: <b>neofetch</b>, <b>party</b>, <b>matrix</b>, <b>roll</b>, <b>go &lt;url&gt;</b>, <b>clear</b>");
+        break;
+      case "neofetch":
+        logTerm(`<b>Hydrogen OS v2</b> | Screen: ${innerWidth}x${innerHeight} | Theme: ${localStorage.getItem("nh-theme") || "hydrogen"} | VFX: ${localStorage.getItem("nh-vfx") || "constellation"}`);
+        break;
+      case "party":
+        fireConfetti();
+        logTerm("🎉 Confetti launched!");
+        break;
+      case "matrix":
+        localStorage.setItem("nh-vfx", "matrix");
+        logTerm("🟢 Matrix VFX enabled (refresh or cycle VFX in Studio to switch).");
+        location.reload();
+        break;
+      case "roll":
+        logTerm(`🎲 Rolled: <b>${Math.floor(Math.random() * 100) + 1}</b> / 100`);
+        break;
+      case "go":
+        if (!arg) logTerm("Usage: go &lt;url&gt;");
+        else if (typeof go === "function") go(arg);
+        else location.href = "/home";
+        break;
+      case "clear":
+        tOut.innerHTML = "";
+        break;
+      default:
+        logTerm(`Unknown command: ${cmd}. Type <b>help</b>.`);
+    }
+  });
+});
+
+// --- Custom Accent Color Picker & Double-Click Neon Starburst ---
+document.addEventListener("DOMContentLoaded", () => {
+  const picker = document.getElementById("nh-custom-accent");
+  const savedAccent = localStorage.getItem("nh-custom-accent");
+  if (savedAccent) {
+    document.documentElement.style.setProperty("--nh-accent", savedAccent);
+    if (picker) picker.value = savedAccent;
+  }
+  picker?.addEventListener("input", () => {
+    localStorage.setItem("nh-custom-accent", picker.value);
+    document.documentElement.style.setProperty("--nh-accent", picker.value);
+  });
+
+  window.addEventListener("dblclick", (e) => {
+    if (["INPUT", "TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName)) return;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--nh-accent").trim() || "#00e5ff";
+    for (let i = 0; i < 14; i++) {
+      const dot = document.createElement("div");
+      const ang = (Math.PI * 2 * i) / 14;
+      const dist = 35 + Math.random() * 45;
+      dot.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:6px;height:6px;border-radius:50%;background:${accent};box-shadow:0 0 10px ${accent};pointer-events:none;z-index:99999;transition:transform 0.55s cubic-bezier(.16,1,.3,1),opacity 0.55s ease;`;
+      document.body.appendChild(dot);
+      requestAnimationFrame(() => {
+        dot.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) scale(0.2)`;
+        dot.style.opacity = "0";
+      });
+      setTimeout(() => dot.remove(), 580);
+    }
+  });
 });
