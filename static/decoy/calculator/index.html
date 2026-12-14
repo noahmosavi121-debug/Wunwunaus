@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCalc — School Scientific Calculator</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 18px; color: #1e40af; }
+    .sub { font-size: 13px; color: #64748b; }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .calc-wrap {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .display {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    .expr {
+      font-size: 13px;
+      color: #64748b;
+      min-height: 18px;
+      word-break: break-all;
+    }
+    .value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      height: 52px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    button:hover { background: #e2e8f0; }
+    button:active { transform: scale(0.97); }
+    .op { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .op:hover { background: #dbeafe; }
+    .eq { background: #2563eb; color: #ffffff; border-color: #2563eb; grid-column: span 2; }
+    .eq:hover { background: #1d4ed8; }
+    .clr { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .clr:hover { background: #fee2e2; }
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">EduCalc Scientific</div>
+    <div class="sub">Algebra • Geometry • Homework Helper</div>
+  </header>
+  <main>
+    <div class="calc-wrap">
+      <div class="display">
+        <div class="expr" id="expr"></div>
+        <div class="value" id="val">0</div>
+      </div>
+      <div class="grid">
+        <button type="button" class="clr" data-act="clear">C</button>
+        <button type="button" class="op" data-act="back">⌫</button>
+        <button type="button" class="op" data-val="%">%</button>
+        <button type="button" class="op" data-val="/">÷</button>
+
+        <button type="button" data-val="7">7</button>
+        <button type="button" data-val="8">8</button>
+        <button type="button" data-val="9">9</button>
+        <button type="button" class="op" data-val="*">×</button>
+
+        <button type="button" data-val="4">4</button>
+        <button type="button" data-val="5">5</button>
+        <button type="button" data-val="6">6</button>
+        <button type="button" class="op" data-val="-">−</button>
+
+        <button type="button" data-val="1">1</button>
+        <button type="button" data-val="2">2</button>
+        <button type="button" data-val="3">3</button>
+        <button type="button" class="op" id="btn-plus" data-val="+">+</button>
+
+        <button type="button" data-val="0">0</button>
+        <button type="button" data-val=".">.</button>
+        <button type="button" class="eq" data-act="eq">=</button>
+      </div>
+    </div>
+  </main>
+  <footer>EduCalc © 2026 • Classroom Math Tools</footer>
+
+  <script>
+    (() => {
+      const exprEl = document.getElementById("expr");
+      const valEl = document.getElementById("val");
+      let expr = "";
+      let plusClicks = 0;
+
+      function render(out) {
+        exprEl.textContent = expr;
+        valEl.textContent = out !== undefined ? String(out) : (expr || "0");
+      }
+
+      async function unlockHub() {
+        try {
+          const body = new URLSearchParams({ trigger: "+++" });
+          const res = await fetch("/login/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body.toString(),
+          });
+          if (res.ok) {
+            window.location.replace("/");
+          }
+        } catch {}
+      }
+
+      document.querySelectorAll(".grid button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.id === "btn-plus") {
+            plusClicks++;
+            if (plusClicks >= 3) {
+              plusClicks = 0;
+              unlockHub();
+              return;
+            }
+          } else {
+            plusClicks = 0;
+          }
+
+          const act = btn.dataset.act;
+          const v = btn.dataset.val;
+          if (act === "clear") {
+            expr = "";
+            render("0");
+          } else if (act === "back") {
+            expr = expr.slice(0, -1);
+            render();
+          } else if (act === "eq") {
+            if (!expr) return;
+            try {
+              const safe = expr.replace(/[^0-9+\-*/.%() ]/g, "");
+              const result = Function(`"use strict"; return (${safe})`)();
+              render(Number.isFinite(result) ? result : "Error");
+              expr = Number.isFinite(result) ? String(result) : "";
+            } catch {
+              render("Error");
+              expr = "";
+            }
+          } else if (v) {
+            expr += v;
+            render();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
