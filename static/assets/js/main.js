@@ -389,6 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <a class="navbar-link" href="/./games"><i class="fa-solid fa-gamepad navbar-icon"></i><span>${obfuscateNav("Games")}</span></a>
         <a class="navbar-link" href="/./apps"><i class="fa-solid fa-border-all navbar-icon"></i><span>${obfuscateNav("Apps")}</span></a>
         <a class="navbar-link" href="/./chat"><i class="fa-solid fa-comments navbar-icon"></i><span>${obfuscateNav("Chat")}</span></a>
+        <a class="navbar-link" href="/./ai"><i class="fa-solid fa-wand-magic-sparkles navbar-icon"></i><span>${obfuscateNav("AI")}</span></a>
         <a class="navbar-link" href="/./settings"><i class="fa-solid fa-gear navbar-icon settings-icon"></i><span>${obfuscateNav("Settings")}</span></a>
         <button type="button" id="nh-cmd-btn" class="navbar-link nh-nav-btn" title="Command Palette (Ctrl+K)"><i class="fa-solid fa-terminal"></i><span>⌘K</span></button>
         <button type="button" id="nh-theme-btn" class="navbar-link nh-nav-btn" title="Themes & Quick Settings"><i class="fa-solid fa-palette"></i><span>Themes</span></button>

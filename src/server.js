@@ -18,6 +18,7 @@ const { connect } = IS_WORKERS ? await import("cloudflare:sockets") : { connect:
 const routes = [
   { path: "/apps", file: "apps.html" },
   { path: "/chat", file: "chat.html" },
+  { path: "/ai", file: "ai.html" },
   { path: "/games", file: "games.html" },
   { path: "/play.html", file: "games.html" },
   { path: "/settings", file: "settings.html" },
@@ -144,6 +145,49 @@ async function startNodeServer() {
   app.post("/masqr/lock", (_req, res) => {
     res.clearCookie("m", { path: "/" });
     res.json({ ok: true });
+  });
+
+  app.post("/api/ai", async (req, res) => {
+    try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+      const messages = Array.isArray(body.messages) ? body.messages : [];
+      const mode = String(body.mode || "chat");
+      const model = String(body.model || "openai");
+      const apiKey = String(body.apiKey || "").trim();
+      const endpoint = String(body.endpoint || "").trim() || "https://api.openai.com/v1/chat/completions";
+
+      const sysPrompts = {
+        chat: "You are Hydrogen AI, a helpful, concise, friendly assistant.",
+        build: "You are Hydrogen AI App Builder. When asked to build a website, app, or game, output a complete, working, self-contained single-file HTML/CSS/JS inside a single ```html ... ``` code block with modern styling.",
+        code: "You are Hydrogen AI Coder. Provide clean, working code with brief explanations.",
+        study: "You are Hydrogen AI Study Tutor. Explain concepts clearly step-by-step for students.",
+      };
+      const fullMessages = [{ role: "system", content: sysPrompts[mode] || sysPrompts.chat }, ...messages];
+
+      if (apiKey) {
+        const r = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({ model: model === "openai" ? "gpt-4o-mini" : model, messages: fullMessages }),
+        });
+        const j = await r.json();
+        const reply = j.choices?.[0]?.message?.content || j.error?.message || "No response from custom API.";
+        return res.json({ ok: true, reply });
+      }
+
+      const r = await fetch("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: fullMessages, model, seed: Math.floor(Math.random() * 100000) }),
+      });
+      const text = await r.text();
+      if (!r.ok || !text) return res.status(502).json({ error: "Free AI endpoint is busy right now. Try again!" });
+      res.json({ ok: true, reply: text });
+    } catch (err) {
+      res.status(500).json({ error: "AI request failed: " + (err?.message || "unknown error") });
+    }
   });
 
   mountGhGames(app);

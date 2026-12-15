@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" id="tab-favicon" href="/assets/media/favicon/thesaurus.png" />
+  <title id="page-title">Synonyms and Antonyms of Words | Thesaurus.com</title>
+  <link rel="stylesheet" href="/assets/css/global.css" />
+  <link rel="stylesheet" href="/assets/css/nav.css" />
+  <link rel="stylesheet" href="/assets/css/ai.css" />
+  <script src="/assets/js/storage.js"></script>
+  <script src="/assets/js/main.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+  <div class="nav-bar"></div>
+
+  <div class="ai-shell" id="ai-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="ai-sidebar">
+      <div class="ai-side-top">
+        <button type="button" id="ai-new-chat" class="ai-new-btn"><i class="fa-solid fa-plus"></i> New Chat</button>
+        <button type="button" id="ai-settings-btn" class="ai-icon-btn" title="Model & API Settings"><i class="fa-solid fa-sliders"></i></button>
+      </div>
+      <div class="ai-side-label">Chats</div>
+      <div id="ai-history-list" class="ai-history-list"></div>
+    </aside>
+
+    <!-- MAIN CHAT WORKSPACE -->
+    <main class="ai-main">
+      <div class="ai-topbar">
+        <div class="ai-mode-pills" id="ai-mode-pills">
+          <button type="button" class="ai-mode active" data-mode="chat">💬 Chat</button>
+          <button type="button" class="ai-mode" data-mode="build">🛠️ Build App</button>
+          <button type="button" class="ai-mode" data-mode="code">💻 Code</button>
+          <button type="button" class="ai-mode" data-mode="study">📚 Study</button>
+        </div>
+        <div class="ai-top-right">
+          <select id="ai-model-select" class="ai-model-select" title="AI Model">
+            <option value="openai">GPT-4o Mini (Free)</option>
+            <option value="mistral">Mistral (Free)</option>
+            <option value="llama">Llama 3.3 (Free)</option>
+            <option value="deepseek">DeepSeek (Free)</option>
+          </select>
+          <button type="button" id="ai-toggle-preview" class="ai-pill-btn hidden"><i class="fa-solid fa-columns"></i> Preview</button>
+        </div>
+      </div>
+
+      <div id="ai-messages" class="ai-messages">
+        <div id="ai-empty" class="ai-empty">
+          <div class="ai-orb-hero">⚛️</div>
+          <h2>What’s on your mind?</h2>
+          <p>Ask anything, get homework help, or ask Hydrogen AI to build a live website or game.</p>
+          <div class="ai-starters">
+            <button type="button" class="ai-starter" data-prompt="Build a modern neon portfolio website in a single HTML file with animations">✨ Build a portfolio website</button>
+            <button type="button" class="ai-starter" data-prompt="Build a playable neon Snake game in a single HTML file">🐍 Build a Snake game</button>
+            <button type="button" class="ai-starter" data-prompt="Explain the quadratic formula step by step with a clear example">📐 Explain quadratic formula</button>
+            <button type="button" class="ai-starter" data-prompt="Give me 5 creative coding project ideas I can build today">💡 5 coding project ideas</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="ai-form" class="ai-input-wrap">
+        <textarea id="ai-input" rows="1" placeholder="Ask anything or describe a website/game to build..."></textarea>
+        <button type="submit" id="ai-send" class="ai-send-btn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+      </form>
+    </main>
+
+    <!-- 50/50 LIVE PREVIEW PANE -->
+    <section id="ai-preview-pane" class="ai-preview-pane hidden">
+      <div class="ai-preview-bar">
+        <span><i class="fa-solid fa-bolt"></i> Live App Preview</span>
+        <div class="ai-preview-actions">
+          <button type="button" id="ai-preview-pop" class="ai-pill-btn" title="Open in New Tab"><i class="fa-solid fa-up-right-from-square"></i> Popout</button>
+          <button type="button" id="ai-preview-close" class="ai-icon-btn" title="Close Preview"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <iframe id="ai-preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </section>
+  </div>
+
+  <!-- OPTIONAL CUSTOM API MODAL -->
+  <div id="ai-modal" class="ai-modal hidden">
+    <div class="ai-modal-card">
+      <div class="ai-modal-head">
+        <strong>Hydrogen AI Settings</strong>
+        <button type="button" id="ai-modal-close" class="ai-icon-btn">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:#94a3b8;margin:0;">Free AI works automatically with no key. Optionally paste your own OpenAI/Groq/OpenRouter key below:</p>
+      <input id="ai-custom-endpoint" type="text" placeholder="Optional API URL (default: https://api.openai.com/v1/chat/completions)" />
+      <input id="ai-custom-key" type="password" placeholder="Optional API Key (sk-...)" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="ai-clear-key" class="ai-pill-btn">Use Free AI</button>
+        <button type="button" id="ai-save-key" class="ai-new-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/ai.js"></script>
+  <script src="/assets/js/analytics.js"></script>
+</body>
+
+</html>
