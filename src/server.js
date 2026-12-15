@@ -155,7 +155,7 @@ async function startNodeServer() {
       const messages = Array.isArray(body.messages) ? body.messages : [];
       const mode = String(body.mode || "chat");
       const model = String(body.model || "openai");
-      const apiKey = String(body.apiKey || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || process.env.POLLINATIONS_API_KEY || "").trim();
+      const apiKey = String(body.apiKey || process.env.OLLAMA_API_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || process.env.POLLINATIONS_API_KEY || "").trim();
       const customEndpoint = String(body.endpoint || "").trim();
 
       const sysPrompts = {
@@ -170,7 +170,19 @@ async function startNodeServer() {
         let ep = customEndpoint;
         let mdl = model;
         if (!ep) {
-          if (apiKey.startsWith("gsk_")) {
+          const isOllamaKey =
+            (process.env.OLLAMA_API_KEY && apiKey === process.env.OLLAMA_API_KEY.trim()) ||
+            /^[a-f0-9]{20,}\.[A-Za-z0-9_-]{10,}$/.test(apiKey);
+          if (isOllamaKey) {
+            ep = "https://ollama.com/v1/chat/completions";
+            const ollamaModels = {
+              openai: "gpt-oss:120b",
+              mistral: "gemma4:31b",
+              llama: "gpt-oss:120b",
+              deepseek: "deepseek-v4.1-flash",
+            };
+            mdl = ollamaModels[model] || (model === "openai" ? "gpt-oss:120b" : model);
+          } else if (apiKey.startsWith("gsk_")) {
             ep = "https://api.groq.com/openai/v1/chat/completions";
             mdl = "llama-3.3-70b-versatile";
           } else if (apiKey.startsWith("sk-or-")) {
