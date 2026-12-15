@@ -274,7 +274,6 @@ function isValidUrl(val = "") {
     return ordered[0];
   }
 
-  const CF_WISP_HTTP = "https://ancient-term-c8de.noahmosavi121.workers.dev/";
   const CF_WISP_WS = "wss://ancient-term-c8de.noahmosavi121.workers.dev/wisp/";
   function localWispUrl() {
     const protocol = location.protocol === "https:" ? "wss" : "ws";
@@ -285,15 +284,8 @@ function isValidUrl(val = "") {
     const custom = customWispUrl();
     if (custom) return custom;
     if (BUILT_WISP) return pickBuiltWisp();
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1200);
-      const r = await fetch(CF_WISP_HTTP, { signal: ctrl.signal, cache: "no-store" });
-      clearTimeout(t);
-      const txt = await r.text();
-      if (r.ok && txt.includes("Hydrogen Wisp Edge Worker")) return CF_WISP_WS;
-    } catch {}
-    return localWispUrl();
+    const ok = await Promise.race([wispReachable(CF_WISP_WS), new Promise(r => setTimeout(() => r(false), 1500))]);
+    return ok ? CF_WISP_WS : localWispUrl();
   }
 
   function blockAwareEpoxy(transportPath) {
@@ -410,7 +402,8 @@ function isValidUrl(val = "") {
     }
   }
 
-  window.__ready = boot();
+  const domReady = document.readyState === "loading" ? new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true })) : Promise.resolve();
+  window.__ready = domReady.then(boot);
 })();
 
 window.__settled = async (timeout = 8000) => {
