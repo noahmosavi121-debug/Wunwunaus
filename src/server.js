@@ -147,6 +147,36 @@ async function startNodeServer() {
     res.json({ ok: true });
   });
 
+  const aiDailyUsage = new Map();
+  const AI_DAILY_USER_LIMIT = Number(process.env.AI_DAILY_USER_LIMIT || 15);
+
+  function checkAiUserLimit(req) {
+    const today = new Date().toISOString().slice(0, 10);
+    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "anon").split(",")[0].trim();
+    const key = `${today}:${ip}`;
+    const count = aiDailyUsage.get(key) || 0;
+    if (count >= AI_DAILY_USER_LIMIT) return { allowed: false, remaining: 0 };
+    aiDailyUsage.set(key, count + 1);
+    if (aiDailyUsage.size > 5000) {
+      for (const k of aiDailyUsage.keys()) {
+        if (!k.startsWith(today)) aiDailyUsage.delete(k);
+      }
+    }
+    return { allowed: true, remaining: AI_DAILY_USER_LIMIT - (count + 1) };
+  }
+
+  async function callOpenAiCompat(endpoint, apiKey, model, messages) {
+    const r = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages }),
+    });
+    const j = await r.json().catch(() => ({}));
+    const reply = j.choices?.[0]?.message?.content;
+    if (r.ok && reply) return { ok: true, reply };
+    return { ok: false, status: r.status, error: j.error?.message || `HTTP ${r.status}` };
+  }
+
   app.post("/api/ai", async (req, res) => {
     try {
       const chunks = [];
@@ -155,7 +185,7 @@ async function startNodeServer() {
       const messages = Array.isArray(body.messages) ? body.messages : [];
       const mode = String(body.mode || "chat");
       const model = String(body.model || "openai");
-      const apiKey = String(body.apiKey || process.env.OLLAMA_API_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || process.env.POLLINATIONS_API_KEY || "").trim();
+      const userKey = String(body.apiKey || "").trim();
       const customEndpoint = String(body.endpoint || "").trim();
 
       const sysPrompts = {
@@ -166,29 +196,24 @@ async function startNodeServer() {
       };
       const fullMessages = [{ role: "system", content: sysPrompts[mode] || sysPrompts.chat }, ...messages];
 
-      if (apiKey) {
+      // 1. User-supplied personal key (no daily limit)
+      if (userKey) {
         let ep = customEndpoint;
         let mdl = model;
         if (!ep) {
-          const isOllamaKey =
-            (process.env.OLLAMA_API_KEY && apiKey === process.env.OLLAMA_API_KEY.trim()) ||
-            /^[a-f0-9]{20,}\.[A-Za-z0-9_-]{10,}$/.test(apiKey);
-          if (isOllamaKey) {
+          if (/^[a-f0-9]{20,}\.[A-Za-z0-9_-]{10,}$/.test(userKey)) {
             ep = "https://ollama.com/v1/chat/completions";
-            const ollamaModels = {
-              openai: "gpt-oss:120b",
-              mistral: "gemma4:31b",
-              llama: "gpt-oss:120b",
-              deepseek: "deepseek-v4.1-flash",
-            };
-            mdl = ollamaModels[model] || (model === "openai" ? "gpt-oss:120b" : model);
-          } else if (apiKey.startsWith("gsk_")) {
+            mdl = model === "openai" ? "gpt-oss:120b" : model;
+          } else if (userKey.startsWith("gsk_")) {
             ep = "https://api.groq.com/openai/v1/chat/completions";
-            mdl = "llama-3.3-70b-versatile";
-          } else if (apiKey.startsWith("sk-or-")) {
+            mdl = "openai/gpt-oss-120b";
+          } else if (userKey.startsWith("sk-or-")) {
             ep = "https://openrouter.ai/api/v1/chat/completions";
-            mdl = "meta-llama/llama-3.3-70b-instruct:free";
-          } else if (apiKey.startsWith("sk_") || apiKey.startsWith("pk_")) {
+            mdl = "nvidia/nemotron-3.5-super-vl:free";
+          } else if (userKey.startsWith("AIza")) {
+            ep = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+            mdl = "gemini-2.5-flash";
+          } else if (userKey.startsWith("sk_") || userKey.startsWith("pk_")) {
             ep = "https://gen.pollinations.ai/v1/chat/completions";
             mdl = model === "openai" ? "openai/gpt-5.4-nano" : model;
           } else {
@@ -196,44 +221,79 @@ async function startNodeServer() {
             mdl = model === "openai" ? "gpt-4o-mini" : model;
           }
         }
-        const r = await fetch(ep, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({ model: mdl, messages: fullMessages }),
+        const out = await callOpenAiCompat(ep, userKey, mdl, fullMessages);
+        if (out.ok) return res.json({ ok: true, reply: out.reply });
+        return res.status(502).json({ error: out.error || "API key request failed." });
+      }
+
+      // 2. Shared server keys with per-user daily cap & multi-provider fallback
+      const providers = [];
+      if (process.env.GROQ_API_KEY) {
+        providers.push({
+          ep: "https://api.groq.com/openai/v1/chat/completions",
+          key: process.env.GROQ_API_KEY.trim(),
+          mdl: "openai/gpt-oss-120b",
         });
-        const j = await r.json();
-        const reply = j.choices?.[0]?.message?.content || j.error?.message;
-        if (reply) return res.json({ ok: true, reply });
+        providers.push({
+          ep: "https://api.groq.com/openai/v1/chat/completions",
+          key: process.env.GROQ_API_KEY.trim(),
+          mdl: "openai/gpt-oss-20b",
+        });
+      }
+      if (process.env.OPENROUTER_API_KEY) {
+        providers.push({
+          ep: "https://openrouter.ai/api/v1/chat/completions",
+          key: process.env.OPENROUTER_API_KEY.trim(),
+          mdl: "nvidia/nemotron-3.5-super-vl:free",
+        });
+      }
+      if (process.env.REQUESTY_API_KEY) {
+        providers.push({
+          ep: "https://router.requesty.ai/v1/chat/completions",
+          key: process.env.REQUESTY_API_KEY.trim(),
+          mdl: "nvidia/nemotron-3.5-lightning-30b-a3b",
+        });
+      }
+      if (process.env.GEMINI_API_KEY) {
+        providers.push({
+          ep: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+          key: process.env.GEMINI_API_KEY.trim(),
+          mdl: "gemini-2.5-flash",
+        });
+      }
+      if (process.env.OPENAI_API_KEY) {
+        providers.push({
+          ep: "https://api.openai.com/v1/chat/completions",
+          key: process.env.OPENAI_API_KEY.trim(),
+          mdl: model === "openai" ? "gpt-4o-mini" : model,
+        });
+      }
+      if (process.env.OLLAMA_API_KEY) {
+        providers.push({
+          ep: "https://ollama.com/v1/chat/completions",
+          key: process.env.OLLAMA_API_KEY.trim(),
+          mdl: "gpt-oss:120b",
+        });
       }
 
-      // 1. Try keyless OVHcloud AI Endpoints
-      for (const ovhModel of ["Meta-Llama-3_3-70B-Instruct", "gpt-oss-120b"]) {
-        try {
-          const r = await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: ovhModel, messages: fullMessages, max_tokens: 1400 }),
+      if (providers.length > 0) {
+        const limit = checkAiUserLimit(req);
+        if (!limit.allowed) {
+          return res.status(429).json({
+            error: `You've used all ${AI_DAILY_USER_LIMIT} free shared messages for today! Click the ⚙️ Sliders icon to paste your own free Groq/Gemini key for unlimited chats, or come back tomorrow.`
           });
-          if (r.ok) {
-            const j = await r.json();
-            const reply = j.choices?.[0]?.message?.content;
-            if (reply) return res.json({ ok: true, reply });
-          }
-        } catch {}
-      }
-
-      // 2. Fallback: Pollinations GET
-      try {
-        const lastPrompt = fullMessages.map((m) => `${m.role}: ${m.content}`).join("\n").slice(-1500);
-        const r = await fetch(`https://text.pollinations.ai/${encodeURIComponent(lastPrompt)}`);
-        const text = await r.text();
-        if (r.ok && text && !text.includes("<!DOCTYPE") && !text.includes("Unauthorized")) {
-          return res.json({ ok: true, reply: text });
         }
-      } catch {}
+        let lastErr = "";
+        for (const p of providers) {
+          const out = await callOpenAiCompat(p.ep, p.key, p.mdl, fullMessages);
+          if (out.ok) return res.json({ ok: true, reply: out.reply, remaining: limit.remaining });
+          lastErr = out.error;
+        }
+        return res.status(502).json({ error: `All AI providers are busy right now (${lastErr}). Try again in a moment!` });
+      }
 
       return res.status(502).json({
-        error: "Free shared AI is rate-limited right now. Click the ⚙️ Sliders icon (top-left of AI) and paste a free Groq key (gsk_...) or OpenRouter key (sk-or-...) — zero credit card needed!"
+        error: "No AI key configured yet. Click the ⚙️ Sliders icon and paste a free Groq (gsk_...), OpenRouter (sk-or-...), or Gemini (AIza...) key!"
       });
     } catch (err) {
       res.status(500).json({ error: "AI request failed: " + (err?.message || "unknown error") });
