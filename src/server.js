@@ -155,8 +155,8 @@ async function startNodeServer() {
       const messages = Array.isArray(body.messages) ? body.messages : [];
       const mode = String(body.mode || "chat");
       const model = String(body.model || "openai");
-      const apiKey = String(body.apiKey || "").trim();
-      const endpoint = String(body.endpoint || "").trim() || "https://api.openai.com/v1/chat/completions";
+      const apiKey = String(body.apiKey || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || process.env.POLLINATIONS_API_KEY || "").trim();
+      const customEndpoint = String(body.endpoint || "").trim();
 
       const sysPrompts = {
         chat: "You are Hydrogen AI, a helpful, concise, friendly assistant.",
@@ -167,24 +167,62 @@ async function startNodeServer() {
       const fullMessages = [{ role: "system", content: sysPrompts[mode] || sysPrompts.chat }, ...messages];
 
       if (apiKey) {
-        const r = await fetch(endpoint, {
+        let ep = customEndpoint;
+        let mdl = model;
+        if (!ep) {
+          if (apiKey.startsWith("gsk_")) {
+            ep = "https://api.groq.com/openai/v1/chat/completions";
+            mdl = "llama-3.3-70b-versatile";
+          } else if (apiKey.startsWith("sk-or-")) {
+            ep = "https://openrouter.ai/api/v1/chat/completions";
+            mdl = "meta-llama/llama-3.3-70b-instruct:free";
+          } else if (apiKey.startsWith("sk_") || apiKey.startsWith("pk_")) {
+            ep = "https://gen.pollinations.ai/v1/chat/completions";
+            mdl = model === "openai" ? "openai/gpt-5.4-nano" : model;
+          } else {
+            ep = "https://api.openai.com/v1/chat/completions";
+            mdl = model === "openai" ? "gpt-4o-mini" : model;
+          }
+        }
+        const r = await fetch(ep, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({ model: model === "openai" ? "gpt-4o-mini" : model, messages: fullMessages }),
+          body: JSON.stringify({ model: mdl, messages: fullMessages }),
         });
         const j = await r.json();
-        const reply = j.choices?.[0]?.message?.content || j.error?.message || "No response from custom API.";
-        return res.json({ ok: true, reply });
+        const reply = j.choices?.[0]?.message?.content || j.error?.message;
+        if (reply) return res.json({ ok: true, reply });
       }
 
-      const r = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: fullMessages, model, seed: Math.floor(Math.random() * 100000) }),
+      // 1. Try keyless OVHcloud AI Endpoints
+      for (const ovhModel of ["Meta-Llama-3_3-70B-Instruct", "gpt-oss-120b"]) {
+        try {
+          const r = await fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: ovhModel, messages: fullMessages, max_tokens: 1400 }),
+          });
+          if (r.ok) {
+            const j = await r.json();
+            const reply = j.choices?.[0]?.message?.content;
+            if (reply) return res.json({ ok: true, reply });
+          }
+        } catch {}
+      }
+
+      // 2. Fallback: Pollinations GET
+      try {
+        const lastPrompt = fullMessages.map((m) => `${m.role}: ${m.content}`).join("\n").slice(-1500);
+        const r = await fetch(`https://text.pollinations.ai/${encodeURIComponent(lastPrompt)}`);
+        const text = await r.text();
+        if (r.ok && text && !text.includes("<!DOCTYPE") && !text.includes("Unauthorized")) {
+          return res.json({ ok: true, reply: text });
+        }
+      } catch {}
+
+      return res.status(502).json({
+        error: "Free shared AI is rate-limited right now. Click the ⚙️ Sliders icon (top-left of AI) and paste a free Groq key (gsk_...) or OpenRouter key (sk-or-...) — zero credit card needed!"
       });
-      const text = await r.text();
-      if (!r.ok || !text) return res.status(502).json({ error: "Free AI endpoint is busy right now. Try again!" });
-      res.json({ ok: true, reply: text });
     } catch (err) {
       res.status(500).json({ error: "AI request failed: " + (err?.message || "unknown error") });
     }

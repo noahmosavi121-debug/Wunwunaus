@@ -309,19 +309,39 @@ const defaultDb = () => ({
 let db = defaultDb();
 let saveTimer = null;
 
+const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/$/, "");
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+const UPSTASH_KEY = "hydrogen_chat_db_v1";
+
+function hydrateDb(parsed) {
+  db = { ...defaultDb(), ...parsed };
+  if (!db.channels?.length) db.channels = [...DEFAULT_CHANNELS];
+  for (const ch of db.channels) {
+    if (!db.messages[ch.id]) db.messages[ch.id] = [];
+  }
+}
+
 export function loadDb() {
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     if (fs.existsSync(DB_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
-      db = { ...defaultDb(), ...parsed };
-      if (!db.channels?.length) db.channels = [...DEFAULT_CHANNELS];
-      for (const ch of db.channels) {
-        if (!db.messages[ch.id]) db.messages[ch.id] = [];
-      }
+      hydrateDb(JSON.parse(fs.readFileSync(DB_PATH, "utf8")));
     }
   } catch (err) {
     console.error("Failed to load chat DB, starting fresh:", err.message);
+  }
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    fetch(`${UPSTASH_URL}/get/${UPSTASH_KEY}`, {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.result) {
+          hydrateDb(JSON.parse(j.result));
+          console.log("☁️ Synced chat DB from Upstash Redis");
+        }
+      })
+      .catch((e) => console.error("Upstash load error:", e.message));
   }
   return db;
 }
@@ -330,13 +350,24 @@ export function scheduleSave() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
+    const raw = JSON.stringify(db);
     try {
       if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
       const tmp = `${DB_PATH}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(db), "utf8");
+      fs.writeFileSync(tmp, raw, "utf8");
       fs.renameSync(tmp, DB_PATH);
     } catch (err) {
       console.error("Failed to save chat DB:", err.message);
+    }
+    if (UPSTASH_URL && UPSTASH_TOKEN) {
+      fetch(`${UPSTASH_URL}/set/${UPSTASH_KEY}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${UPSTASH_TOKEN}`,
+          "Content-Type": "text/plain",
+        },
+        body: raw,
+      }).catch((e) => console.error("Upstash save error:", e.message));
     }
   }, 400);
 }
