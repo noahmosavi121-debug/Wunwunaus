@@ -373,6 +373,11 @@ async function startNodeServer() {
     });
   }
 
+  app.get("/uv/*", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.type("html").send(`<!doctype html><html><body style="background:#050814;color:#e2e8f0;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0"><p>Starting proxy...</p><script>navigator.serviceWorker.register("/sw.js",{scope:"/uv/"}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(()=>location.reload());</script></body></html>`);
+  });
+
   app.use((_req, res) => {
     res.status(404).sendFile(path.join(SERVE_DIR, "404.html"));
   });

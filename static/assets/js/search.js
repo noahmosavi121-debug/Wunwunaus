@@ -32,11 +32,6 @@ function isTabsPage() {
 }
 
 (async () => {
-  if (isTabsPage()) {
-    swReady = true;
-    swReadyResolve();
-    return;
-  }
 
   if (!("serviceWorker" in navigator)) {
     swReady = true;
@@ -45,7 +40,7 @@ function isTabsPage() {
   }
 
   try {
-    const registration = await navigator.serviceWorker.register("../sw.js", {
+    const registration = await navigator.serviceWorker.register("/sw.js", {
       scope: "/uv/",
     });
 
@@ -279,11 +274,26 @@ function isValidUrl(val = "") {
     return ordered[0];
   }
 
+  const CF_WISP_HTTP = "https://ancient-term-c8de.noahmosavi121.workers.dev/";
+  const CF_WISP_WS = "wss://ancient-term-c8de.noahmosavi121.workers.dev/wisp/";
+  function localWispUrl() {
+    const protocol = location.protocol === "https:" ? "wss" : "ws";
+    return `${protocol}://${location.host}/wisp/`;
+  }
+
   async function getWispUrl() {
     const custom = customWispUrl();
     if (custom) return custom;
     if (BUILT_WISP) return pickBuiltWisp();
-    return "wss://ancient-term-c8de.noahmosavi121.workers.dev/wisp/";
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1200);
+      const r = await fetch(CF_WISP_HTTP, { signal: ctrl.signal, cache: "no-store" });
+      clearTimeout(t);
+      const txt = await r.text();
+      if (r.ok && txt.includes("Hydrogen Wisp Edge Worker")) return CF_WISP_WS;
+    } catch {}
+    return localWispUrl();
   }
 
   function blockAwareEpoxy(transportPath) {
@@ -341,7 +351,20 @@ function isValidUrl(val = "") {
   }
 
   async function failOverWisp() {
-    if (!activeConnection || !BUILT_WISP || customWispUrl() || failoverRunning) return;
+    if (!activeConnection || customWispUrl() || failoverRunning) return;
+    if (!BUILT_WISP) {
+      if (activeWisp === CF_WISP_WS) {
+        failoverRunning = true;
+        try {
+          activeWisp = localWispUrl();
+          lastFailover = Date.now();
+          await applyWispTransport(activeConnection, activeWisp);
+        } finally {
+          failoverRunning = false;
+        }
+      }
+      return;
+    }
     if (Date.now() - lastFailover < 5000) return;
     failoverRunning = true;
     try {
