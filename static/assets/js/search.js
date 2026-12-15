@@ -31,7 +31,7 @@ function isTabsPage() {
   return document.body?.id === "no" || Boolean(document.getElementById("frame-container"));
 }
 
-window.addEventListener("load", async () => {
+(async () => {
   if (isTabsPage()) {
     swReady = true;
     swReadyResolve();
@@ -73,7 +73,7 @@ window.addEventListener("load", async () => {
     swReady = true;
     swReadyResolve();
   }
-});
+})();
 
 async function waitForServiceWorker() {
   if (swReady) return;
@@ -152,8 +152,7 @@ function blockPageUrl(url, verdict) {
 window.blockPages = { check: checkBlocked, pageUrl: blockPageUrl };
 
 async function navigate(value, path, proxyOverride) {
-  await waitForServiceWorker();
-  if (window.__settled) await window.__settled();
+  await Promise.all([waitForServiceWorker(), window.__settled ? window.__settled(3000) : Promise.resolve()]);
 
   let url = value.trim();
   const engine = store.get("engine");
@@ -166,7 +165,11 @@ async function navigate(value, path, proxyOverride) {
     url = `https://${url}`;
   }
 
-  const verdict = await checkBlocked(url);
+  const proxyChoice = proxyOverride ?? store.get("proxy");
+  const [verdict, proxyUrl] = await Promise.all([
+    Promise.race([checkBlocked(url), new Promise(r => setTimeout(() => r(null), 500))]),
+    encodeUrl(url, proxyChoice),
+  ]);
   if (verdict) {
     const blockedPage = blockPageUrl(url, verdict);
     if (path) {
@@ -177,9 +180,6 @@ async function navigate(value, path, proxyOverride) {
     }
     return;
   }
-
-  const proxyChoice = proxyOverride ?? store.get("proxy");
-  const proxyUrl = await encodeUrl(url, proxyChoice);
   sessionStorage.setItem("GoUrl", proxyUrl);
 
   if (path || !owningTabsWindow()) {
@@ -283,8 +283,7 @@ function isValidUrl(val = "") {
     const custom = customWispUrl();
     if (custom) return custom;
     if (BUILT_WISP) return pickBuiltWisp();
-    const protocol = location.protocol === "https:" ? "wss" : "ws";
-    return `${protocol}://${location.host}/wisp/`;
+    return "wss://ancient-term-c8de.noahmosavi121.workers.dev/wisp/";
   }
 
   function blockAwareEpoxy(transportPath) {
@@ -388,9 +387,7 @@ function isValidUrl(val = "") {
     }
   }
 
-  const domReady = document.readyState === "loading" ? new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true })) : Promise.resolve();
-
-  window.__ready = domReady.then(boot);
+  window.__ready = boot();
 })();
 
 window.__settled = async (timeout = 8000) => {

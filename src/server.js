@@ -358,11 +358,12 @@ async function startNodeServer() {
     const { uvPath } = require("@titaniumnetwork-dev/ultraviolet");
     const { scramjetPath } = require("@useinterstellar/scramjet/path");
 
-    app.use("/epoxy/", express.static(epoxyPath));
-    app.use("/libcurl/", express.static(libcurlPath));
-    app.use("/baremux/", express.static(baremuxPath));
-    app.use("/assets/ultraviolet/", express.static(uvPath, jsStaticOptions));
-    app.use("/assets/scramjet/", express.static(scramjetPath, jsStaticOptions));
+    const vendorCache = { maxAge: "7d" };
+    app.use("/epoxy/", express.static(epoxyPath, vendorCache));
+    app.use("/libcurl/", express.static(libcurlPath, vendorCache));
+    app.use("/baremux/", express.static(baremuxPath, vendorCache));
+    app.use("/assets/ultraviolet/", express.static(uvPath, { ...jsStaticOptions, ...vendorCache }));
+    app.use("/assets/scramjet/", express.static(scramjetPath, { ...jsStaticOptions, ...vendorCache }));
   }
 
   for (const [servePath, file] of pageFiles) {

@@ -294,7 +294,10 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
     return searchRedirects.get(root);
   };
 
-  const { secret } = readStore();
+  const envSeed = process.env.MASQR_SECRET || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  const secret = envSeed
+    ? createHash("sha256").update("hydrogen-masqr:" + envSeed).digest("hex")
+    : readStore().secret;
   const isAuthorized = req => sessionIsValid(secret, parseCookies(req.headers.cookie)[COOKIE_NAME]);
 
   const setSession = res => {
@@ -369,6 +372,18 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
         notFoundFile = null;
       }
       if (notFoundFile) return res.status(404).sendFile(notFoundFile, { dotfiles: "deny" });
+      if (req.accepts("html")) {
+        const indexFile = safeDecoyFile(rootFor(req), "/");
+        if (indexFile) {
+          let html = readFileSync(indexFile, "utf8");
+          if (!/src=["']\/masqr\.js["']/.test(html)) {
+            const script = '<script src="/masqr.js" defer></script>';
+            html = /<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, `${script}</body>`) : `${html}${script}`;
+          }
+          res.setHeader("Cache-Control", "no-store");
+          return res.type("html").send(html);
+        }
+      }
     }
     res.status(404).type("text/plain").send("Not Found");
   });
