@@ -671,3 +671,124 @@ document.querySelectorAll(".hub-bento-card").forEach((card) => {
     }
   });
 })();
+
+
+// Hydrogen v3 Cosmic: 3D Spotlight Tilt, Live Omnibox Math, Vibe Switcher & Procedural Ambient Synth
+(() => {
+  // 1. 3D Holographic Card Tilt & Spotlight
+  document.querySelectorAll(".hub-bento-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      card.style.setProperty("--mx", `${x}px`);
+      card.style.setProperty("--my", `${y}px`);
+      const rx = ((y / r.height) - 0.5) * -6;
+      const ry = ((x / r.width) - 0.5) * 6;
+      card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+
+  // 2. Live Math Evaluator inside Home Omnibox
+  const searchInput = document.getElementById("input");
+  const omniDrop = document.getElementById("hub-omnibox-drop");
+  function safeMathEval(raw) {
+    const cleaned = raw.replace(/^=/, "").trim();
+    if (!cleaned || !/^[0-9+\-*/().%\s^]+$/.test(cleaned) || !/[+\-*/%^]/.test(cleaned)) return null;
+    try {
+      const expr = cleaned.replace(/\^/g, "**");
+      const val = Function(`"use strict"; return (${expr});`)();
+      if (typeof val === "number" && Number.isFinite(val)) return Number(val.toFixed(6));
+    } catch {}
+    return null;
+  }
+
+  searchInput?.addEventListener("input", () => {
+    const val = safeMathEval(searchInput.value);
+    if (val === null || !omniDrop) return;
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "hub-omni-item";
+    row.innerHTML = `<span>= <strong>${val}</strong></span><span class="hub-omni-tag">Click to Copy</span>`;
+    row.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      navigator.clipboard?.writeText(String(val));
+      row.querySelector(".hub-omni-tag").textContent = "Copied!";
+    });
+    omniDrop.prepend(row);
+    omniDrop.style.display = "flex";
+  });
+
+  // 3. Hydrogen Vibe Switcher (Accent + Aurora)
+  const VIBES = [
+    { name: "Cyan", accent: "#00e5ff", bg: "#05070e" },
+    { name: "Violet", accent: "#a855f7", bg: "#090514" },
+    { name: "Emerald", accent: "#10b981", bg: "#03100b" },
+    { name: "Solar", accent: "#f59e0b", bg: "#120a03" },
+    { name: "Crimson", accent: "#f43f5e", bg: "#13040a" },
+  ];
+  let vibeIdx = Number(localStorage.getItem("nh-vibe-idx") || 0) % VIBES.length;
+  const vibeBtn = document.getElementById("hub-vibe-pill");
+  function applyVibe(idx) {
+    const v = VIBES[idx];
+    document.documentElement.style.setProperty("--nh-accent", v.accent);
+    document.documentElement.style.setProperty("--nh-bg", v.bg);
+    if (vibeBtn) vibeBtn.textContent = `🎨 Vibe: ${v.name}`;
+    localStorage.setItem("nh-vibe-idx", String(idx));
+  }
+  applyVibe(vibeIdx);
+  vibeBtn?.addEventListener("click", () => {
+    vibeIdx = (vibeIdx + 1) % VIBES.length;
+    applyVibe(vibeIdx);
+  });
+
+  // 4. Procedural WebAudio Ambient Synth ("Hydrogen Radio")
+  const radioBtn = document.getElementById("hub-radio-pill");
+  let audioCtx = null, synthTimer = null, synthOn = false;
+  const CHORDS = [
+    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+    [220.00, 261.63, 329.63, 392.00], // Am7
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 349.23], // G7
+  ];
+  let chordStep = 0;
+
+  function playPadChord() {
+    if (!audioCtx || !synthOn) return;
+    const now = audioCtx.currentTime;
+    const notes = CHORDS[chordStep % CHORDS.length];
+    chordStep++;
+    notes.forEach((freq) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.9);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 3.7);
+    });
+  }
+
+  radioBtn?.addEventListener("click", () => {
+    synthOn = !synthOn;
+    if (synthOn) {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      playPadChord();
+      synthTimer = setInterval(playPadChord, 3400);
+      radioBtn.textContent = "🎧 Synth: On";
+      radioBtn.classList.add("hub-pill-active");
+    } else {
+      clearInterval(synthTimer);
+      radioBtn.textContent = "🎧 Synth: Off";
+      radioBtn.classList.remove("hub-pill-active");
+    }
+  });
+})();

@@ -288,8 +288,7 @@ function isValidUrl(val = "") {
     const custom = customWispUrl();
     if (custom) return custom;
     if (BUILT_WISP) return pickBuiltWisp();
-    const ok = await Promise.race([wispReachable(CF_WISP_WS), new Promise(r => setTimeout(() => r(false), 1500))]);
-    return ok ? CF_WISP_WS : localWispUrl();
+    return localWispUrl();
   }
 
   function blockAwareEpoxy(transportPath) {

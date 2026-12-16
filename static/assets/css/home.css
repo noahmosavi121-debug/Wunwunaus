@@ -476,3 +476,33 @@ body.center[data-custom-background="true"] {
   padding: 4px 8px;
 }
 .hub-recent-clear:hover { color: #f87171; }
+
+
+/* Hydrogen v3 Cosmic Unique Upgrades */
+.hub-bento-card, .hub-shortcut {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.hub-bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 229, 255, 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.hub-bento-card:hover::after {
+  opacity: 1;
+}
+
+.hub-pill-active {
+  border-color: var(--nh-accent, #00e5ff) !important;
+  background: rgba(0, 229, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
+}

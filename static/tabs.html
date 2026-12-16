@@ -65,6 +65,9 @@
         <button title="Toggle Bookmarks Bar" id="bookmarks-bar-btn" class="browser-button" onclick="toggleBookmarksBar()">
           <i class="fa-solid fa-bookmark"></i>
         </button>
+        <button title="Hide Omnibox (Alt+O)" id="hide-omnibox-btn" class="browser-button" onclick="toggleOmnibox()">
+          <i class="fa-solid fa-angles-up"></i>
+        </button>
       </div>
       <div class="browser-right">
         <button title="Reopen Closed Tab (Ctrl+Shift+T)" id="reopen-tab-button" class="browser-button browser-button-right" onclick="reopenClosedTab()">
@@ -72,6 +75,12 @@
         </button>
         <button title="Duplicate Tab" id="duplicate-tab-button" class="browser-button browser-button-right" onclick="duplicateActiveTab()">
           <i class="fa-regular fa-clone"></i>
+        </button>
+        <button title="Quick Notes Overlay" id="tabs-notes-button" class="browser-button browser-button-right" onclick="toggleTabsNotes()">
+          <i class="fa-regular fa-note-sticky"></i>
+        </button>
+        <button title="Zen Mode (Alt+Z)" id="zen-mode-button" class="browser-button browser-button-right" onclick="toggleZenMode()">
+          <i class="fa-solid fa-eye-slash"></i>
         </button>
         <button title="Fullscreen" id="fullscreen-button" class="browser-button browser-button-right"
           onclick="toggleFullscreen()">
@@ -96,6 +105,15 @@
   </div>
   <div id="tabs-bookmarks-bar" class="tabs-bookmarks-bar" style="display:none;"></div>
   <div class="frame-container" id="frame-container"></div>
+  <button type="button" id="omnibox-restore-pill" onclick="toggleOmnibox()" title="Show Omnibox (Alt+O)" style="display:none;position:fixed;top:44px;right:12px;z-index:9999;padding:5px 12px;border-radius:999px;background:rgba(10,15,28,0.88);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:11.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,0.45);">▾ Show Omnibox</button>
+  <button type="button" id="zen-exit-pill" onclick="toggleZenMode()" title="Exit Zen Mode (Alt+Z)" style="display:none;position:fixed;top:10px;right:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:rgba(10,15,28,0.85);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);">✨ Exit Zen</button>
+  <div id="tabs-notes-panel" style="display:none;position:fixed;bottom:16px;right:16px;width:280px;z-index:9998;background:rgba(10,15,28,0.94);border:1px solid rgba(56,189,248,0.4);border-radius:14px;padding:10px;backdrop-filter:blur(16px);box-shadow:0 16px 36px rgba(0,0,0,0.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#e2e8f0;font-size:12px;font-weight:700;">
+      <span>📝 Quick Notes</span>
+      <button type="button" onclick="toggleTabsNotes()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:14px;">✕</button>
+    </div>
+    <textarea id="tabs-notes-area" placeholder="Auto-saved notes..." style="width:100%;height:130px;box-sizing:border-box;background:rgba(255,255,255,0.05);color:#f8fafc;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px;font-family:inherit;font-size:12.5px;resize:vertical;outline:none;"></textarea>
+  </div>
   <script src="/assets/js/vendor.js"></script>
   <script src="/assets/js/search.js"></script>
   <script src="assets/js/tabs.js"></script>

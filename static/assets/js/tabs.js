@@ -774,3 +774,74 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   setInterval(syncBookmarkStar, 1500);
 })();
+
+
+// Hydrogen v3 Cosmic: Zen Mode & Floating Notes
+(() => {
+  let zen = false;
+  window.toggleZenMode = function () {
+    zen = !zen;
+    const nav = document.getElementById("right-side-nav");
+    const bar = document.querySelector(".browser-bar");
+    const bm = document.getElementById("tabs-bookmarks-bar");
+    const frame = document.getElementById("frame-container");
+    const exitPill = document.getElementById("zen-exit-pill");
+    if (nav) nav.style.display = zen ? "none" : "";
+    if (bar) bar.style.display = zen ? "none" : "";
+    if (bm && zen) bm.style.display = "none";
+    if (frame) {
+      frame.style.top = zen ? "0" : "";
+      frame.style.height = zen ? "100vh" : "";
+    }
+    if (exitPill) exitPill.style.display = zen ? "inline-flex" : "none";
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      window.toggleZenMode();
+    }
+  });
+
+  const notesArea = document.getElementById("tabs-notes-area");
+  if (notesArea) {
+    notesArea.value = localStorage.getItem("nh-tabs-notes") || "";
+    notesArea.addEventListener("input", () => {
+      localStorage.setItem("nh-tabs-notes", notesArea.value);
+    });
+  }
+  window.toggleTabsNotes = function () {
+    const panel = document.getElementById("tabs-notes-panel");
+    if (!panel) return;
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  };
+})();
+
+
+// Hydrogen Hideable Omnibox
+(() => {
+  window.toggleOmnibox = function () {
+    const hidden = document.body.classList.toggle("omnibox-hidden");
+    const restore = document.getElementById("omnibox-restore-pill");
+    const bm = document.getElementById("tabs-bookmarks-bar");
+    if (hidden && bm) bm.style.display = "none";
+    if (restore) {
+      restore.style.display = hidden ? "inline-flex" : "none";
+      restore.style.top = document.body.classList.contains("tabs-collapsed") ? "10px" : "44px";
+    }
+    localStorage.setItem("nh-omnibox-hidden", hidden ? "1" : "0");
+  };
+
+  if (localStorage.getItem("nh-omnibox-hidden") === "1") {
+    document.body.classList.add("omnibox-hidden");
+    const restore = document.getElementById("omnibox-restore-pill");
+    if (restore) restore.style.display = "inline-flex";
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey && e.key.toLowerCase() === "o") {
+      e.preventDefault();
+      window.toggleOmnibox();
+    }
+  });
+})();
