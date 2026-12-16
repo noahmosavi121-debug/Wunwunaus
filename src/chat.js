@@ -144,21 +144,57 @@ function pushChannelMessage(channelId, msg) {
   scheduleSave();
 }
 
-function postBotMessage(channelId, text) {
+async function callChatAi(prompt) {
+  const providers = [];
+  if (process.env.GROQ_API_KEY) {
+    providers.push({ ep: "https://api.groq.com/openai/v1/chat/completions", key: process.env.GROQ_API_KEY.trim(), mdl: "openai/gpt-oss-120b" });
+    providers.push({ ep: "https://api.groq.com/openai/v1/chat/completions", key: process.env.GROQ_API_KEY.trim(), mdl: "openai/gpt-oss-20b" });
+  }
+  if (process.env.OPENROUTER_API_KEY) {
+    providers.push({ ep: "https://openrouter.ai/api/v1/chat/completions", key: process.env.OPENROUTER_API_KEY.trim(), mdl: "nvidia/nemotron-3.5-super-vl:free" });
+  }
+  if (process.env.REQUESTY_API_KEY) {
+    providers.push({ ep: "https://router.requesty.ai/v1/chat/completions", key: process.env.REQUESTY_API_KEY.trim(), mdl: "nvidia/nemotron-3.5-lightning-30b-a3b" });
+  }
+  if (process.env.GEMINI_API_KEY) {
+    providers.push({ ep: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: process.env.GEMINI_API_KEY.trim(), mdl: "gemini-2.5-flash" });
+  }
+  for (const p of providers) {
+    try {
+      const r = await fetch(p.ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.key}` },
+        body: JSON.stringify({
+          model: p.mdl,
+          messages: [
+            { role: "system", content: "You are Hydrogen Bot inside a group chat. Keep answers concise, helpful, and fun (under 350 chars when possible)." },
+            { role: "user", content: prompt },
+          ],
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      const reply = j.choices?.[0]?.message?.content;
+      if (r.ok && reply) return reply.trim().slice(0, 700);
+    } catch {}
+  }
+  return null;
+}
+
+function postBotMessage(channelId, text, extra = {}) {
   const botMsg = {
     id: `m_${crypto.randomBytes(6).toString("hex")}`,
     channel: channelId,
     ts: Date.now(),
     isBot: true,
     author: {
-      username: "Interstellar Bot",
-      avatarColor: "#38bdf8",
+      username: "Hydrogen Bot",
+      avatarColor: "#00e5ff",
       pfp: "",
-      nameColor: "#38bdf8",
+      nameColor: "#00e5ff",
       nameEffect: "neon",
       rank: "bot",
       equippedTags: [],
-      customTags: [{ name: "BOT", color: "#38bdf8" }],
+      customTags: [{ name: "BOT", color: "#00e5ff" }],
       equippedTitle: "",
       level: 99,
     },
@@ -166,6 +202,7 @@ function postBotMessage(channelId, text) {
     image: "",
     replyTo: null,
     reactions: {},
+    ...extra,
   };
   pushChannelMessage(channelId, botMsg);
   broadcastChannel(channelId, { type: "message", message: botMsg });
@@ -273,7 +310,7 @@ function handleCommand(client, rawText) {
 
   if (cmd === "/help") {
     const lines = [
-      "User Commands: /roll <max>, /flip, /help",
+      "Fun & Utility: /ai <ask>, /poll <q | a | b>, /pay <@user> <amt>, /slots [bet], /rps <rock|paper|scissors>, /roll [max], /flip, /8ball <q>, /choose <a | b>, /me <action>, /shrug [msg], /tableflip, /roast [@user], /fact",
       rankLvl >= 1 ? "Admin (1m cd, 15m max): /mute <user> <min>, /unmute <user>" : "",
       rankLvl >= 2 ? "Mod (100m max): /mute <user> <min>, /unmute <user>, /ban <user> <min>" : "",
       rankLvl >= 3 ? "Manager: /mute, /unmute, /ban, /permban <user>" : "",
@@ -281,6 +318,157 @@ function handleCommand(client, rawText) {
       isOwner ? "Owner Only: /rank <admin|mod|manager|co-owner> <user>, /unrank <user>, /set coins <user> <amt>, /set void coins <user> <amt>, /customtag <color> <user> <tag>, /username color <color>, /terminate <user>" : "",
     ].filter(Boolean);
     return reply(lines.join("\n"));
+  }
+
+  if (cmd === "/ai") {
+    const q = rawText.slice(3).trim();
+    if (!q) return reply("Usage: /ai <your question>");
+    const ch = client.channel;
+    reply("⚛️ Asking Hydrogen AI...");
+    callChatAi(q).then((ans) => {
+      if (!ans) return sendJson(client, { type: "cmd_notice", text: "AI is busy right now—try again in a second!" });
+      postBotMessage(ch, `⚛️ ${user.username} asked: "${q.slice(0, 90)}"\n\n${ans}`);
+    });
+    return;
+  }
+
+  if (cmd === "/poll") {
+    const body = rawText.slice(5).trim();
+    const segs = body.split("|").map((s) => s.trim()).filter(Boolean);
+    if (segs.length < 3) return reply("Usage: /poll Question | Option 1 | Option 2");
+    const question = segs[0].slice(0, 120);
+    const options = segs.slice(1, 6).map((t) => ({ text: t.slice(0, 60), votes: [] }));
+    postBotMessage(client.channel, `📊 Poll by ${user.username}: ${question}`, {
+      poll: { question, options },
+    });
+    return;
+  }
+
+  if (cmd === "/pay") {
+    const targetName = (parts[1] || "").replace(/^@/, "");
+    const amt = Number.parseInt(parts[2], 10);
+    if (!targetName || !Number.isFinite(amt) || amt <= 0) return reply("Usage: /pay @username <amount>");
+    const target = db.users[normalizeUsername(targetName)];
+    if (!target || target.terminated) return reply(`User "${targetName}" not found.`);
+    if (normalizeUsername(target.username) === normalizeUsername(user.username)) return reply("You can't pay yourself!");
+    if ((user.coins || 0) < amt) return reply(`You only have ${(user.coins || 0).toLocaleString()} coins.`);
+    user.coins -= amt;
+    target.coins = (target.coins || 0) + amt;
+    scheduleSave();
+    syncSelf(client);
+    for (const c of clients) {
+      if (c.user && normalizeUsername(c.user.username) === normalizeUsername(target.username)) syncSelf(c);
+    }
+    postBotMessage(client.channel, `💸 ${user.username} sent ${amt.toLocaleString()} Hydrogen Coins to ${target.username}!`);
+    return;
+  }
+
+  if (cmd === "/slots") {
+    const bet = Math.max(10, Math.min(100000, Number.parseInt(parts[1], 10) || 50));
+    if ((user.coins || 0) < bet) return reply(`Not enough coins! You have ${(user.coins || 0).toLocaleString()} coins.`);
+    const icons = ["🍒", "🍋", "⚡", "💎", "7️⃣"];
+    const r = [0, 1, 2].map(() => icons[Math.floor(Math.random() * icons.length)]);
+    let delta = -bet;
+    let outcome = `Lost ${bet.toLocaleString()} coins`;
+    if (r[0] === r[1] && r[1] === r[2]) {
+      const mult = r[0] === "7️⃣" ? 12 : r[0] === "💎" ? 8 : 5;
+      delta = bet * mult;
+      outcome = `JACKPOT! Won +${delta.toLocaleString()} coins (${mult}x)!`;
+    } else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
+      delta = bet * 2;
+      outcome = `Nice! Won +${delta.toLocaleString()} coins (2x)!`;
+    }
+    user.coins = Math.max(0, (user.coins || 0) + delta);
+    scheduleSave();
+    syncSelf(client);
+    postBotMessage(client.channel, `🎰 ${user.username} spun [ ${r.join(" | ")} ] — ${outcome}`);
+    return;
+  }
+
+  if (cmd === "/rps") {
+    const pick = (parts[1] || "").toLowerCase();
+    const valid = { rock: "🪨", paper: "📄", scissors: "✂️" };
+    if (!valid[pick]) return reply("Usage: /rps <rock|paper|scissors>");
+    const keys = Object.keys(valid);
+    const bot = keys[Math.floor(Math.random() * 3)];
+    let resText = "It's a tie! (+15 coins)";
+    let delta = 15;
+    if (
+      (pick === "rock" && bot === "scissors") ||
+      (pick === "paper" && bot === "rock") ||
+      (pick === "scissors" && bot === "paper")
+    ) {
+      delta = 75;
+      resText = `${user.username} wins! (+75 coins)`;
+    } else if (pick !== bot) {
+      delta = -20;
+      resText = `Hydrogen Bot wins! (-20 coins)`;
+    }
+    user.coins = Math.max(0, (user.coins || 0) + delta);
+    scheduleSave();
+    syncSelf(client);
+    postBotMessage(client.channel, `✊ ${user.username} (${valid[pick]}) vs Bot (${valid[bot]}) — ${resText}`);
+    return;
+  }
+
+  if (cmd === "/8ball") {
+    const q = rawText.slice(6).trim();
+    if (!q) return reply("Usage: /8ball <question>");
+    const answers = ["Yes, 100%", "Most likely", "Without a doubt", "Ask again later", "Outlook hazy", "Don't count on it", "No way", "Definitely not"];
+    const ans = answers[Math.floor(Math.random() * answers.length)];
+    postBotMessage(client.channel, `🎱 ${user.username}: "${q.slice(0, 80)}" → ${ans}`);
+    return;
+  }
+
+  if (cmd === "/choose") {
+    const opts = rawText.slice(7).split(/[|,]/).map((s) => s.trim()).filter(Boolean);
+    if (opts.length < 2) return reply("Usage: /choose pizza | tacos | sushi");
+    const chosen = opts[Math.floor(Math.random() * opts.length)];
+    postBotMessage(client.channel, `🎯 ${user.username} asked me to choose → ${chosen}`);
+    return;
+  }
+
+  if (cmd === "/me") {
+    const action = rawText.slice(3).trim();
+    if (!action) return reply("Usage: /me <action>");
+    postBotMessage(client.channel, `✨ *${user.username} ${action}*`);
+    return;
+  }
+
+  if (cmd === "/shrug") {
+    const extra = rawText.slice(6).trim();
+    postBotMessage(client.channel, `${user.username}: ${extra ? extra + " " : ""}¯\\_(ツ)_/¯`);
+    return;
+  }
+
+  if (cmd === "/tableflip") {
+    postBotMessage(client.channel, `${user.username}: (╯°□°)╯︵ ┻━┻`);
+    return;
+  }
+
+  if (cmd === "/roast") {
+    const who = (parts[1] || user.username).replace(/^@/, "");
+    const roasts = [
+      `${who} types like they're using a smart fridge.`,
+      `${who} has two brain cells and both are fighting for third place.`,
+      `${who}'s Wi-Fi is faster than their comebacks.`,
+      `${who} brings a spoon to a math test.`,
+      `${who} still looks up "how to spell Wednesday."`,
+    ];
+    postBotMessage(client.channel, `🔥 ${roasts[Math.floor(Math.random() * roasts.length)]}`);
+    return;
+  }
+
+  if (cmd === "/fact") {
+    const facts = [
+      "Honey never spoils—archaeologists found 3,000-year-old honey in Egyptian tombs that's still edible.",
+      "Octopuses have three hearts and blue blood.",
+      "A day on Venus is longer than a year on Venus.",
+      "Bananas are berries, but strawberries aren't.",
+      "Sharks are older than trees.",
+    ];
+    postBotMessage(client.channel, `💡 ${facts[Math.floor(Math.random() * facts.length)]}`);
+    return;
   }
 
   if (cmd === "/roll") {
@@ -760,6 +948,41 @@ export function handleChatUpgrade(req, socket, head) {
       list.splice(idx, 1);
       scheduleSave();
       broadcastChannel(client.channel, { type: "message_deleted", channel: client.channel, id: msg.id });
+      return;
+    }
+
+    if (msg.type === "poll_vote") {
+      const list = db.messages[client.channel] || [];
+      const target = list.find((m) => m.id === msg.messageId && m.poll);
+      if (!target) return;
+      const idx = Number(msg.optionIndex);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= target.poll.options.length) return;
+      const uName = user.username.toLowerCase();
+      for (const opt of target.poll.options) {
+        opt.votes = (opt.votes || []).filter((v) => v !== uName);
+      }
+      target.poll.options[idx].votes.push(uName);
+      scheduleSave();
+      broadcastChannel(client.channel, { type: "poll_updated", channel: client.channel, id: target.id, poll: target.poll });
+      return;
+    }
+
+    if (msg.type === "doc_get") {
+      const chId = String(msg.channel || client.channel || "general");
+      const doc = db.docs?.[chId] || { text: "", editedBy: "", updatedAt: 0 };
+      return sendJson(client, { type: "doc_sync", channel: chId, ...doc });
+    }
+
+    if (msg.type === "doc_update") {
+      const chId = String(msg.channel || client.channel || "general");
+      if (!db.docs) db.docs = {};
+      db.docs[chId] = {
+        text: String(msg.text || "").slice(0, 12000),
+        editedBy: user.username,
+        updatedAt: Date.now(),
+      };
+      scheduleSave();
+      broadcastChannel(chId, { type: "doc_sync", channel: chId, ...db.docs[chId] });
       return;
     }
 

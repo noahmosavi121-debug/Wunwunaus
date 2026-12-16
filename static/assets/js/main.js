@@ -381,7 +381,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const html = `
       <div id="icon-container">
         <a class="nh-brand" href="/home">
-          <span class="nh-logo-orb">H₂</span>
+          <span class="nh-logo-orb" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="nhOrbGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00e5ff"/>
+                  <stop offset="55%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#818cf8"/>
+                </linearGradient>
+                <radialGradient id="nhCoreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="18" cy="18" r="16" fill="url(#nhCoreGlow)"/>
+              <g class="nh-orb-rings">
+                <ellipse cx="18" cy="18" rx="14.5" ry="6.2" transform="rotate(-32 18 18)" stroke="url(#nhOrbGrad)" stroke-width="1.5" stroke-opacity="0.9"/>
+                <ellipse cx="18" cy="18" rx="14.5" ry="6.2" transform="rotate(32 18 18)" stroke="url(#nhOrbGrad)" stroke-width="1.5" stroke-opacity="0.65"/>
+                <circle cx="29.5" cy="11" r="1.7" fill="#e0f2fe"/>
+              </g>
+              <text x="18" y="21.5" text-anchor="middle" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11.5" font-weight="900" letter-spacing="-0.4">H<tspan dy="2" font-size="8" fill="#38bdf8">2</tspan></text>
+            </svg>
+          </span>
           <span class="nh-brand-text">Hydrogen</span>
         </a>
       </div>

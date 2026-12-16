@@ -28,7 +28,14 @@
   <div class="browser-bar">
     <div class="browser-container">
       <div class="browser-left">
-        <span id="nh-tabs-orb" onclick="goHome()" title="Hydrogen Home" style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#05070e;background:var(--nh-accent,#00e5ff);box-shadow:0 0 12px var(--nh-accent,#00e5ff);cursor:pointer;flex-shrink:0;margin-right:4px;">H₂</span>
+        <span id="nh-tabs-orb" onclick="goHome()" title="Hydrogen Home" style="width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,rgba(56,189,248,0.22),rgba(15,23,42,0.92));border:1px solid rgba(56,189,248,0.45);box-shadow:0 0 14px rgba(0,229,255,0.28);cursor:pointer;flex-shrink:0;margin-right:4px;">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(-32 18 18)" stroke="#00e5ff" stroke-width="1.6" stroke-opacity="0.9"/>
+            <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(32 18 18)" stroke="#818cf8" stroke-width="1.6" stroke-opacity="0.7"/>
+            <circle cx="29" cy="11.5" r="1.7" fill="#e0f2fe"/>
+            <text x="18" y="21.5" text-anchor="middle" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="11.5" font-weight="900">H<tspan dy="2" font-size="8" fill="#38bdf8">2</tspan></text>
+          </svg>
+        </span>
         <button title="Home Page" id="home-page" class="browser-button" onclick="goHome()">
           <i class="fa-solid fa-house"></i>
         </button>

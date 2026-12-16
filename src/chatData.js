@@ -302,6 +302,7 @@ const defaultDb = () => ({
   },
   dms: {},
   groups: {},
+  docs: {},
   trades: [],
   nextId: 1,
 });
@@ -315,6 +316,7 @@ const UPSTASH_KEY = "hydrogen_chat_db_v1";
 
 function hydrateDb(parsed) {
   db = { ...defaultDb(), ...parsed };
+  if (!db.docs) db.docs = {};
   if (!db.channels?.length) db.channels = [...DEFAULT_CHANNELS];
   for (const ch of db.channels) {
     if (!db.messages[ch.id]) db.messages[ch.id] = [];

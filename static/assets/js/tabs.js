@@ -59,10 +59,10 @@ const addressBar = (() => {
   let addressEditing = false;
 
   const INTERNAL_PAGES = {
-    home: { route: "/home", title: "New Tab", displayUrl: "interstellar://newtab" },
-    apps: { route: "/apps", title: "Apps", displayUrl: "interstellar://apps" },
-    games: { route: "/games", title: "Games", displayUrl: "interstellar://games" },
-    settings: { route: "/settings", title: "Settings", displayUrl: "interstellar://settings" },
+    home: { route: "/home", title: "New Tab", displayUrl: "hydrogen://newtab" },
+    apps: { route: "/apps", title: "Apps", displayUrl: "hydrogen://apps" },
+    games: { route: "/games", title: "Games", displayUrl: "hydrogen://games" },
+    settings: { route: "/settings", title: "Settings", displayUrl: "hydrogen://settings" },
   };
 
   function internalPageForUrl(href) {
@@ -352,6 +352,7 @@ window.addEventListener("load", () => {
   }
 
   async function navigateFrame(frame, url) {
+    if (typeof waitForServiceWorker === "function") await waitForServiceWorker();
     if (window.__settled) await window.__settled();
     const verdict = await window.blockPages.check(url);
     if (verdict) {

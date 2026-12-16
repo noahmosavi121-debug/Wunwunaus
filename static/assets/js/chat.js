@@ -255,6 +255,26 @@
         return;
       }
 
+      if (msg.type === "poll_updated") {
+        const m = state.messages.find((x) => x.id === msg.id);
+        if (m) { m.poll = msg.poll; renderMessages(); }
+        return;
+      }
+
+      if (msg.type === "doc_sync") {
+        if (msg.channel === state.channel) {
+          const ta = $("shared-doc-text");
+          if (ta && document.activeElement !== ta) ta.value = msg.text || "";
+          const st = $("shared-doc-status");
+          if (st) {
+            st.textContent = msg.editedBy
+              ? `Last edited by ${msg.editedBy} • ${new Date(msg.updatedAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+              : "Empty doc — start typing to share live!";
+          }
+        }
+        return;
+      }
+
       if (msg.type === "typing") {
         if (msg.channel !== state.channel || msg.username === state.user?.username) return;
         $("typing-bubbles").classList.toggle("hidden", !msg.active);
@@ -566,6 +586,25 @@
       img.className = "msg-img";
       img.src = m.image;
       body.appendChild(img);
+    }
+
+    if (m.poll && Array.isArray(m.poll.options)) {
+      const pCard = document.createElement("div");
+      pCard.className = "poll-card";
+      const totalVotes = m.poll.options.reduce((sum, o) => sum + (o.votes?.length || 0), 0);
+      m.poll.options.forEach((opt, idx) => {
+        const count = opt.votes?.length || 0;
+        const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+        const voted = (opt.votes || []).includes(myName);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `poll-opt-btn ${voted ? "voted" : ""}`;
+        btn.innerHTML = `<span class="poll-bar" style="width:${pct}%"></span><span class="poll-opt-label"></span><span class="poll-opt-meta">${count} (${pct}%)</span>`;
+        btn.querySelector(".poll-opt-label").textContent = opt.text;
+        btn.addEventListener("click", () => sendWs({ type: "poll_vote", messageId: m.id, optionIndex: idx }));
+        pCard.appendChild(btn);
+      });
+      body.appendChild(pCard);
     }
 
     // Reactions
@@ -1298,6 +1337,82 @@
         clearTimeout(typingTimeout);
         sendWs({ type: "typing", active: false });
       }
+      $("slash-menu")?.classList.add("hidden");
+    });
+
+    // Slash Command Autocomplete
+    const SLASH_CMDS = [
+      { cmd: "/ai", usage: "/ai <question>", desc: "Ask Hydrogen AI right in chat" },
+      { cmd: "/poll", usage: "/poll Question | Opt 1 | Opt 2", desc: "Create a live clickable poll" },
+      { cmd: "/pay", usage: "/pay @user <amount>", desc: "Send Hydrogen Coins to someone" },
+      { cmd: "/slots", usage: "/slots [bet]", desc: "Spin the 3-reel neon slot machine" },
+      { cmd: "/rps", usage: "/rps <rock|paper|scissors>", desc: "Play Rock Paper Scissors for coins" },
+      { cmd: "/roll", usage: "/roll [max]", desc: "Roll a random number" },
+      { cmd: "/flip", usage: "/flip", desc: "Flip a coin (Heads/Tails)" },
+      { cmd: "/8ball", usage: "/8ball <question>", desc: "Ask the Magic 8-Ball" },
+      { cmd: "/choose", usage: "/choose a | b | c", desc: "Pick randomly between options" },
+      { cmd: "/me", usage: "/me <action>", desc: "Send an italicized action" },
+      { cmd: "/shrug", usage: "/shrug [text]", desc: "Append ¯\\_(ツ)_/¯" },
+      { cmd: "/tableflip", usage: "/tableflip", desc: "Flip a table (╯°□°)╯︵ ┻━┻" },
+      { cmd: "/roast", usage: "/roast [@user]", desc: "Lighthearted roast" },
+      { cmd: "/fact", usage: "/fact", desc: "Random fun fact" },
+      { cmd: "/help", usage: "/help", desc: "Show all commands" },
+    ];
+
+    const slashMenu = $("slash-menu");
+    const chatInput = $("chat-input");
+    if (slashMenu && chatInput) {
+      chatInput.addEventListener("input", () => {
+        const val = chatInput.value;
+        if (!val.startsWith("/") || val.includes(" ")) {
+          slashMenu.classList.add("hidden");
+          return;
+        }
+        const q = val.toLowerCase();
+        const matches = SLASH_CMDS.filter((c) => c.cmd.startsWith(q)).slice(0, 8);
+        if (!matches.length) {
+          slashMenu.classList.add("hidden");
+          return;
+        }
+        slashMenu.innerHTML = "";
+        for (const item of matches) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "slash-item";
+          b.innerHTML = `<strong>${item.usage}</strong><span>${item.desc}</span>`;
+          b.addEventListener("click", () => {
+            chatInput.value = item.cmd + " ";
+            slashMenu.classList.add("hidden");
+            chatInput.focus();
+          });
+          slashMenu.appendChild(b);
+        }
+        slashMenu.classList.remove("hidden");
+      });
+    }
+
+    // Shared Live Doc
+    let docTimer = null;
+    $("btn-shared-doc")?.addEventListener("click", () => {
+      $("shared-doc-title").textContent = `Shared Doc — #${state.channel}`;
+      sendWs({ type: "doc_get", channel: state.channel });
+      openModal("modal-shared-doc");
+    });
+    $("shared-doc-text")?.addEventListener("input", (e) => {
+      clearTimeout(docTimer);
+      const text = e.target.value;
+      docTimer = setTimeout(() => {
+        sendWs({ type: "doc_update", channel: state.channel, text });
+      }, 220);
+    });
+    $("btn-doc-copy")?.addEventListener("click", () => {
+      const txt = $("shared-doc-text")?.value || "";
+      navigator.clipboard?.writeText(txt);
+      $("shared-doc-status").textContent = "Copied to clipboard!";
+    });
+    $("btn-doc-clear")?.addEventListener("click", () => {
+      if ($("shared-doc-text")) $("shared-doc-text").value = "";
+      sendWs({ type: "doc_update", channel: state.channel, text: "" });
     });
   }
 

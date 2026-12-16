@@ -315,14 +315,19 @@ document.querySelectorAll(".hub-bento-card").forEach((card) => {
   function getUsername() {
     try {
       const saved = localStorage.getItem("nh-display-name");
-      if (saved) return saved;
-      const chatRaw = localStorage.getItem("chat_user") || localStorage.getItem("username");
+      if (saved && saved.trim()) return saved.trim();
+      const authRaw = localStorage.getItem("chat-saved-auth");
+      if (authRaw) {
+        const parsedAuth = JSON.parse(authRaw);
+        if (parsedAuth && parsedAuth.username) return parsedAuth.username;
+      }
+      const chatRaw = localStorage.getItem("chat_user") || localStorage.getItem("username") || sessionStorage.getItem("username");
       if (chatRaw) {
-        if (chatRaw.startsWith("{")) {
+        if (chatRaw.trim().startsWith("{")) {
           const parsed = JSON.parse(chatRaw);
-          if (parsed.username) return parsed.username;
-        } else {
-          return chatRaw;
+          if (parsed && parsed.username) return parsed.username;
+        } else if (chatRaw.trim()) {
+          return chatRaw.trim();
         }
       }
     } catch {}

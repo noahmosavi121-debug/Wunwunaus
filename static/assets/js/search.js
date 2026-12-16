@@ -147,6 +147,10 @@ function blockPageUrl(url, verdict) {
 window.blockPages = { check: checkBlocked, pageUrl: blockPageUrl };
 
 async function navigate(value, path, proxyOverride) {
+  if (path === "/tabs" && owningTabsWindow()) {
+    if (!proxyOverride && askOwningTabs(value)) return;
+    path = "";
+  }
   await Promise.all([waitForServiceWorker(), window.__settled ? window.__settled(3000) : Promise.resolve()]);
 
   let url = value.trim();

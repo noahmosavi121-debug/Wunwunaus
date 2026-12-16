@@ -143,6 +143,7 @@
             <span id="luck-boost-pill" class="boost-pill hidden"><i class="fa-solid fa-clover"></i> 2x Server Luck!</span>
           </div>
           <div class="channel-actions">
+            <button type="button" id="btn-shared-doc" class="mini-btn" title="Live Shared Doc"><i class="fa-solid fa-file-lines"></i> Shared Doc</button>
             <button type="button" id="btn-lock-channel" class="mini-btn hidden">Lock/Unlock</button>
             <button type="button" id="btn-del-channel" class="mini-btn danger hidden">Delete</button>
             <span id="ws-status-dot" class="ws-dot" title="Connected"></span>
@@ -166,6 +167,7 @@
           <button type="button" id="img-cancel" class="mini-icon-btn"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
+        <div id="slash-menu" class="slash-menu hidden"></div>
         <form id="chat-form" class="chat-input-bar">
           <label class="circle-icon-btn" title="Upload Image">
             <i class="fa-solid fa-image"></i>
@@ -327,6 +329,22 @@
         <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="vc-content" class="modal-scroll"></div>
+    </div>
+
+    <!-- SHARED LIVE DOC -->
+    <div id="modal-shared-doc" class="modal-card hidden">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-lines"></i> <span id="shared-doc-title">Shared Doc — #general</span></h3>
+        <button type="button" class="close-modal circle-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="shared-doc-meta">
+        <span id="shared-doc-status">Live sync ready</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-doc-copy" class="mini-btn"><i class="fa-solid fa-copy"></i> Copy</button>
+          <button type="button" id="btn-doc-clear" class="mini-btn danger"><i class="fa-solid fa-trash"></i> Clear</button>
+        </div>
+      </div>
+      <textarea id="shared-doc-text" class="shared-doc-textarea" placeholder="Type notes, links, homework, or code here—everyone in this channel sees updates live..."></textarea>
     </div>
   </div>
 
