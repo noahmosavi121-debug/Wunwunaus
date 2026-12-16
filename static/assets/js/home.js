@@ -428,3 +428,246 @@ document.querySelectorAll(".hub-bento-card").forEach((card) => {
     miniOut.textContent = r === 20 ? "🎲 NAT 20! 🔥" : r === 1 ? "🎲 Nat 1... 💀" : `🎲 Rolled a ${r} / 20`;
   });
 })();
+
+
+// Hydrogen 100x Upgrade: Particle Constellation, Recent Sites, Omnibox & CPS Test
+(() => {
+  // 1. Lightweight Constellation Particle Canvas
+  const canvas = document.getElementById("hub-particles");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const count = Math.min(48, Math.max(20, Math.floor((w * h) / 28000)));
+    const pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.38,
+      vy: (Math.random() - 0.5) * 0.38,
+      r: 1.2 + Math.random() * 1.6,
+    }));
+    const mouse = { x: -9999, y: -9999 };
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }, { passive: true });
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.fill();
+
+        for (let j = i + 1; j < pts.length; j++) {
+          const q = pts[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = dx * dx + dy * dy;
+          if (dist < 16500) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 16500) * 0.18})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        const mdx = p.x - mouse.x;
+        const mdy = p.y - mouse.y;
+        const mdist = mdx * mdx + mdy * mdy;
+        if (mdist < 22000) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - mdist / 22000) * 0.28})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // 2. Recent Sites Strip + Smart Omnibox
+  const recentRow = document.getElementById("hub-recent-row");
+  const searchInput = document.getElementById("input");
+  const searchForm = document.getElementById("search-form");
+  const omniDrop = document.getElementById("hub-omnibox-drop");
+
+  function getRecent() {
+    try { return JSON.parse(localStorage.getItem("nh-recent-sites") || "[]"); } catch { return []; }
+  }
+  function saveRecent(url) {
+    if (!url || url.startsWith("/")) return;
+    let clean = url.trim();
+    if (!/^https?:\/\//i.test(clean) && clean.includes(".") && !clean.includes(" ")) {
+      clean = "https://" + clean;
+    }
+    if (!/^https?:\/\//i.test(clean)) return;
+    try {
+      const host = new URL(clean).hostname.replace(/^www\./, "");
+      const list = getRecent().filter((x) => x.url !== clean);
+      list.unshift({ label: host, url: clean });
+      localStorage.setItem("nh-recent-sites", JSON.stringify(list.slice(0, 6)));
+      renderRecent();
+    } catch {}
+  }
+
+  function launchTarget(val) {
+    if (val.startsWith("/")) {
+      window.location.href = val;
+      return;
+    }
+    saveRecent(val);
+    if (typeof openUrl === "function") openUrl(val);
+    else if (searchInput && searchForm) {
+      searchInput.value = val;
+      searchForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    }
+  }
+
+  function renderRecent() {
+    if (!recentRow) return;
+    const list = getRecent();
+    if (!list.length) {
+      recentRow.style.display = "none";
+      return;
+    }
+    recentRow.style.display = "flex";
+    recentRow.innerHTML = '<span style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Recent</span>';
+    list.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hub-recent-chip";
+      btn.innerHTML = `<i class="fa-solid fa-clock-rotate-left" style="font-size:10px;color:#38bdf8;"></i>`;
+      const sp = document.createElement("span");
+      sp.textContent = item.label;
+      btn.appendChild(sp);
+      btn.addEventListener("click", () => launchTarget(item.url));
+      recentRow.appendChild(btn);
+    });
+    const clr = document.createElement("button");
+    clr.type = "button";
+    clr.className = "hub-recent-clear";
+    clr.title = "Clear recent sites";
+    clr.textContent = "Clear";
+    clr.addEventListener("click", () => {
+      localStorage.removeItem("nh-recent-sites");
+      renderRecent();
+    });
+    recentRow.appendChild(clr);
+  }
+  renderRecent();
+
+  searchForm?.addEventListener("submit", () => {
+    if (searchInput?.value) saveRecent(searchInput.value);
+    if (omniDrop) omniDrop.style.display = "none";
+  });
+
+  const QUICK_ROUTES = [
+    { label: "Hydrogen Chat", url: "/chat", tag: "Page" },
+    { label: "Hydrogen AI", url: "/ai", tag: "Page" },
+    { label: "Games Library", url: "/games", tag: "Page" },
+    { label: "Apps Hub", url: "/apps", tag: "Page" },
+    { label: "Settings & Themes", url: "/settings", tag: "Page" },
+    { label: "YouTube", url: "https://youtube.com", tag: "Site" },
+    { label: "Discord", url: "https://discord.com", tag: "Site" },
+    { label: "Spotify", url: "https://open.spotify.com", tag: "Site" },
+    { label: "GitHub", url: "https://github.com", tag: "Site" },
+  ];
+
+  function renderOmni(q) {
+    if (!omniDrop) return;
+    const term = (q || "").trim().toLowerCase();
+    if (!term) {
+      omniDrop.style.display = "none";
+      return;
+    }
+    let bookmarks = [];
+    try { bookmarks = JSON.parse(localStorage.getItem("nh-bookmarks") || "[]"); } catch {}
+    const pool = [
+      ...bookmarks.map((b) => ({ label: b.title || b.url, url: b.url, tag: "★ Bookmark" })),
+      ...getRecent().map((r) => ({ label: r.label, url: r.url, tag: "Recent" })),
+      ...QUICK_ROUTES,
+    ];
+    const cleanTerm = term.replace(/^\//, "");
+    const matches = [];
+    const seen = new Set();
+    for (const item of pool) {
+      if (seen.has(item.url)) continue;
+      if (item.label.toLowerCase().includes(cleanTerm) || item.url.toLowerCase().includes(cleanTerm)) {
+        seen.add(item.url);
+        matches.push(item);
+      }
+      if (matches.length >= 5) break;
+    }
+    if (!matches.length) {
+      omniDrop.style.display = "none";
+      return;
+    }
+    omniDrop.innerHTML = "";
+    matches.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hub-omni-item";
+      const left = document.createElement("span");
+      left.textContent = m.label;
+      const right = document.createElement("span");
+      right.className = "hub-omni-tag";
+      right.textContent = m.tag;
+      btn.appendChild(left);
+      btn.appendChild(right);
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        omniDrop.style.display = "none";
+        launchTarget(m.url);
+      });
+      omniDrop.appendChild(btn);
+    });
+    omniDrop.style.display = "flex";
+  }
+
+  searchInput?.addEventListener("input", () => renderOmni(searchInput.value));
+  searchInput?.addEventListener("blur", () => setTimeout(() => { if (omniDrop) omniDrop.style.display = "none"; }, 150));
+
+  // 3. 5s CPS (Clicks Per Second) Mini Arcade Test
+  const cpsBtn = document.getElementById("hub-cps-btn");
+  const miniOut = document.getElementById("hub-mini-out");
+  let cpsState = "idle", cpsClicks = 0, cpsTimer = null;
+  cpsBtn?.addEventListener("click", () => {
+    if (cpsState === "idle") {
+      cpsState = "running";
+      cpsClicks = 1;
+      cpsBtn.textContent = "🔥 CLICK! (1)";
+      cpsBtn.style.borderColor = "#38bdf8";
+      miniOut.textContent = "5-second CPS sprint started — click fast!";
+      cpsTimer = setTimeout(() => {
+        cpsState = "cooldown";
+        const cps = (cpsClicks / 5).toFixed(1);
+        const best = Number(localStorage.getItem("nh-best-cps") || 0);
+        if (Number(cps) > best) localStorage.setItem("nh-best-cps", cps);
+        const top = Math.max(Number(cps), best).toFixed(1);
+        cpsBtn.textContent = "🖱️ CPS Test";
+        cpsBtn.style.borderColor = "";
+        miniOut.textContent = `🔥 ${cps} CPS (${cpsClicks} clicks in 5s) • Best: ${top}`;
+        setTimeout(() => { cpsState = "idle"; }, 600);
+      }, 5000);
+    } else if (cpsState === "running") {
+      cpsClicks++;
+      cpsBtn.textContent = `🔥 CLICK! (${cpsClicks})`;
+    }
+  });
+})();

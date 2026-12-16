@@ -32,7 +32,14 @@
       <option value="emu">&#69;&#109;&#117;&#108;&#97;&#116;&#111;&#114;</option>
       <option value="local">&#76;&#111;&#99;&#97;&#108;</option>
     </select>
+    <button type="button" id="random-game-btn" title="Launch a random game" style="margin-left:8px;padding:10px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);color:#e0f2fe;font-weight:700;cursor:pointer;">🎲 Random</button>
   </div>
+  <script>
+    document.getElementById("random-game-btn")?.addEventListener("click", () => {
+      const cards = Array.from(document.querySelectorAll("#apps-container .apps a, #apps-container .apps .box, #apps-container .apps > div"));
+      if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
+    });
+  </script>
   <div id="apps-container">
     <div class="pinned"></div>
     <div class="apps"></div>

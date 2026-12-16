@@ -630,3 +630,147 @@ document.addEventListener("DOMContentLoaded", () => {
   if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
   sel.addEventListener("change", () => store.set("engine", sel.value));
 });
+
+
+// Hydrogen 100x Tabs Upgrade: Progress Bar, Bookmarks, Duplicate & Reopen Closed Tab
+(() => {
+  const closedStack = [];
+  const prog = document.getElementById("tabs-progress");
+  let progTimer = null;
+
+  window.flashTabProgress = function () {
+    if (!prog) return;
+    clearTimeout(progTimer);
+    prog.style.opacity = "1";
+    prog.style.width = "35%";
+    setTimeout(() => { prog.style.width = "75%"; }, 140);
+    progTimer = setTimeout(() => {
+      prog.style.width = "100%";
+      setTimeout(() => {
+        prog.style.opacity = "0";
+        prog.style.width = "0%";
+      }, 220);
+    }, 800);
+  };
+
+  // Track closed tabs via click delegation on .close-tab
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target?.closest?.(".close-tab");
+    if (!closeBtn) return;
+    const li = closeBtn.closest("li");
+    const id = li?.dataset?.tabId;
+    const frame = id ? document.querySelector(`#frame-container iframe[data-tab-id="${id}"]`) : null;
+    if (frame?.src) closedStack.push(frame.src);
+  }, true);
+
+  window.reopenClosedTab = function () {
+    const last = closedStack.pop();
+    if (!last) return;
+    if (typeof window.openInNewTab === "function") window.openInNewTab(last);
+    else {
+      const addBtn = document.getElementById("add-tab");
+      addBtn?.click();
+      setTimeout(() => {
+        const active = document.querySelector("#frame-container iframe.active");
+        if (active) active.src = last;
+      }, 60);
+    }
+  };
+
+  window.duplicateActiveTab = function () {
+    const active = document.querySelector("#frame-container iframe.active");
+    if (!active) return;
+    const targetSrc = active.src || "/home";
+    const addBtn = document.getElementById("add-tab");
+    addBtn?.click();
+    setTimeout(() => {
+      const nextActive = document.querySelector("#frame-container iframe.active");
+      if (nextActive) nextActive.src = targetSrc;
+    }, 60);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "t") {
+      e.preventDefault();
+      window.reopenClosedTab();
+    }
+  });
+
+  function getBookmarks() {
+    try { return JSON.parse(localStorage.getItem("nh-bookmarks") || "[]"); } catch { return []; }
+  }
+  function saveBookmarks(list) {
+    localStorage.setItem("nh-bookmarks", JSON.stringify(list));
+    renderBookmarksBar();
+    syncBookmarkStar();
+  }
+  function currentTabAddress() {
+    const inp = document.getElementById("input");
+    return (inp?.value || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+  }
+  function syncBookmarkStar() {
+    const btn = document.getElementById("bookmark-btn");
+    if (!btn) return;
+    const url = currentTabAddress();
+    const exists = url && getBookmarks().some((b) => b.url === url);
+    btn.innerHTML = exists ? '<i class="fa-solid fa-star" style="color:#facc15;"></i>' : '<i class="fa-regular fa-star"></i>';
+  }
+  function renderBookmarksBar() {
+    const bar = document.getElementById("tabs-bookmarks-bar");
+    if (!bar) return;
+    const list = getBookmarks();
+    bar.innerHTML = "";
+    if (!list.length) {
+      bar.innerHTML = '<span style="font-size:11.5px;color:#64748b;">No bookmarks yet — click ☆ in the address bar to save a site!</span>';
+      return;
+    }
+    list.forEach((bm) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tabs-bm-chip";
+      chip.textContent = bm.title || bm.url;
+      chip.addEventListener("click", () => {
+        const inp = document.getElementById("input");
+        const form = document.getElementById("search-form");
+        if (inp && form) {
+          inp.value = bm.url;
+          form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        }
+      });
+      bar.appendChild(chip);
+    });
+  }
+
+  window.toggleBookmarkCurrent = function () {
+    const url = currentTabAddress();
+    if (!url) return;
+    const list = getBookmarks();
+    const idx = list.findIndex((b) => b.url === url);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      let title = url;
+      try {
+        if (url.startsWith("http")) title = new URL(url).hostname.replace(/^www\./, "");
+      } catch {}
+      list.unshift({ title, url });
+    }
+    saveBookmarks(list.slice(0, 20));
+  };
+
+  window.toggleBookmarksBar = function () {
+    const bar = document.getElementById("tabs-bookmarks-bar");
+    const container = document.getElementById("frame-container");
+    if (!bar) return;
+    const show = bar.style.display === "none";
+    bar.style.display = show ? "flex" : "none";
+    if (container) container.style.marginTop = show ? "32px" : "";
+    renderBookmarksBar();
+  };
+
+  document.getElementById("search-form")?.addEventListener("submit", () => {
+    window.flashTabProgress();
+    setTimeout(syncBookmarkStar, 350);
+  });
+  setInterval(syncBookmarkStar, 1500);
+})();
