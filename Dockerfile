@@ -1,12 +1,19 @@
-FROM node:bookworm-slim
-ENV NODE_ENV=production
+FROM node:22-slim
 
 WORKDIR /app
 
-COPY ["package.json", "./"]
+RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
 
-RUN npm install
+COPY package.json pnpm-lock.yaml* ./
+COPY vendor ./vendor
+COPY patches ./patches
+
+RUN pnpm install --prod --no-frozen-lockfile
 
 COPY . .
 
-CMD [ "node", "src/server.js" ]
+ENV NODE_ENV=production
+ENV PORT=7860
+EXPOSE 7860
+
+CMD ["node", "src/server.js"]
