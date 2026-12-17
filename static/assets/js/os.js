@@ -2,10 +2,10 @@
   const APPS = [
     { id: "browser", title: "Browser", icon: "fa-globe", type: "iframe", src: "/tabs", w: 980, h: 610 },
     { id: "movies", title: "Movies", icon: "fa-film", type: "movies", url: "https://www.movy.sx", w: 980, h: 600 },
-    { id: "games", title: "Games", icon: "fa-gamepad", type: "iframe", src: "/games", w: 920, h: 580 },
-    { id: "apps", title: "Apps", icon: "fa-border-all", type: "iframe", src: "/apps", w: 900, h: 560 },
-    { id: "chat", title: "Chat", icon: "fa-comments", type: "iframe", src: "/chat", w: 880, h: 580 },
-    { id: "ai", title: "Hydrogen AI", icon: "fa-wand-magic-sparkles", type: "iframe", src: "/ai", w: 860, h: 580 },
+    { id: "games", title: "Games", icon: "fa-gamepad", type: "iframe", src: "/games?os=1", w: 920, h: 580 },
+    { id: "apps", title: "Apps", icon: "fa-border-all", type: "iframe", src: "/apps?os=1", w: 900, h: 560 },
+    { id: "chat", title: "Chat", icon: "fa-comments", type: "iframe", src: "/chat?os=1", w: 880, h: 580 },
+    { id: "ai", title: "Hydrogen AI", icon: "fa-wand-magic-sparkles", type: "iframe", src: "/ai?os=1", w: 860, h: 580 },
     { id: "music", title: "Synth Player", icon: "fa-music", type: "music", w: 360, h: 320 },
     { id: "notes", title: "Notes & Quests", icon: "fa-note-sticky", type: "notes", w: 400, h: 460 },
     { id: "calc", title: "Calculator", icon: "fa-calculator", type: "calc", w: 310, h: 420 },
@@ -29,7 +29,17 @@
     { id: "solar", name: "Solar Eclipse", type: "gradient" },
   ];
 
+  const ANIME_WALLS = [
+    { id: "custom-blue-eyes", name: "Ember Eyes", url: "/assets/media/background/custom-blue-eyes.webp", cat: "anime" },
+    { id: "custom-sunset-pier", name: "Sunset Pier", url: "/assets/media/background/custom-sunset-pier.webp", cat: "anime" },
+    { id: "anime-tokyo-night", name: "Tokyo Night", url: "/assets/media/background/anime-tokyo-night.webp", cat: "anime" },
+    { id: "anime-sakura-sunset", name: "Sakura Sunset", url: "/assets/media/background/anime-sakura-sunset.webp", cat: "anime" },
+    { id: "anime-starry-lighthouse", name: "Starry Coast", url: "/assets/media/background/anime-starry-lighthouse.webp", cat: "anime" },
+    { id: "anime-aurora-peaks", name: "Aurora Peaks", url: "/assets/media/background/anime-aurora-peaks.webp", cat: "anime" },
+  ];
+
   const OG_WALLS = [
+    ...ANIME_WALLS,
     { id: "minecraft-blue-night", name: "Blue Night", url: "/assets/media/background/minecraft-blue-night.webp" },
     { id: "v5-wallpaper", name: "V5 Wallpaper", url: "/assets/media/background/v5-wallpaper.webp" },
     { id: "v5-inverted", name: "V5 Inverted", url: "/assets/media/background/v5-inverted.webp" },
@@ -97,57 +107,47 @@
     {
       icon: "fa-atom",
       title: "Welcome to Hydrogen OS",
-      desc: "Your all-in-one desktop inside the browser. Click any icon or dock app to open a floating window right on your screen.",
+      desc: "Your clean, fast desktop in the browser — built with floating windows, live vibes, and zero clutter.",
       tips: [
-        { icon: "fa-user", text: "Click the greeting pill (e.g. Good Evening, Guest) to set your display name." },
-        { icon: "fa-magnifying-glass", text: "Type a search or URL in the center bar to launch right into the Browser." },
+        { icon: "fa-bolt", text: "Click any desktop icon or dock app to launch it in a draggable window." },
+        { icon: "fa-magnifying-glass", text: "Type a search or URL in the center bar to jump straight into Browser." },
       ],
     },
     {
-      icon: "fa-window-restore",
-      title: "Windows & Multitasking",
-      desc: "Open multiple apps at once just like a real OS. Drag windows by their title bar and resize from the bottom-right corner.",
+      icon: "fa-palette",
+      title: "Anime & OG Wallpapers",
+      desc: "Hydrogen picks a fresh random Anime or Minecraft wallpaper every time you visit — tap below to try it live!",
       tips: [
-        { icon: "fa-circle", text: "Red closes, Yellow minimizes to the dock, Green maximizes full-screen." },
-        { icon: "fa-layer-group", text: "A glowing dot under a dock icon means that app is still running." },
+        { icon: "fa-sliders", text: "Open OS Settings anytime to filter Anime vs. Minecraft, adjust blur & dim, or lock your favorite." },
       ],
+      tryWall: true,
     },
     {
       icon: "fa-film",
-      title: "Movies, Games & No Omnibar",
-      desc: "Apps open clean with no cluttered address bar getting in your way.",
+      title: "Movies, Games & Clean Apps",
+      desc: "No more messy double navbars or omnibars inside your apps — everything opens full-bleed inside its window.",
       tips: [
-        { icon: "fa-film", text: "Movies opens movy.sx directly. Hover the top-right corner to toggle Proxy, Direct, or Popout." },
-        { icon: "fa-gamepad", text: "Games, Apps, Chat, and Hydrogen AI all run clean inside their own OS windows." },
-      ],
-    },
-    {
-      icon: "fa-image",
-      title: "OG Minecraft Wallpapers",
-      desc: "All 59 classic Minecraft and V5 backgrounds are back! Customize your vibe anytime in OS Settings.",
-      tips: [
-        { icon: "fa-sliders", text: "Open OS Settings to search wallpapers, pick a Random OG scene, or tweak blur & dimness." },
-        { icon: "fa-palette", text: "Switch between Cyan, Violet, Emerald, Solar, and Crimson accent vibes." },
-      ],
-    },
-    {
-      icon: "fa-comments",
-      title: "Chat, AI & Built-In Tools",
-      desc: "Stay connected or get things done without leaving your desktop.",
-      tips: [
-        { icon: "fa-wand-magic-sparkles", text: "Hydrogen AI answers questions right inside a window." },
-        { icon: "fa-note-sticky", text: "Synth Player, Notes & Quests, Calculator, and Terminal all auto-save locally." },
+        { icon: "fa-film", text: "Movies opens movy.sx cleanly with tiny corner pills for Proxy, Direct, or Popout." },
+        { icon: "fa-wand-magic-sparkles", text: "Hydrogen AI, Chat, Games, and Apps all run sleek with zero overlap." },
       ],
     },
     {
       icon: "fa-keyboard",
-      title: "Quick Shortcuts & Tips",
-      desc: "You're all set! You can reopen this guide anytime from the Guide button in the top bar or inside OS Settings.",
+      title: "Power Shortcuts",
+      desc: "Fly around Hydrogen OS like a pro:",
       tips: [
-        { icon: "fa-bolt", text: "Ctrl+K (or Cmd+K) opens the Spotlight app launcher." },
-        { icon: "fa-computer-mouse", text: "Right-click anywhere on the desktop for quick actions (Random Wallpaper, Movies, Show Desktop)." },
-        { icon: "fa-eye-slash", text: "Inside Browser tabs, press Alt+O to toggle the omnibar or Alt+Z for Zen Mode." },
+        { icon: "fa-magnifying-glass", html: '<span class="os-kbd">Ctrl+K</span> Open the Spotlight app launcher' },
+        { icon: "fa-eye-slash", html: '<span class="os-kbd">Alt+O</span> Hide/show the Browser omnibar' },
+        { icon: "fa-expand", html: '<span class="os-kbd">Alt+Z</span> Toggle distraction-free Zen Mode' },
+        { icon: "fa-computer-mouse", text: "Right-click the desktop for quick actions (Random Wallpaper, Movies, Show Desktop)." },
       ],
+    },
+    {
+      icon: "fa-user-astronaut",
+      title: "Set Up Your Profile",
+      desc: "Create a quick Hydrogen account to personalize your desktop and save your Chat login, or jump right in as a Guest.",
+      tips: [],
+      isAccount: true,
     },
   ];
 
@@ -242,11 +242,16 @@
     localStorage.setItem("os-vibe", String(idx % VIBES.length));
   }
 
-  const initialWall =
-    localStorage.getItem("os-wall") ||
-    (window.store?.get ? store.get("backgroundKey") : null) ||
-    "minecraft-blue-night";
-  applyWall(initialWall);
+  const randOnLoad = localStorage.getItem("os-wall-rand") !== "0";
+  if (randOnLoad) {
+    applyRandomOgWall();
+  } else {
+    const initialWall =
+      localStorage.getItem("os-wall") ||
+      (window.store?.get ? store.get("backgroundKey") : null) ||
+      OG_WALLS[Math.floor(Math.random() * OG_WALLS.length)].id;
+    applyWall(initialWall);
+  }
   applyWallBlur(localStorage.getItem("os-wall-blur") ?? 0);
   applyWallDim(localStorage.getItem("os-wall-dim") ?? 32);
   applyVibe(Number(localStorage.getItem("os-vibe") || 0));
@@ -254,29 +259,78 @@
   // ---- Tutorial Modal ----
   const tutEl = document.getElementById("os-tut");
   const tutBadge = document.getElementById("os-tut-step-badge");
+  const tutBar = document.getElementById("os-tut-progress-bar");
   const tutIcon = document.getElementById("os-tut-icon");
   const tutTitle = document.getElementById("os-tut-title");
   const tutDesc = document.getElementById("os-tut-desc");
   const tutTips = document.getElementById("os-tut-tips");
+  const tutTry = document.getElementById("os-tut-interactive");
+  const tutAcct = document.getElementById("os-tut-acct");
+  const tutActions = document.getElementById("os-tut-actions");
   const tutDots = document.getElementById("os-tut-dots");
   const tutPrev = document.getElementById("os-tut-prev");
   const tutNext = document.getElementById("os-tut-next");
+  const tutUser = document.getElementById("os-tut-user");
+  const tutPass = document.getElementById("os-tut-pass");
+  const tutErr = document.getElementById("os-tut-err");
   let tutStep = 0;
 
   function renderTut() {
     const s = TUTORIAL_STEPS[tutStep];
     if (!s || !tutEl) return;
     tutBadge.textContent = `Step ${tutStep + 1} of ${TUTORIAL_STEPS.length}`;
+    if (tutBar) tutBar.style.width = `${Math.round(((tutStep + 1) / TUTORIAL_STEPS.length) * 100)}%`;
     tutIcon.innerHTML = `<i class="fa-solid ${s.icon}"></i>`;
     tutTitle.textContent = s.title;
     tutDesc.textContent = s.desc;
     tutTips.innerHTML = "";
-    s.tips.forEach((t) => {
+    (s.tips || []).forEach((t) => {
       const row = document.createElement("div");
       row.className = "os-tut-tip";
-      row.innerHTML = `<i class="fa-solid ${t.icon}"></i><span>${t.text}</span>`;
+      row.innerHTML = `<i class="fa-solid ${t.icon}"></i><span>${t.html ? t.html : t.text}</span>`;
       tutTips.appendChild(row);
     });
+    if (tutTry) {
+      tutTry.innerHTML = "";
+      if (s.tryWall) {
+        const randBtn = document.createElement("button");
+        randBtn.type = "button";
+        randBtn.className = "os-chip active";
+        randBtn.textContent = "🎲 Shuffle Wallpaper";
+        randBtn.addEventListener("click", () => applyRandomOgWall());
+        const animeBtn = document.createElement("button");
+        animeBtn.type = "button";
+        animeBtn.className = "os-chip";
+        animeBtn.textContent = "✨ Try Anime Scene";
+        animeBtn.addEventListener("click", () => {
+          const pick = ANIME_WALLS[Math.floor(Math.random() * ANIME_WALLS.length)];
+          applyWall(pick.id);
+        });
+        tutTry.append(randBtn, animeBtn);
+        VIBES.forEach((v, idx) => {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "os-chip";
+          sw.style.borderColor = v.accent;
+          sw.style.color = v.accent;
+          sw.textContent = v.name;
+          sw.addEventListener("click", () => applyVibe(idx));
+          tutTry.appendChild(sw);
+        });
+      }
+    }
+    if (tutAcct && tutActions) {
+      if (s.isAccount) {
+        tutAcct.classList.remove("hidden");
+        tutActions.style.display = "none";
+        if (tutErr) tutErr.textContent = "";
+        const cur = getUsername();
+        if (tutUser && cur !== "Guest" && !tutUser.value) tutUser.value = cur;
+      } else {
+        tutAcct.classList.add("hidden");
+        tutActions.style.display = "flex";
+      }
+    }
     tutDots.innerHTML = "";
     TUTORIAL_STEPS.forEach((_, idx) => {
       const d = document.createElement("button");
@@ -286,7 +340,7 @@
       tutDots.appendChild(d);
     });
     tutPrev.style.visibility = tutStep === 0 ? "hidden" : "visible";
-    tutNext.textContent = tutStep === TUTORIAL_STEPS.length - 1 ? "Get Started ✓" : "Next →";
+    tutNext.textContent = tutStep === TUTORIAL_STEPS.length - 1 ? "Finish" : "Next →";
   }
 
   function openTutorial() {
@@ -307,23 +361,64 @@
     else closeTutorial(true);
   });
   document.getElementById("os-tut-skip")?.addEventListener("click", () => closeTutorial(true));
+  document.getElementById("os-tut-guest")?.addEventListener("click", () => closeTutorial(true));
+  document.getElementById("os-tut-create")?.addEventListener("click", () => {
+    const uname = (tutUser?.value || "").trim().slice(0, 24);
+    const pwd = tutPass?.value || "";
+    if (!uname) {
+      if (tutErr) tutErr.textContent = "Pick a username or tap Continue as Guest.";
+      return;
+    }
+    localStorage.setItem("nh-display-name", uname);
+    if (pwd) {
+      try {
+        localStorage.setItem("chat-saved-auth", JSON.stringify({ username: uname, password: pwd }));
+      } catch {}
+    }
+    if (bootName) bootName.textContent = uname;
+    updateClock();
+    closeTutorial(true);
+  });
   document.getElementById("os-tb-guide")?.addEventListener("click", openTutorial);
   tutEl?.addEventListener("click", (e) => { if (e.target === tutEl) closeTutorial(true); });
 
-  // ---- Boot Screen ----
+  // ---- Boot Screen & Animated Loader ----
   const boot = document.getElementById("os-boot");
   const bootName = document.getElementById("os-boot-name");
+  const bootFill = document.getElementById("os-boot-fill");
+  const bootStatus = document.getElementById("os-boot-status");
   if (bootName) bootName.textContent = getUsername();
-  const enterDesktop = () => {
+
+  const revealDesktop = () => {
     boot?.classList.add("hidden");
+    requestAnimationFrame(() => document.body.classList.add("os-ready"));
+  };
+
+  const enterDesktop = () => {
+    revealDesktop();
     sessionStorage.setItem("os-unlocked", "1");
     if (localStorage.getItem("os-tut-done") !== "1") {
-      setTimeout(openTutorial, 320);
+      setTimeout(openTutorial, 450);
     }
   };
+
   document.getElementById("os-boot-enter")?.addEventListener("click", enterDesktop);
+
   if (sessionStorage.getItem("os-unlocked") === "1") {
-    boot?.classList.add("hidden");
+    revealDesktop();
+  } else if (bootFill && bootStatus) {
+    const stages = [
+      [25, "Loading wallpapers & vibes..."],
+      [58, "Starting window manager..."],
+      [84, "Connecting Hydrogen apps..."],
+      [100, "Ready!"],
+    ];
+    stages.forEach(([pct, msg], i) => {
+      setTimeout(() => {
+        if (bootFill) bootFill.style.width = `${pct}%`;
+        if (bootStatus) bootStatus.textContent = msg;
+      }, 180 + i * 260);
+    });
   }
 
   // ---- Clock & Greeting ----
@@ -454,10 +549,16 @@
     wrap.className = "os-win-body";
 
     if (app.type === "iframe") {
+      const loader = document.createElement("div");
+      loader.className = "os-win-loader";
+      loader.innerHTML = `<div class="os-spinner"></div><span>Loading ${app.title}...</span>`;
       const f = document.createElement("iframe");
       f.src = app.src;
       f.setAttribute("allowfullscreen", "true");
-      wrap.appendChild(f);
+      const hideL = () => loader.classList.add("done");
+      f.addEventListener("load", hideL);
+      setTimeout(hideL, 5000);
+      wrap.append(loader, f);
       return wrap;
     }
 
@@ -700,11 +801,19 @@
       const curBlur = Number(localStorage.getItem("os-wall-blur") ?? 0);
       const curDim = Number(localStorage.getItem("os-wall-dim") ?? 32);
       pad.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;">OG Minecraft &amp; V5 Wallpapers (${OG_WALLS.length})</div>
-          <button type="button" class="os-chip active" id="os-set-rand-wall">🎲 Random</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Wallpapers (${OG_WALLS.length})</div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="os-chip ${localStorage.getItem("os-wall-rand") !== "0" ? "active" : ""}" id="os-set-rand-load">Auto-Random: ${localStorage.getItem("os-wall-rand") !== "0" ? "On" : "Off"}</button>
+            <button type="button" class="os-chip active" id="os-set-rand-wall">🎲 Random</button>
+          </div>
         </div>
-        <input type="text" class="os-wall-search" id="os-wall-search" placeholder="Search wallpapers (e.g. cherry, night, cave, nether)..." />
+        <div class="os-cat-tabs" id="os-wall-cats">
+          <button type="button" class="os-cat-tab active" data-cat="all">All (${OG_WALLS.length})</button>
+          <button type="button" class="os-cat-tab" data-cat="anime">✨ Anime (${ANIME_WALLS.length})</button>
+          <button type="button" class="os-cat-tab" data-cat="mc">⛏️ Minecraft (${OG_WALLS.length - ANIME_WALLS.length})</button>
+        </div>
+        <input type="text" class="os-wall-search" id="os-wall-search" placeholder="Search wallpapers (e.g. tokyo, sakura, cherry, cave)..." />
         <div class="os-wall-grid" id="os-set-og-walls"></div>
         <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Gradient Presets</div>
         <div class="os-chip-row" id="os-set-walls"></div>
@@ -717,6 +826,7 @@
         <div class="os-chip-row">
           <button type="button" class="os-chip" id="os-set-24h">Clock: ${localStorage.getItem("os-24h") === "1" ? "24h" : "12h"}</button>
           <button type="button" class="os-chip" id="os-set-pts">Particles: ${localStorage.getItem("os-particles") === "0" ? "Off" : "On"}</button>
+          <button type="button" class="os-chip" id="os-set-cur">Cursor: ${localStorage.getItem("os-cursor") === "0" ? "Classic" : "Custom"}</button>
           <button type="button" class="os-chip" id="os-set-tut">? Open Tutorial</button>
           <button type="button" class="os-chip" id="os-set-full-page">Full Settings</button>
         </div>
@@ -730,22 +840,43 @@
         wr.querySelectorAll(".os-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === cur));
       };
 
+      let wallCat = "all";
       const renderOgWalls = (q = "") => {
         const term = q.trim().toLowerCase();
         ogGrid.innerHTML = "";
-        OG_WALLS.filter((w) => !term || w.name.toLowerCase().includes(term) || w.id.toLowerCase().includes(term)).forEach((w) => {
+        OG_WALLS.filter((w) => {
+          if (wallCat === "anime" && w.cat !== "anime") return false;
+          if (wallCat === "mc" && w.cat === "anime") return false;
+          return !term || w.name.toLowerCase().includes(term) || w.id.toLowerCase().includes(term);
+        }).forEach((w) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.dataset.id = w.id;
           btn.className = "os-wall-card" + (document.body.dataset.wall === w.id ? " active" : "");
-          btn.innerHTML = `<span class="os-wall-thumb" style="background-image:url('${w.url}')"></span><span class="os-wall-label">${w.name}</span>`;
+          const badge = w.cat === "anime" ? '<span class="os-wall-tag">Anime</span>' : "";
+          btn.innerHTML = `${badge}<span class="os-wall-thumb" style="background-image:url('${w.url}')"></span><span class="os-wall-label">${w.name}</span>`;
           btn.addEventListener("click", () => { applyWall(w.id); syncActiveWalls(); });
           ogGrid.appendChild(btn);
         });
       };
       renderOgWalls();
 
-      pad.querySelector("#os-wall-search").addEventListener("input", (e) => renderOgWalls(e.target.value));
+      const searchEl = pad.querySelector("#os-wall-search");
+      searchEl.addEventListener("input", (e) => renderOgWalls(e.target.value));
+      pad.querySelectorAll("#os-wall-cats .os-cat-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          wallCat = tab.dataset.cat;
+          pad.querySelectorAll("#os-wall-cats .os-cat-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          renderOgWalls(searchEl.value);
+        });
+      });
+      pad.querySelector("#os-set-rand-load").addEventListener("click", (e) => {
+        const next = localStorage.getItem("os-wall-rand") === "0" ? "1" : "0";
+        localStorage.setItem("os-wall-rand", next);
+        e.target.textContent = `Auto-Random: ${next === "1" ? "On" : "Off"}`;
+        e.target.classList.toggle("active", next === "1");
+      });
       pad.querySelector("#os-set-rand-wall").addEventListener("click", () => { applyRandomOgWall(); syncActiveWalls(); });
 
       GRADIENT_WALLS.forEach((w) => {
@@ -790,6 +921,12 @@
         const next = localStorage.getItem("os-particles") === "0" ? "1" : "0";
         localStorage.setItem("os-particles", next);
         e.target.textContent = `Particles: ${next === "1" ? "On" : "Off"}`;
+      });
+      pad.querySelector("#os-set-cur")?.addEventListener("click", (e) => {
+        const next = localStorage.getItem("os-cursor") === "0" ? "1" : "0";
+        localStorage.setItem("os-cursor", next);
+        document.documentElement.classList.toggle("os-custom-cursor", next === "1");
+        e.target.textContent = `Cursor: ${next === "1" ? "Custom" : "Classic"}`;
       });
       pad.querySelector("#os-set-tut").addEventListener("click", openTutorial);
       pad.querySelector("#os-set-full-page").addEventListener("click", () => { location.href = "/settings"; });
@@ -914,10 +1051,13 @@
 
     win.addEventListener("mousedown", () => focusWin(win, app.title));
     head.querySelector(".os-dot-close").addEventListener("click", () => {
-      win.remove();
-      openWins.delete(id);
-      syncDockDots();
-      if (activeTitle) activeTitle.textContent = "Hydrogen OS";
+      win.classList.add("closing");
+      setTimeout(() => {
+        win.remove();
+        openWins.delete(id);
+        syncDockDots();
+        if (activeTitle) activeTitle.textContent = "Hydrogen OS";
+      }, 150);
     });
     head.querySelector(".os-dot-min").addEventListener("click", () => {
       win.classList.add("minimized");
@@ -1046,4 +1186,47 @@
       else if (a === "desktop") openWins.forEach((w) => w.classList.add("minimized"));
     });
   });
+
+  // ---- Custom Modern Cursor & Click Ripple ----
+  const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  const curDot = document.getElementById("os-cur-dot");
+  const curRing = document.getElementById("os-cur-ring");
+  if (localStorage.getItem("os-cursor") !== "0" && isFinePointer) {
+    document.documentElement.classList.add("os-custom-cursor");
+  }
+  if (isFinePointer && curDot && curRing) {
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    const isInteractive = (el) => el?.closest?.("button, a, input, textarea, select, .os-dock-btn, .os-desk-icon, .os-wall-card, .os-dot, .os-greet, .os-tut-dot");
+    document.addEventListener("mousemove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      curDot.style.left = mx + "px"; curDot.style.top = my + "px";
+      curDot.classList.add("vis"); curRing.classList.add("vis");
+      curRing.classList.toggle("hover", Boolean(isInteractive(e.target)));
+    });
+    document.addEventListener("mouseleave", () => {
+      curDot.classList.remove("vis"); curRing.classList.remove("vis");
+    });
+    document.addEventListener("mousedown", () => curRing.classList.add("down"));
+    document.addEventListener("mouseup", () => curRing.classList.remove("down"));
+    const lerp = () => {
+      rx += (mx - rx) * 0.22;
+      ry += (my - ry) * 0.22;
+      curRing.style.left = rx.toFixed(1) + "px";
+      curRing.style.top = ry.toFixed(1) + "px";
+      requestAnimationFrame(lerp);
+    };
+    requestAnimationFrame(lerp);
+  }
+
+  // Expanding click ripple on desktop clicks
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("input, textarea, iframe")) return;
+    const rip = document.createElement("div");
+    rip.className = "os-ripple";
+    rip.style.left = e.clientX + "px";
+    rip.style.top = e.clientY + "px";
+    document.body.appendChild(rip);
+    setTimeout(() => rip.remove(), 580);
+  });
+
 })();
