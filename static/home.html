@@ -20,24 +20,70 @@
   <canvas id="os-particles" aria-hidden="true"></canvas>
   <div class="os-horizon"></div>
 
+  <!-- Client-side Calculator Lock Screen (works on Cloudflare Workers static hosting) -->
+  <div id="os-calc-lock" class="os-calc-lock hidden" aria-label="EduCalc Scientific">
+    <header class="ec-header">
+      <div class="ec-brand">EduCalc Scientific</div>
+      <div class="ec-sub">Algebra • Geometry • Homework Helper</div>
+    </header>
+    <main class="ec-main">
+      <div class="ec-wrap">
+        <div class="ec-display">
+          <div class="ec-expr" id="ec-expr"></div>
+          <div class="ec-val" id="ec-val">0</div>
+        </div>
+        <div class="ec-grid">
+          <button type="button" class="ec-clr" data-act="clear">C</button>
+          <button type="button" class="ec-op" data-act="back">⌫</button>
+          <button type="button" class="ec-op" data-val="%">%</button>
+          <button type="button" class="ec-op" data-val="/">÷</button>
+          <button type="button" data-val="7">7</button>
+          <button type="button" data-val="8">8</button>
+          <button type="button" data-val="9">9</button>
+          <button type="button" class="ec-op" data-val="*">×</button>
+          <button type="button" data-val="4">4</button>
+          <button type="button" data-val="5">5</button>
+          <button type="button" data-val="6">6</button>
+          <button type="button" class="ec-op" data-val="-">−</button>
+          <button type="button" data-val="1">1</button>
+          <button type="button" data-val="2">2</button>
+          <button type="button" data-val="3">3</button>
+          <button type="button" class="ec-op" id="ec-btn-plus" data-val="+">+</button>
+          <button type="button" data-val="0">0</button>
+          <button type="button" data-val=".">.</button>
+          <button type="button" class="ec-eq" data-act="eq">=</button>
+        </div>
+      </div>
+    </main>
+    <footer class="ec-footer">EduCalc © 2026 • Classroom Math Tools</footer>
+  </div>
+
   <!-- Boot / Welcome Card -->
   <div id="os-boot" class="os-boot">
     <div class="os-boot-card">
-      <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="osBootG" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#00e5ff"/>
-            <stop offset="55%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#818cf8"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-32 32 32)" stroke="url(#osBootG)" stroke-width="2.2"/>
-        <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(32 32 32)" stroke="url(#osBootG)" stroke-width="2.2" stroke-opacity="0.7"/>
-        <circle cx="52" cy="19" r="3" fill="#e0f2fe"/>
-        <text x="32" y="38" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="900">H<tspan dy="3" font-size="11" fill="#38bdf8">2</tspan></text>
-      </svg>
+      <div class="os-boot-orb">
+        <svg viewBox="0 0 64 64" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="osBootG" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
+          <g class="os-orb-spin-a">
+            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-32 32 32)" stroke="url(#osBootG)" stroke-width="2.2"/>
+            <circle cx="52" cy="19" r="3" fill="#e0f2fe"/>
+          </g>
+          <g class="os-orb-spin-b">
+            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(32 32 32)" stroke="url(#osBootG)" stroke-width="2.2" stroke-opacity="0.72"/>
+          </g>
+          <text x="32" y="38" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="900">H<tspan dy="3" font-size="11" fill="#38bdf8">2</tspan></text>
+        </svg>
+      </div>
       <div class="os-boot-title">Hydrogen OS</div>
       <div class="os-boot-sub">Welcome back, <strong id="os-boot-name" style="color:#e2e8f0;">Guest</strong></div>
+      <div class="os-boot-bar"><div id="os-boot-fill" class="os-boot-fill"></div></div>
+      <div id="os-boot-status" class="os-boot-status">Initializing desktop...</div>
       <button type="button" id="os-boot-enter" class="os-boot-btn">Enter Desktop →</button>
     </div>
   </div>
@@ -55,6 +101,7 @@
     <div class="os-topbar-right">
       <span id="os-tb-ping" class="os-status-pill" title="Backend Status">● --ms</span>
       <span id="os-tb-bat" class="os-status-pill" style="display:none;">🔋 --%</span>
+      <button type="button" id="os-tb-lock" class="os-tb-btn" title="Lock to Calculator"><i class="fa-solid fa-lock"></i></button>
       <button type="button" id="os-tb-fs" class="os-tb-btn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
       <span id="os-tb-clock" class="os-status-pill">---</span>
     </div>
@@ -67,11 +114,7 @@
       <h1 id="os-date-big" class="os-date-big">---</h1>
       <div id="os-time-sub" class="os-time-sub">--:--:--</div>
 
-      <form id="os-search-form" class="os-search-bar">
-        <i class="fa-solid fa-magnifying-glass" style="color:#64748b;"></i>
-        <input id="os-search-input" type="text" placeholder="Search the web or enter a URL..." autocomplete="off" />
-        <button type="submit" class="os-search-go">Go</button>
-      </form>
+      <div class="os-speed-tip"><i class="fa-solid fa-bolt"></i> Tip: <strong>Yahoo</strong> is usually the fastest search engine in Browser.</div>
 
       <div id="os-desktop-icons" class="os-desktop-icons"></div>
     </div>
@@ -140,6 +183,8 @@
   <script src="/assets/scramjet/scramjet.all.js"></script>
   <script src="/assets/scramjet/scramjet.config.js"></script>
   <script src="/assets/js/os.js"></script>
+  <div id="os-cur-dot" class="os-cur-dot" aria-hidden="true"></div>
+  <div id="os-cur-ring" class="os-cur-ring" aria-hidden="true"></div>
 </body>
 
 </html>

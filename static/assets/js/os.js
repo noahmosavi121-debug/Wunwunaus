@@ -30,6 +30,8 @@
   ];
 
   const ANIME_WALLS = [
+    { id: "custom-blue-eyes", name: "Ember Eyes", url: "/assets/media/background/custom-blue-eyes.webp", cat: "anime" },
+    { id: "custom-sunset-pier", name: "Sunset Pier", url: "/assets/media/background/custom-sunset-pier.webp", cat: "anime" },
     { id: "anime-tokyo-night", name: "Tokyo Night", url: "/assets/media/background/anime-tokyo-night.webp", cat: "anime" },
     { id: "anime-sakura-sunset", name: "Sakura Sunset", url: "/assets/media/background/anime-sakura-sunset.webp", cat: "anime" },
     { id: "anime-starry-lighthouse", name: "Starry Coast", url: "/assets/media/background/anime-starry-lighthouse.webp", cat: "anime" },
@@ -108,7 +110,7 @@
       desc: "Your clean, fast desktop in the browser — built with floating windows, live vibes, and zero clutter.",
       tips: [
         { icon: "fa-bolt", text: "Click any desktop icon or dock app to launch it in a draggable window." },
-        { icon: "fa-magnifying-glass", text: "Type a search or URL in the center bar to jump straight into Browser." },
+        { icon: "fa-bolt", text: "Tip: Yahoo is usually the fastest search engine inside Browser!" },
       ],
     },
     {
@@ -126,7 +128,7 @@
       desc: "No more messy double navbars or omnibars inside your apps — everything opens full-bleed inside its window.",
       tips: [
         { icon: "fa-film", text: "Movies opens movy.sx cleanly with tiny corner pills for Proxy, Direct, or Popout." },
-        { icon: "fa-wand-magic-sparkles", text: "Hydrogen AI, Chat, Games, and Apps all run sleek with zero overlap." },
+        { icon: "fa-wand-magic-sparkles", text: "Hydrogen AI, Chat, Games, and Apps all run sleek. Use Yahoo in Browser for the fastest searches!" },
       ],
     },
     {
@@ -380,20 +382,43 @@
   document.getElementById("os-tb-guide")?.addEventListener("click", openTutorial);
   tutEl?.addEventListener("click", (e) => { if (e.target === tutEl) closeTutorial(true); });
 
-  // ---- Boot Screen ----
+  // ---- Boot Screen & Animated Loader ----
   const boot = document.getElementById("os-boot");
   const bootName = document.getElementById("os-boot-name");
+  const bootFill = document.getElementById("os-boot-fill");
+  const bootStatus = document.getElementById("os-boot-status");
   if (bootName) bootName.textContent = getUsername();
-  const enterDesktop = () => {
+
+  const revealDesktop = () => {
     boot?.classList.add("hidden");
+    requestAnimationFrame(() => document.body.classList.add("os-ready"));
+  };
+
+  const enterDesktop = () => {
+    revealDesktop();
     sessionStorage.setItem("os-unlocked", "1");
     if (localStorage.getItem("os-tut-done") !== "1") {
-      setTimeout(openTutorial, 320);
+      setTimeout(openTutorial, 450);
     }
   };
+
   document.getElementById("os-boot-enter")?.addEventListener("click", enterDesktop);
+
   if (sessionStorage.getItem("os-unlocked") === "1") {
-    boot?.classList.add("hidden");
+    revealDesktop();
+  } else if (bootFill && bootStatus) {
+    const stages = [
+      [25, "Loading wallpapers & vibes..."],
+      [58, "Starting window manager..."],
+      [84, "Connecting Hydrogen apps..."],
+      [100, "Ready!"],
+    ];
+    stages.forEach(([pct, msg], i) => {
+      setTimeout(() => {
+        if (bootFill) bootFill.style.width = `${pct}%`;
+        if (bootStatus) bootStatus.textContent = msg;
+      }, 180 + i * 260);
+    });
   }
 
   // ---- Clock & Greeting ----
@@ -524,10 +549,16 @@
     wrap.className = "os-win-body";
 
     if (app.type === "iframe") {
+      const loader = document.createElement("div");
+      loader.className = "os-win-loader";
+      loader.innerHTML = `<div class="os-spinner"></div><span>Loading ${app.title}...</span>`;
       const f = document.createElement("iframe");
       f.src = app.src;
       f.setAttribute("allowfullscreen", "true");
-      wrap.appendChild(f);
+      const hideL = () => loader.classList.add("done");
+      f.addEventListener("load", hideL);
+      setTimeout(hideL, 5000);
+      wrap.append(loader, f);
       return wrap;
     }
 
@@ -795,6 +826,7 @@
         <div class="os-chip-row">
           <button type="button" class="os-chip" id="os-set-24h">Clock: ${localStorage.getItem("os-24h") === "1" ? "24h" : "12h"}</button>
           <button type="button" class="os-chip" id="os-set-pts">Particles: ${localStorage.getItem("os-particles") === "0" ? "Off" : "On"}</button>
+          <button type="button" class="os-chip" id="os-set-cur">Cursor: ${localStorage.getItem("os-cursor") === "0" ? "Classic" : "Custom"}</button>
           <button type="button" class="os-chip" id="os-set-tut">? Open Tutorial</button>
           <button type="button" class="os-chip" id="os-set-full-page">Full Settings</button>
         </div>
@@ -889,6 +921,12 @@
         const next = localStorage.getItem("os-particles") === "0" ? "1" : "0";
         localStorage.setItem("os-particles", next);
         e.target.textContent = `Particles: ${next === "1" ? "On" : "Off"}`;
+      });
+      pad.querySelector("#os-set-cur")?.addEventListener("click", (e) => {
+        const next = localStorage.getItem("os-cursor") === "0" ? "1" : "0";
+        localStorage.setItem("os-cursor", next);
+        document.documentElement.classList.toggle("os-custom-cursor", next === "1");
+        e.target.textContent = `Cursor: ${next === "1" ? "Custom" : "Classic"}`;
       });
       pad.querySelector("#os-set-tut").addEventListener("click", openTutorial);
       pad.querySelector("#os-set-full-page").addEventListener("click", () => { location.href = "/settings"; });
@@ -1013,10 +1051,13 @@
 
     win.addEventListener("mousedown", () => focusWin(win, app.title));
     head.querySelector(".os-dot-close").addEventListener("click", () => {
-      win.remove();
-      openWins.delete(id);
-      syncDockDots();
-      if (activeTitle) activeTitle.textContent = "Hydrogen OS";
+      win.classList.add("closing");
+      setTimeout(() => {
+        win.remove();
+        openWins.delete(id);
+        syncDockDots();
+        if (activeTitle) activeTitle.textContent = "Hydrogen OS";
+      }, 150);
     });
     head.querySelector(".os-dot-min").addEventListener("click", () => {
       win.classList.add("minimized");
@@ -1074,17 +1115,7 @@
     dock.addEventListener("mouseleave", () => btns.forEach((b) => { b.style.transform = ""; }));
   }
 
-  // ---- Desktop Search Bar -> Launch in Browser ----
-  document.getElementById("os-search-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const q = (document.getElementById("os-search-input")?.value || "").trim();
-    if (!q) { window.openApp("browser"); return; }
-    if (typeof navigate === "function") {
-      await navigate(q, "/tabs");
-    } else {
-      window.openApp("browser");
-    }
-  });
+  // Desktop search bar removed — launch apps directly from icons or dock.
 
   // ---- Spotlight Launcher (Ctrl/Cmd+K) ----
   const spot = document.getElementById("os-spotlight");
@@ -1145,4 +1176,123 @@
       else if (a === "desktop") openWins.forEach((w) => w.classList.add("minimized"));
     });
   });
+
+  // ---- Custom Modern Cursor & Click Ripple ----
+  const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  const curDot = document.getElementById("os-cur-dot");
+  const curRing = document.getElementById("os-cur-ring");
+  if (localStorage.getItem("os-cursor") !== "0" && isFinePointer) {
+    document.documentElement.classList.add("os-custom-cursor");
+  }
+  if (isFinePointer && curDot && curRing) {
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    const isInteractive = (el) => el?.closest?.("button, a, input, textarea, select, .os-dock-btn, .os-desk-icon, .os-wall-card, .os-dot, .os-greet, .os-tut-dot");
+    document.addEventListener("mousemove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      curDot.style.left = mx + "px"; curDot.style.top = my + "px";
+      curDot.classList.add("vis"); curRing.classList.add("vis");
+      curRing.classList.toggle("hover", Boolean(isInteractive(e.target)));
+    });
+    document.addEventListener("mouseleave", () => {
+      curDot.classList.remove("vis"); curRing.classList.remove("vis");
+    });
+    document.addEventListener("mousedown", () => curRing.classList.add("down"));
+    document.addEventListener("mouseup", () => curRing.classList.remove("down"));
+    const lerp = () => {
+      rx += (mx - rx) * 0.22;
+      ry += (my - ry) * 0.22;
+      curRing.style.left = rx.toFixed(1) + "px";
+      curRing.style.top = ry.toFixed(1) + "px";
+      requestAnimationFrame(lerp);
+    };
+    requestAnimationFrame(lerp);
+  }
+
+  // Expanding click ripple on desktop clicks
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("input, textarea, iframe")) return;
+    const rip = document.createElement("div");
+    rip.className = "os-ripple";
+    rip.style.left = e.clientX + "px";
+    rip.style.top = e.clientY + "px";
+    document.body.appendChild(rip);
+    setTimeout(() => rip.remove(), 580);
+  });
+
+
+  // ---- Client-Side EduCalc Lock Screen (for Cloudflare Workers static hosting) ----
+  (() => {
+    const lockEl = document.getElementById("os-calc-lock");
+    if (!lockEl) return;
+    const isOnWorkers = /\.workers\.dev$/i.test(location.hostname) || !window.hydrogenApiUrl || Boolean(window.HYDROGEN_BACKEND);
+    const shouldLock = () => isOnWorkers && localStorage.getItem("os-calc-unlocked") !== "1";
+
+    const showLock = () => {
+      lockEl.classList.remove("hidden");
+      document.documentElement.classList.remove("os-custom-cursor");
+    };
+    const unlockCalc = () => {
+      localStorage.setItem("os-calc-unlocked", "1");
+      lockEl.classList.add("hidden");
+      if (localStorage.getItem("os-cursor") !== "0" && window.matchMedia?.("(pointer: fine)").matches) {
+        document.documentElement.classList.add("os-custom-cursor");
+      }
+    };
+
+    if (shouldLock()) {
+      showLock();
+    }
+
+    document.getElementById("os-tb-lock")?.addEventListener("click", () => {
+      localStorage.removeItem("os-calc-unlocked");
+      showLock();
+    });
+
+    const exprEl = document.getElementById("ec-expr");
+    const valEl = document.getElementById("ec-val");
+    let expr = "";
+    let plusClicks = 0;
+
+    const render = (out) => {
+      if (exprEl) exprEl.textContent = expr;
+      if (valEl) valEl.textContent = out !== undefined ? String(out) : (expr || "0");
+    };
+
+    lockEl.querySelectorAll(".ec-grid button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.id === "ec-btn-plus") {
+          plusClicks++;
+          if (plusClicks >= 3) {
+            plusClicks = 0;
+            expr = "";
+            render("0");
+            unlockCalc();
+            return;
+          }
+        } else {
+          plusClicks = 0;
+        }
+        const act = btn.dataset.act;
+        const v = btn.dataset.val;
+        if (act === "clear") { expr = ""; render("0"); }
+        else if (act === "back") { expr = expr.slice(0, -1); render(); }
+        else if (act === "eq") {
+          if (!expr) return;
+          try {
+            const safe = expr.replace(/[^0-9+\-*/.%() ]/g, "");
+            const result = Function(`"use strict"; return (${safe})`)();
+            render(Number.isFinite(result) ? result : "Error");
+            expr = Number.isFinite(result) ? String(result) : "";
+          } catch {
+            render("Error");
+            expr = "";
+          }
+        } else if (v) {
+          expr += v;
+          render();
+        }
+      });
+    });
+  })();
+
 })();
