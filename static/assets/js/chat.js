@@ -527,7 +527,7 @@
     }
 
     const nameSpan = document.createElement("span");
-    nameSpan.className = `msg-author ${m.author.nameEffect && m.author.nameEffect !== "none" ? `fx-${m.author.nameEffect}` : ""}`;
+    nameSpan.className = "msg-author " + (m.author.nameEffect && m.author.nameEffect !== "none" ? "fx-" + m.author.nameEffect : "");
     if (m.author.nameColor && (!m.author.nameEffect || m.author.nameEffect === "none")) {
       nameSpan.style.color = m.author.nameColor;
     }
@@ -709,7 +709,8 @@
         const equipped = u.nameEffect === fx.id;
         const card = document.createElement("div");
         card.className = "item-card";
-        card.innerHTML = `<div class="fx-${fx.id}" style="font-weight:800;font-size:15px">${fx.name}</div><div>${owned ? (equipped ? "Equipped" : "Owned") : `${fx.cost.toLocaleString()} ${fx.currency}`}</div>`;
+        const fxLabel = owned ? (equipped ? "Equipped" : "Owned") : (fx.cost.toLocaleString() + " " + fx.currency);
+        card.innerHTML = `<div class="fx-${fx.id}" style="font-weight:800;font-size:15px">${fx.name}</div><div>${fxLabel}</div>`;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mini-btn";
