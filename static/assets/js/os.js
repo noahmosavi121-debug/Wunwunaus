@@ -10,7 +10,11 @@
     { id: "notes", title: "Notes & Quests", icon: "fa-note-sticky", type: "notes", w: 400, h: 460 },
     { id: "calc", title: "Calculator", icon: "fa-calculator", type: "calc", w: 310, h: 420 },
     { id: "terminal", title: "Terminal", icon: "fa-terminal", type: "terminal", w: 540, h: 370 },
-    { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 520 },
+    { id: "draw", title: "Draw", icon: "fa-paintbrush", type: "draw", w: 660, h: 480 },
+    { id: "focus", title: "Focus Timer", icon: "fa-clock", type: "focus", w: 340, h: 410 },
+    { id: "vault", title: "Vault", icon: "fa-folder-open", type: "vault", w: 520, h: 440 },
+    { id: "profile", title: "Profile", icon: "fa-user-astronaut", type: "profile", w: 460, h: 480 },
+    { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 540 },
   ];
 
   const VIBES = [
@@ -226,6 +230,12 @@
       } catch {}
     }
   }
+  function applyCustomWallUrl(url) {
+    if (!url || !wallEl) return;
+    wallEl.style.backgroundImage = `url('${url}')`;
+    document.body.dataset.wall = "custom";
+    try { localStorage.setItem("os-custom-wall", url); localStorage.setItem("os-wall", "custom"); } catch {}
+  }
 
   function applyRandomOgWall() {
     const cur = document.body.dataset.wall;
@@ -243,7 +253,9 @@
   }
 
   const randOnLoad = localStorage.getItem("os-wall-rand") !== "0";
-  if (randOnLoad) {
+  if (localStorage.getItem("os-wall") === "custom" && localStorage.getItem("os-custom-wall")) {
+    applyCustomWallUrl(localStorage.getItem("os-custom-wall"));
+  } else if (randOnLoad) {
     applyRandomOgWall();
   } else {
     const initialWall =
@@ -580,7 +592,39 @@
       popBtn.className = "os-movie-pill";
       popBtn.textContent = "↗";
       popBtn.title = "Open in new tab";
-      pills.append(proxyBtn, directBtn, popBtn);
+      const partyBtn = document.createElement("button");
+      partyBtn.type = "button";
+      partyBtn.className = "os-movie-pill";
+      partyBtn.textContent = "🎉 Party";
+      pills.append(proxyBtn, directBtn, partyBtn, popBtn);
+
+      const partyDrawer = document.createElement("div");
+      partyDrawer.className = "os-party-drawer hidden";
+      partyDrawer.innerHTML = `
+        <div style="font-size:12px;font-weight:800;color:#fff;">Watch-Party</div>
+        <input type="text" class="os-wall-search" id="os-wp-title" placeholder="What are you watching?" />
+        <button type="button" class="os-chip active" id="os-wp-split">Split: Movies + Chat</button>
+        <button type="button" class="os-chip" id="os-wp-copy">Copy Invite Message</button>
+      `;
+      partyBtn.addEventListener("click", () => partyDrawer.classList.toggle("hidden"));
+      partyDrawer.querySelector("#os-wp-split").addEventListener("click", () => {
+        partyDrawer.classList.add("hidden");
+        window.openApp("chat");
+        setTimeout(() => {
+          const mw = openWins.get("movies"), cw = openWins.get("chat");
+          const half = Math.floor(window.innerWidth / 2);
+          const h = window.innerHeight - 120;
+          if (mw) { mw.classList.remove("maximized"); mw.style.left = "8px"; mw.style.top = "42px"; mw.style.width = (half - 12) + "px"; mw.style.height = h + "px"; }
+          if (cw) { cw.classList.remove("maximized"); cw.style.left = (half + 4) + "px"; cw.style.top = "42px"; cw.style.width = (half - 12) + "px"; cw.style.height = h + "px"; }
+        }, 100);
+      });
+      partyDrawer.querySelector("#os-wp-copy").addEventListener("click", () => {
+        const t = partyDrawer.querySelector("#os-wp-title").value.trim() || "a movie";
+        const msg = `🎬 Watch Party: Join me in Hydrogen OS Chat — watching "${t}" on Movies!`;
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        partyDrawer.querySelector("#os-wp-copy").textContent = "Copied ✓";
+        setTimeout(() => { partyDrawer.querySelector("#os-wp-copy").textContent = "Copy Invite Message"; }, 1800);
+      });
 
       const f = document.createElement("iframe");
       f.setAttribute("allowfullscreen", "true");
@@ -599,7 +643,7 @@
         window.open(mode === "proxy" ? proxyUrlFor(app.url) : app.url, "_blank", "noopener");
       });
 
-      container.append(pills, f);
+      container.append(pills, partyDrawer, f);
       wrap.appendChild(container);
       return wrap;
     }
@@ -815,6 +859,12 @@
         </div>
         <input type="text" class="os-wall-search" id="os-wall-search" placeholder="Search wallpapers (e.g. tokyo, sakura, cherry, cave)..." />
         <div class="os-wall-grid" id="os-set-og-walls"></div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Custom Wallpaper (URL or Photo)</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" class="os-wall-search" id="os-custom-wall-in" placeholder="Paste image URL..." />
+          <button type="button" class="os-chip active" id="os-custom-wall-set">Set</button>
+          <label class="os-chip" style="cursor:pointer;">Upload<input type="file" id="os-custom-wall-file" accept="image/*" style="display:none;"></label>
+        </div>
         <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Gradient Presets</div>
         <div class="os-chip-row" id="os-set-walls"></div>
         <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Wallpaper Adjustments</div>
@@ -827,6 +877,8 @@
           <button type="button" class="os-chip" id="os-set-24h">Clock: ${localStorage.getItem("os-24h") === "1" ? "24h" : "12h"}</button>
           <button type="button" class="os-chip" id="os-set-pts">Particles: ${localStorage.getItem("os-particles") === "0" ? "Off" : "On"}</button>
           <button type="button" class="os-chip" id="os-set-cur">Cursor: ${localStorage.getItem("os-cursor") === "0" ? "Classic" : "Custom"}</button>
+          <button type="button" class="os-chip" id="os-set-sfx">Sounds: ${localStorage.getItem("os-sfx") === "0" ? "Off" : "On"}</button>
+          <button type="button" class="os-chip" id="os-set-wid">Widgets: ${localStorage.getItem("os-widgets") === "0" ? "Off" : "On"}</button>
           <button type="button" class="os-chip" id="os-set-tut">? Open Tutorial</button>
           <button type="button" class="os-chip" id="os-set-full-page">Full Settings</button>
         </div>
@@ -935,19 +987,264 @@
       return wrap;
     }
 
+
+    if (app.type === "draw") {
+      const wrapDraw = document.createElement("div");
+      wrapDraw.className = "os-draw-wrap";
+      wrapDraw.innerHTML = `
+        <div class="os-draw-bar">
+          <button type="button" class="os-swatch active" data-c="#00e5ff" style="background:#00e5ff;"></button>
+          <button type="button" class="os-swatch" data-c="#a855f7" style="background:#a855f7;"></button>
+          <button type="button" class="os-swatch" data-c="#10b981" style="background:#10b981;"></button>
+          <button type="button" class="os-swatch" data-c="#f59e0b" style="background:#f59e0b;"></button>
+          <button type="button" class="os-swatch" data-c="#f43f5e" style="background:#f43f5e;"></button>
+          <button type="button" class="os-swatch" data-c="#ffffff" style="background:#ffffff;"></button>
+          <input type="range" id="os-draw-sz" min="2" max="28" value="5" style="width:76px;accent-color:var(--os-accent);" />
+          <button type="button" class="os-chip" id="os-draw-erase">Eraser</button>
+          <button type="button" class="os-chip" id="os-draw-undo">Undo</button>
+          <button type="button" class="os-chip" id="os-draw-clear">Clear</button>
+          <button type="button" class="os-chip active" id="os-draw-save">Export PNG</button>
+        </div>
+        <canvas class="os-draw-canvas"></canvas>
+      `;
+      const cvs = wrapDraw.querySelector("canvas");
+      const ctx = cvs.getContext("2d");
+      let color = "#00e5ff", erasing = false, drawing = false, history = [];
+      const sizeCanvas = () => {
+        const snap = history.length ? cvs.toDataURL() : null;
+        cvs.width = cvs.clientWidth || 620;
+        cvs.height = cvs.clientHeight || 390;
+        ctx.fillStyle = "#060913";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        if (snap) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = snap; }
+      };
+      setTimeout(sizeCanvas, 30);
+      const getPos = (e) => {
+        const r = cvs.getBoundingClientRect();
+        const p = e.touches ? e.touches[0] : e;
+        return [p.clientX - r.left, p.clientY - r.top];
+      };
+      const start = (e) => {
+        drawing = true;
+        history.push(cvs.toDataURL());
+        if (history.length > 20) history.shift();
+        const [x, y] = getPos(e);
+        ctx.beginPath(); ctx.moveTo(x, y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        const [x, y] = getPos(e);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.lineWidth = Number(wrapDraw.querySelector("#os-draw-sz").value);
+        ctx.strokeStyle = erasing ? "#060913" : color;
+        ctx.lineTo(x, y); ctx.stroke();
+      };
+      const end = () => { drawing = false; };
+      cvs.addEventListener("mousedown", start); cvs.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
+      cvs.addEventListener("touchstart", start, { passive: true }); cvs.addEventListener("touchmove", move, { passive: true }); window.addEventListener("touchend", end);
+      wrapDraw.querySelectorAll(".os-swatch").forEach((sw) => sw.addEventListener("click", () => {
+        erasing = false; color = sw.dataset.c;
+        wrapDraw.querySelector("#os-draw-erase").classList.remove("active");
+        wrapDraw.querySelectorAll(".os-swatch").forEach((x) => x.classList.remove("active"));
+        sw.classList.add("active");
+      }));
+      wrapDraw.querySelector("#os-draw-erase").addEventListener("click", (e) => {
+        erasing = !erasing; e.target.classList.toggle("active", erasing);
+      });
+      wrapDraw.querySelector("#os-draw-undo").addEventListener("click", () => {
+        const prev = history.pop();
+        if (!prev) return;
+        const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, cvs.width, cvs.height); ctx.drawImage(img, 0, 0); }; img.src = prev;
+      });
+      wrapDraw.querySelector("#os-draw-clear").addEventListener("click", () => {
+        history.push(cvs.toDataURL());
+        ctx.fillStyle = "#060913"; ctx.fillRect(0, 0, cvs.width, cvs.height);
+      });
+      wrapDraw.querySelector("#os-draw-save").addEventListener("click", () => {
+        const a = document.createElement("a"); a.download = "hydrogen-sketch.png"; a.href = cvs.toDataURL("image/png"); a.click();
+      });
+      wrap.appendChild(wrapDraw);
+      return wrap;
+    }
+
+    if (app.type === "focus") {
+      const box = document.createElement("div");
+      box.className = "os-focus-wrap";
+      const C = 2 * Math.PI * 68;
+      let total = 25 * 60, left = total, timer = null;
+      box.innerHTML = `
+        <div class="os-chip-row">
+          <button type="button" class="os-chip active" data-m="25">25m Focus</button>
+          <button type="button" class="os-chip" data-m="5">5m Break</button>
+          <button type="button" class="os-chip" data-m="15">15m Long</button>
+        </div>
+        <div class="os-focus-ring">
+          <svg width="168" height="168"><circle cx="84" cy="84" r="68" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"/><circle id="os-f-arc" cx="84" cy="84" r="68" stroke="var(--os-accent)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
+          <div class="os-focus-time" id="os-f-disp">25:00</div>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;">Sessions completed: <strong id="os-f-done" style="color:var(--os-accent);">${localStorage.getItem("os-focus-done") || 0}</strong></div>
+        <div class="os-chip-row">
+          <button type="button" class="os-boot-btn" id="os-f-go" style="width:auto;padding:9px 22px;margin-top:0;">▶ Start</button>
+          <button type="button" class="os-chip" id="os-f-rst">Reset</button>
+        </div>
+      `;
+      const disp = box.querySelector("#os-f-disp"), arc = box.querySelector("#os-f-arc"), go = box.querySelector("#os-f-go");
+      const paint = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, "0"), sec = String(left % 60).padStart(2, "0");
+        disp.textContent = `${m}:${sec}`;
+        arc.style.strokeDashoffset = String(C * (1 - left / total));
+      };
+      box.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+        clearInterval(timer); timer = null; go.textContent = "▶ Start";
+        total = Number(b.dataset.m) * 60; left = total; paint();
+        box.querySelectorAll("[data-m]").forEach((x) => x.classList.remove("active")); b.classList.add("active");
+      }));
+      go.addEventListener("click", () => {
+        if (timer) { clearInterval(timer); timer = null; go.textContent = "▶ Start"; return; }
+        go.textContent = "⏸ Pause";
+        timer = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(timer); timer = null; left = 0; go.textContent = "▶ Start";
+            const d = Number(localStorage.getItem("os-focus-done") || 0) + 1;
+            localStorage.setItem("os-focus-done", String(d));
+            box.querySelector("#os-f-done").textContent = String(d);
+            window.osPlaySfx?.("chime");
+          }
+          paint();
+        }, 1000);
+      });
+      box.querySelector("#os-f-rst").addEventListener("click", () => { clearInterval(timer); timer = null; left = total; go.textContent = "▶ Start"; paint(); });
+      wrap.appendChild(box);
+      return wrap;
+    }
+
+    if (app.type === "vault") {
+      const pad = document.createElement("div");
+      pad.className = "os-app-pad";
+      let notes = localStorage.getItem("nh-tabs-notes") || "";
+      let todos = []; try { todos = JSON.parse(localStorage.getItem("nh-hub-todos") || "[]"); } catch {}
+      let dial = []; try { dial = JSON.parse(localStorage.getItem("nt-speed-dial") || "[]"); } catch {}
+      pad.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase;">Hydrogen Vault</div>
+          <button type="button" class="os-chip active" id="os-v-export">Export Backup (.json)</button>
+        </div>
+        <div class="os-vault-list">
+          <div class="os-vault-row"><span><i class="fa-solid fa-bookmark" style="color:var(--os-accent);margin-right:6px;"></i>Saved Speed Dial Sites</span><strong>${dial.length}</strong></div>
+          <div class="os-vault-row"><span><i class="fa-solid fa-list-check" style="color:var(--os-accent);margin-right:6px;"></i>Quests (${todos.filter((t) => t.done).length} done)</span><strong>${todos.length}</strong></div>
+          <div class="os-vault-row"><span><i class="fa-solid fa-note-sticky" style="color:var(--os-accent);margin-right:6px;"></i>Notes Length</span><strong>${notes.length} chars</strong></div>
+          <div class="os-vault-row"><span><i class="fa-solid fa-image" style="color:var(--os-accent);margin-right:6px;"></i>Active Wallpaper</span><strong>${document.body.dataset.wall || "random"}</strong></div>
+          <div class="os-vault-row"><span><i class="fa-solid fa-fire" style="color:var(--os-accent);margin-right:6px;"></i>Daily Streak</span><strong>${localStorage.getItem("os-streak") || 1} day(s)</strong></div>
+          <div class="os-vault-row"><span><i class="fa-solid fa-rocket" style="color:var(--os-accent);margin-right:6px;"></i>Apps Launched</span><strong>${localStorage.getItem("os-launches") || 0}</strong></div>
+        </div>
+      `;
+      pad.querySelector("#os-v-export").addEventListener("click", () => {
+        const dump = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith("os-") || k.startsWith("nh-") || k.startsWith("nt-"))) dump[k] = localStorage.getItem(k);
+        }
+        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hydrogen-os-backup.json"; a.click();
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "profile") {
+      const pad = document.createElement("div");
+      pad.className = "os-app-pad";
+      const wallObj = OG_WALLS.find((w) => w.id === document.body.dataset.wall) || OG_WALLS[0];
+      const status = localStorage.getItem("os-status") || "Vibing";
+      const bio = localStorage.getItem("os-bio") || "";
+      let questsDone = 0; try { questsDone = JSON.parse(localStorage.getItem("nh-hub-todos") || "[]").filter((x) => x.done).length; } catch {}
+      pad.innerHTML = `
+        <div class="os-prof-banner" style="background-image:url('${wallObj.url}');">
+          <div class="os-prof-banner-info">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--os-accent);color:#040711;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;">${getUsername().slice(0, 1).toUpperCase()}</div>
+            <div><div style="font-size:15px;font-weight:800;color:#fff;">${getUsername()}</div><div style="font-size:11px;color:#bae6fd;" id="os-p-st-view">${status}</div></div>
+          </div>
+        </div>
+        <div class="os-prof-stats">
+          <div class="os-stat-box"><strong>🔥 ${localStorage.getItem("os-streak") || 1}</strong><small>Day Streak</small></div>
+          <div class="os-stat-box"><strong>${questsDone}</strong><small>Quests Done</small></div>
+          <div class="os-stat-box"><strong>${localStorage.getItem("os-focus-done") || 0}</strong><small>Focus Hits</small></div>
+        </div>
+        <input class="os-wall-search" id="os-p-name" value="${getUsername() === "Guest" ? "" : getUsername()}" placeholder="Display Name" />
+        <input class="os-wall-search" id="os-p-bio" value="${bio.replace(/"/g, "&quot;")}" placeholder="Short bio..." />
+        <div class="os-chip-row" id="os-p-statuses">
+          ${["Vibing", "Playing Games", "Watching Movies", "Studying", "AFK"].map((st) => `<button type="button" class="os-chip ${st === status ? "active" : ""}" data-st="${st}">${st}</button>`).join("")}
+        </div>
+        <button type="button" class="os-boot-btn" id="os-p-save" style="margin-top:0;">Save Profile</button>
+      `;
+      let pickedStatus = status;
+      pad.querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", () => {
+        pickedStatus = b.dataset.st;
+        pad.querySelectorAll("[data-st]").forEach((x) => x.classList.remove("active")); b.classList.add("active");
+        pad.querySelector("#os-p-st-view").textContent = pickedStatus;
+      }));
+      pad.querySelector("#os-p-save").addEventListener("click", () => {
+        const n = pad.querySelector("#os-p-name").value.trim().slice(0, 24);
+        if (n) localStorage.setItem("nh-display-name", n);
+        localStorage.setItem("os-bio", pad.querySelector("#os-p-bio").value.trim().slice(0, 120));
+        localStorage.setItem("os-status", pickedStatus);
+        updateClock();
+        pad.querySelector("#os-p-save").textContent = "Saved ✓";
+        setTimeout(() => { pad.querySelector("#os-p-save").textContent = "Save Profile"; }, 1400);
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
     return wrap;
   }
 
   function makeDraggable(win, handle, appTitle) {
     let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    let snapZone = null;
+    const snapPrev = document.getElementById("os-snap-preview");
     const onMove = (e) => {
       if (!dragging) return;
       const p = e.touches ? e.touches[0] : e;
       win.style.left = Math.max(0, Math.min(window.innerWidth - 120, ox + (p.clientX - sx))) + "px";
       win.style.top = Math.max(36, Math.min(window.innerHeight - 90, oy + (p.clientY - sy))) + "px";
+      if (snapPrev) {
+        if (p.clientX < 20) {
+          snapZone = "left";
+          snapPrev.style.cssText = "left:6px;top:40px;width:calc(50vw - 10px);height:calc(100vh - 120px);";
+          snapPrev.classList.remove("hidden");
+        } else if (p.clientX > window.innerWidth - 20) {
+          snapZone = "right";
+          snapPrev.style.cssText = "left:calc(50vw + 4px);top:40px;width:calc(50vw - 10px);height:calc(100vh - 120px);";
+          snapPrev.classList.remove("hidden");
+        } else if (p.clientY < 42) {
+          snapZone = "max";
+          snapPrev.style.cssText = "left:4px;top:40px;width:calc(100vw - 8px);height:calc(100vh - 120px);";
+          snapPrev.classList.remove("hidden");
+        } else {
+          snapZone = null;
+          snapPrev.classList.add("hidden");
+        }
+      }
     };
     const onUp = () => {
       dragging = false;
+      if (snapPrev) snapPrev.classList.add("hidden");
+      if (snapZone === "left") {
+        win.classList.remove("maximized");
+        win.style.left = "6px"; win.style.top = "40px";
+        win.style.width = (Math.floor(window.innerWidth / 2) - 10) + "px";
+        win.style.height = (window.innerHeight - 120) + "px";
+      } else if (snapZone === "right") {
+        win.classList.remove("maximized");
+        win.style.left = (Math.floor(window.innerWidth / 2) + 4) + "px"; win.style.top = "40px";
+        win.style.width = (Math.floor(window.innerWidth / 2) - 10) + "px";
+        win.style.height = (window.innerHeight - 120) + "px";
+      } else if (snapZone === "max") {
+        win.classList.add("maximized");
+      }
+      snapZone = null;
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
       window.removeEventListener("touchmove", onMove);
@@ -1046,6 +1343,8 @@
     winLayer.appendChild(win);
 
     openWins.set(id, win);
+    localStorage.setItem("os-launches", String(Number(localStorage.getItem("os-launches") || 0) + 1));
+    window.osPlaySfx?.("open");
     syncDockDots();
     focusWin(win, app.title);
 

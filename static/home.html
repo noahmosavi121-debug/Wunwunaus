@@ -97,10 +97,12 @@
       <span id="os-tb-active" class="os-tb-active">Hydrogen OS</span>
       <button type="button" id="os-tb-spot" class="os-tb-btn" title="Spotlight (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i> Apps</button>
       <button type="button" id="os-tb-guide" class="os-tb-btn" title="Open Tutorial Guide"><i class="fa-solid fa-circle-question"></i> Guide</button>
+      <button type="button" id="os-tb-switch" class="os-tb-btn" title="App Switcher (Alt+Tab)"><i class="fa-solid fa-layer-group"></i></button>
     </div>
     <div class="os-topbar-right">
       <span id="os-tb-ping" class="os-status-pill" title="Backend Status">● --ms</span>
       <span id="os-tb-bat" class="os-status-pill" style="display:none;">🔋 --%</span>
+      <span id="os-tb-streak" class="os-status-pill" title="Daily Streak">🔥 1d</span>
       <button type="button" id="os-tb-lock" class="os-tb-btn" title="Lock to Calculator"><i class="fa-solid fa-lock"></i></button>
       <button type="button" id="os-tb-fs" class="os-tb-btn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
       <span id="os-tb-clock" class="os-status-pill">---</span>
@@ -119,6 +121,34 @@
       <div id="os-desktop-icons" class="os-desktop-icons"></div>
     </div>
   </main>
+
+
+  <!-- Window Snap Ghost Preview -->
+  <div id="os-snap-preview" class="os-snap-preview hidden" aria-hidden="true"></div>
+
+  <!-- Live Corner Widget Bar -->
+  <aside id="os-widgets" class="os-widgets" aria-label="Desktop Widgets">
+    <button type="button" class="os-widget" id="os-w-weather" title="Tap to set city">
+      <i class="fa-solid fa-cloud-moon"></i>
+      <div><strong id="os-w-temp">--°</strong><small id="os-w-city">Weather</small></div>
+    </button>
+    <button type="button" class="os-widget" id="os-w-synth" title="Toggle Ambient Synth">
+      <i class="fa-solid fa-music"></i>
+      <div><strong id="os-w-synth-st">Synth Off</strong><small>Tap to play</small></div>
+    </button>
+    <div class="os-widget" id="os-w-perf">
+      <i class="fa-solid fa-gauge-high"></i>
+      <div><strong id="os-w-fps">-- FPS</strong><small id="os-w-streak-sub">🔥 1 day streak</small></div>
+    </div>
+  </aside>
+
+  <!-- Alt+Tab App Switcher Overlay -->
+  <div id="os-switcher" class="os-switcher hidden" role="dialog" aria-label="App Switcher">
+    <div class="os-switcher-card">
+      <div class="os-switcher-title">Open Windows</div>
+      <div id="os-switcher-list" class="os-switcher-list"></div>
+    </div>
+  </div>
 
   <!-- OS Windows Layer -->
   <div id="os-windows"></div>
