@@ -127,7 +127,7 @@ async function checkBlocked(url) {
     return null;
   }
   try {
-    const response = await fetch("/filter/verdict", {
+    const response = await fetch(window.hydrogenApiUrl ? window.hydrogenApiUrl("/filter/verdict") : "/filter/verdict", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ host }),
@@ -280,6 +280,7 @@ function isValidUrl(val = "") {
 
   const CF_WISP_WS = "wss://ancient-term-c8de.noahmosavi121.workers.dev/wisp/";
   function localWispUrl() {
+    if (window.hydrogenWsUrl) return window.hydrogenWsUrl("/wisp/");
     const protocol = location.protocol === "https:" ? "wss" : "ws";
     return `${protocol}://${location.host}/wisp/`;
   }

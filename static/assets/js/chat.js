@@ -136,7 +136,7 @@
   // --- WEBSOCKET ---
   function connectWs() {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    ws = new WebSocket(`${proto}//${location.host}/chat-ws`);
+    ws = new WebSocket(window.hydrogenWsUrl ? window.hydrogenWsUrl("/chat-ws") : `${proto}//${location.host}/chat-ws`);
 
     ws.addEventListener("open", () => {
       $("ws-status-dot")?.classList.remove("off");

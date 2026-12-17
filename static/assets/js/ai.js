@@ -134,7 +134,7 @@
     msgBox.scrollTop = msgBox.scrollHeight;
 
     try {
-      const res = await fetch("/api/ai", {
+      const res = await fetch(window.hydrogenApiUrl ? window.hydrogenApiUrl("/api/ai") : "/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

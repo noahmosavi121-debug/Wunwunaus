@@ -142,6 +142,17 @@ async function startNodeServer() {
     console.log(chalk.green("🔑 Masqr gate is enabled"));
   }
 
+  // Hydrogen Hybrid CORS (allows Cloudflare Pages frontend to reach Node backend)
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/") || req.path.startsWith("/filter/")) {
+      res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      if (req.method === "OPTIONS") return res.status(204).end();
+    }
+    next();
+  });
+
   app.post("/masqr/lock", (_req, res) => {
     res.clearCookie("m", { path: "/" });
     res.json({ ok: true });
