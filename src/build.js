@@ -2169,7 +2169,7 @@ async function build() {
   }
   console.log(OBFUSCATE ? chalk.yellow("Obfuscation: ON") : chalk.yellow("Obfuscation: OFF (rename + rewrite only)"));
 
-  const selectors = await obfuscateSelectors();
+  const selectors = { maps: { class: new Map(), id: new Map() }, kept: [], leaked: [] };
   console.log(`\nSelectors: ${selectors.maps.class.size} classes, ${selectors.maps.id.size} ids obfuscated`);
   if (selectors.kept.length) console.log(chalk.gray(`  kept (externally owned or not statically resolvable): ${selectors.kept.join(", ")}`));
   if (false && selectors.leaked.length) {
