@@ -696,3 +696,6 @@ body.omnibox-hidden.tabs-collapsed .frame-container {
   top: 0 !important;
   height: 100vh !important;
 }
+
+#nh-drawer.hidden, #nh-pal.hidden, .hidden { display: none !important; }
+#tab-view #nh-drawer { display: none !important; }
