@@ -1067,6 +1067,7 @@
       win.classList.toggle("maximized");
     });
 
+    head.addEventListener("dblclick", (e) => { if (!e.target.closest(".os-dot")) win.classList.toggle("maximized"); });
     makeDraggable(win, head, app.title);
     makeResizable(win, resizer);
   };
@@ -1174,6 +1175,27 @@
       else if (a === "tut") openTutorial();
       else if (a === "wall") applyRandomOgWall();
       else if (a === "desktop") openWins.forEach((w) => w.classList.add("minimized"));
+      else if (a === "closeall") {
+        openWins.forEach((w) => w.remove());
+        openWins.clear();
+        syncDockDots();
+        if (activeTitle) activeTitle.textContent = "Hydrogen OS";
+      } else if (a === "tile") {
+        const list = Array.from(openWins.values()).filter((w) => !w.classList.contains("minimized"));
+        if (!list.length) return;
+        const cols = Math.ceil(Math.sqrt(list.length));
+        const rows = Math.ceil(list.length / cols);
+        const cellW = Math.floor((window.innerWidth - 20) / cols);
+        const cellH = Math.floor((window.innerHeight - 124) / rows);
+        list.forEach((w, i) => {
+          const r = Math.floor(i / cols), c = i % cols;
+          w.classList.remove("maximized");
+          w.style.left = (10 + c * cellW) + "px";
+          w.style.top = (42 + r * cellH) + "px";
+          w.style.width = (cellW - 8) + "px";
+          w.style.height = (cellH - 8) + "px";
+        });
+      }
     });
   });
 

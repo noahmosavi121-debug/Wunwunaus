@@ -59,7 +59,7 @@ const addressBar = (() => {
   let addressEditing = false;
 
   const INTERNAL_PAGES = {
-    home: { route: "/home", title: "New Tab", displayUrl: "hydrogen://newtab" },
+    home: { route: "/newtab", title: "New Tab", displayUrl: "hydrogen://newtab" },
     apps: { route: "/apps", title: "Apps", displayUrl: "hydrogen://apps" },
     games: { route: "/games", title: "Games", displayUrl: "hydrogen://games" },
     settings: { route: "/settings", title: "Settings", displayUrl: "hydrogen://settings" },
@@ -682,7 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.duplicateActiveTab = function () {
     const active = document.querySelector("#frame-container iframe.active");
     if (!active) return;
-    const targetSrc = active.src || "/home";
+    const targetSrc = active.src || "/newtab";
     const addBtn = document.getElementById("add-tab");
     addBtn?.click();
     setTimeout(() => {
