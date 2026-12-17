@@ -331,3 +331,41 @@ body[data-custom-background="true"] {
   .ai-sidebar { max-height: 170px; }
   .ai-preview-pane { height: 420px; }
 }
+
+/* ---- Hydrogen OS v5.2 Sleek AI Window ---- */
+body.in-os-win .ai-shell {
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 10px 12px 12px !important;
+  max-width: none !important;
+  gap: 10px !important;
+}
+
+body.in-os-win .ai-sidebar,
+body.in-os-win .ai-main,
+body.in-os-win .ai-preview-pane {
+  background: rgba(9, 13, 26, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.ai-new-btn {
+  background: linear-gradient(135deg, var(--nh-accent, #00e5ff), #38bdf8) !important;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.ai-new-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.42);
+}
+
+.ai-messages::-webkit-scrollbar,
+.ai-history-list::-webkit-scrollbar {
+  width: 6px;
+}
+.ai-messages::-webkit-scrollbar-thumb,
+.ai-history-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}

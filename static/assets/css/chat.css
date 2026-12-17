@@ -973,3 +973,52 @@ body[data-custom-background="true"] {
   outline: none;
 }
 .shared-doc-textarea:focus { border-color: #00e5ff; }
+
+/* ---- Hydrogen OS v5.2 Sleek Chat Window ---- */
+body.in-os-win .chat-app {
+  height: 100vh !important;
+  margin-top: 0 !important;
+  padding: 10px 12px 12px !important;
+  gap: 10px !important;
+  background: radial-gradient(700px circle at 10% 10%, rgba(0, 229, 255, 0.08), transparent 60%), #050814;
+}
+
+body.in-os-win .chat-topbar {
+  background: rgba(10, 15, 28, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 16px !important;
+  padding: 7px 12px !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.chat-topbar,
+.auth-card,
+.modal-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.circle-pill-btn,
+.circle-icon-btn {
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease !important;
+}
+
+.circle-pill-btn:hover,
+.circle-icon-btn:hover {
+  border-color: rgba(0, 229, 255, 0.4) !important;
+}
+
+/* Clean slim scrollbars inside Chat */
+.chat-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.chat-app ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+.chat-app ::-webkit-scrollbar-track {
+  background: transparent;
+}

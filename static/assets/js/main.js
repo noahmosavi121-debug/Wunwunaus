@@ -137,6 +137,10 @@ for (const cloakKey of ["name", "CustomName"]) {
 
 // Background library. Stored preferences hold the key, not the path, so the build can randomise asset paths.
 window.BACKGROUND_LIBRARY = {
+  "anime-tokyo-night": { label: "Anime Tokyo Night", url: "/assets/media/background/anime-tokyo-night.webp" },
+  "anime-sakura-sunset": { label: "Anime Sakura Sunset", url: "/assets/media/background/anime-sakura-sunset.webp" },
+  "anime-starry-lighthouse": { label: "Anime Starry Coast", url: "/assets/media/background/anime-starry-lighthouse.webp" },
+  "anime-aurora-peaks": { label: "Anime Aurora Peaks", url: "/assets/media/background/anime-aurora-peaks.webp" },
   "v5-wallpaper": { label: "V5 Wallpaper", url: "/assets/media/background/v5-wallpaper.webp" },
   "v5-inverted": { label: "V5 Inverted", url: "/assets/media/background/v5-inverted.webp" },
   "minecraft-aesthetic": { label: "Aesthetic", url: "/assets/media/background/minecraft-aesthetic.webp" },
@@ -375,9 +379,24 @@ function obfuscateNav(text) {
 document.addEventListener("DOMContentLoaded", () => {
 
 
+  const isOsWindow = (() => {
+    try {
+      if (new URLSearchParams(window.location.search).get("os") === "1") return true;
+      return window.self !== window.top && window.parent?.document?.body?.classList?.contains("os-body");
+    } catch {
+      return false;
+    }
+  })();
+
+  if (isOsWindow && document.body) {
+    document.body.classList.add("in-os-win");
+    const existingNav = document.querySelector(".nav-bar");
+    if (existingNav) existingNav.style.display = "none";
+  }
+
   const nav = document.querySelector(".nav-bar");
 
-  if (nav) {
+  if (nav && !isOsWindow) {
     const html = `
       <div id="icon-container">
         <a class="nh-brand" href="/home">

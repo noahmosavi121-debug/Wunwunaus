@@ -270,3 +270,15 @@ body::before {
   font-family: inherit;
   font-size: 12.5px;
 }
+
+/* Hide floating Hydrogen navbar inside Hydrogen OS app windows */
+body.in-os-win .nav-bar {
+  display: none !important;
+}
+body.in-os-win .search-container,
+body.in-os-win .games-container,
+body.in-os-win .apps-container,
+body.in-os-win .settings-container,
+body.in-os-win main {
+  margin-top: 16px !important;
+}

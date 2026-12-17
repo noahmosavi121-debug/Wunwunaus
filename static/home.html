@@ -23,29 +23,21 @@
   <!-- Boot / Welcome Card -->
   <div id="os-boot" class="os-boot">
     <div class="os-boot-card">
-      <div class="os-boot-orb">
-        <svg viewBox="0 0 64 64" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="osBootG" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00e5ff"/>
-              <stop offset="55%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#818cf8"/>
-            </linearGradient>
-          </defs>
-          <g class="os-orb-spin-a">
-            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-32 32 32)" stroke="url(#osBootG)" stroke-width="2.2"/>
-            <circle cx="52" cy="19" r="3" fill="#e0f2fe"/>
-          </g>
-          <g class="os-orb-spin-b">
-            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(32 32 32)" stroke="url(#osBootG)" stroke-width="2.2" stroke-opacity="0.72"/>
-          </g>
-          <text x="32" y="38" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="900">H<tspan dy="3" font-size="11" fill="#38bdf8">2</tspan></text>
-        </svg>
-      </div>
+      <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="osBootG" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="55%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-32 32 32)" stroke="url(#osBootG)" stroke-width="2.2"/>
+        <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(32 32 32)" stroke="url(#osBootG)" stroke-width="2.2" stroke-opacity="0.7"/>
+        <circle cx="52" cy="19" r="3" fill="#e0f2fe"/>
+        <text x="32" y="38" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="900">H<tspan dy="3" font-size="11" fill="#38bdf8">2</tspan></text>
+      </svg>
       <div class="os-boot-title">Hydrogen OS</div>
       <div class="os-boot-sub">Welcome back, <strong id="os-boot-name" style="color:#e2e8f0;">Guest</strong></div>
-      <div class="os-boot-bar"><div id="os-boot-fill" class="os-boot-fill"></div></div>
-      <div id="os-boot-status" class="os-boot-status">Initializing desktop...</div>
       <button type="button" id="os-boot-enter" class="os-boot-btn">Enter Desktop →</button>
     </div>
   </div>
@@ -148,8 +140,6 @@
   <script src="/assets/scramjet/scramjet.all.js"></script>
   <script src="/assets/scramjet/scramjet.config.js"></script>
   <script src="/assets/js/os.js"></script>
-  <div id="os-cur-dot" class="os-cur-dot" aria-hidden="true"></div>
-  <div id="os-cur-ring" class="os-cur-ring" aria-hidden="true"></div>
 </body>
 
 </html>

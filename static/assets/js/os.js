@@ -30,8 +30,6 @@
   ];
 
   const ANIME_WALLS = [
-    { id: "custom-blue-eyes", name: "Ember Eyes", url: "/assets/media/background/custom-blue-eyes.webp", cat: "anime" },
-    { id: "custom-sunset-pier", name: "Sunset Pier", url: "/assets/media/background/custom-sunset-pier.webp", cat: "anime" },
     { id: "anime-tokyo-night", name: "Tokyo Night", url: "/assets/media/background/anime-tokyo-night.webp", cat: "anime" },
     { id: "anime-sakura-sunset", name: "Sakura Sunset", url: "/assets/media/background/anime-sakura-sunset.webp", cat: "anime" },
     { id: "anime-starry-lighthouse", name: "Starry Coast", url: "/assets/media/background/anime-starry-lighthouse.webp", cat: "anime" },
@@ -382,43 +380,20 @@
   document.getElementById("os-tb-guide")?.addEventListener("click", openTutorial);
   tutEl?.addEventListener("click", (e) => { if (e.target === tutEl) closeTutorial(true); });
 
-  // ---- Boot Screen & Animated Loader ----
+  // ---- Boot Screen ----
   const boot = document.getElementById("os-boot");
   const bootName = document.getElementById("os-boot-name");
-  const bootFill = document.getElementById("os-boot-fill");
-  const bootStatus = document.getElementById("os-boot-status");
   if (bootName) bootName.textContent = getUsername();
-
-  const revealDesktop = () => {
-    boot?.classList.add("hidden");
-    requestAnimationFrame(() => document.body.classList.add("os-ready"));
-  };
-
   const enterDesktop = () => {
-    revealDesktop();
+    boot?.classList.add("hidden");
     sessionStorage.setItem("os-unlocked", "1");
     if (localStorage.getItem("os-tut-done") !== "1") {
-      setTimeout(openTutorial, 450);
+      setTimeout(openTutorial, 320);
     }
   };
-
   document.getElementById("os-boot-enter")?.addEventListener("click", enterDesktop);
-
   if (sessionStorage.getItem("os-unlocked") === "1") {
-    revealDesktop();
-  } else if (bootFill && bootStatus) {
-    const stages = [
-      [25, "Loading wallpapers & vibes..."],
-      [58, "Starting window manager..."],
-      [84, "Connecting Hydrogen apps..."],
-      [100, "Ready!"],
-    ];
-    stages.forEach(([pct, msg], i) => {
-      setTimeout(() => {
-        if (bootFill) bootFill.style.width = `${pct}%`;
-        if (bootStatus) bootStatus.textContent = msg;
-      }, 180 + i * 260);
-    });
+    boot?.classList.add("hidden");
   }
 
   // ---- Clock & Greeting ----
@@ -549,16 +524,10 @@
     wrap.className = "os-win-body";
 
     if (app.type === "iframe") {
-      const loader = document.createElement("div");
-      loader.className = "os-win-loader";
-      loader.innerHTML = `<div class="os-spinner"></div><span>Loading ${app.title}...</span>`;
       const f = document.createElement("iframe");
       f.src = app.src;
       f.setAttribute("allowfullscreen", "true");
-      const hideL = () => loader.classList.add("done");
-      f.addEventListener("load", hideL);
-      setTimeout(hideL, 5000);
-      wrap.append(loader, f);
+      wrap.appendChild(f);
       return wrap;
     }
 
@@ -826,7 +795,6 @@
         <div class="os-chip-row">
           <button type="button" class="os-chip" id="os-set-24h">Clock: ${localStorage.getItem("os-24h") === "1" ? "24h" : "12h"}</button>
           <button type="button" class="os-chip" id="os-set-pts">Particles: ${localStorage.getItem("os-particles") === "0" ? "Off" : "On"}</button>
-          <button type="button" class="os-chip" id="os-set-cur">Cursor: ${localStorage.getItem("os-cursor") === "0" ? "Classic" : "Custom"}</button>
           <button type="button" class="os-chip" id="os-set-tut">? Open Tutorial</button>
           <button type="button" class="os-chip" id="os-set-full-page">Full Settings</button>
         </div>
@@ -921,12 +889,6 @@
         const next = localStorage.getItem("os-particles") === "0" ? "1" : "0";
         localStorage.setItem("os-particles", next);
         e.target.textContent = `Particles: ${next === "1" ? "On" : "Off"}`;
-      });
-      pad.querySelector("#os-set-cur")?.addEventListener("click", (e) => {
-        const next = localStorage.getItem("os-cursor") === "0" ? "1" : "0";
-        localStorage.setItem("os-cursor", next);
-        document.documentElement.classList.toggle("os-custom-cursor", next === "1");
-        e.target.textContent = `Cursor: ${next === "1" ? "Custom" : "Classic"}`;
       });
       pad.querySelector("#os-set-tut").addEventListener("click", openTutorial);
       pad.querySelector("#os-set-full-page").addEventListener("click", () => { location.href = "/settings"; });
@@ -1051,13 +1013,10 @@
 
     win.addEventListener("mousedown", () => focusWin(win, app.title));
     head.querySelector(".os-dot-close").addEventListener("click", () => {
-      win.classList.add("closing");
-      setTimeout(() => {
-        win.remove();
-        openWins.delete(id);
-        syncDockDots();
-        if (activeTitle) activeTitle.textContent = "Hydrogen OS";
-      }, 150);
+      win.remove();
+      openWins.delete(id);
+      syncDockDots();
+      if (activeTitle) activeTitle.textContent = "Hydrogen OS";
     });
     head.querySelector(".os-dot-min").addEventListener("click", () => {
       win.classList.add("minimized");
@@ -1186,47 +1145,4 @@
       else if (a === "desktop") openWins.forEach((w) => w.classList.add("minimized"));
     });
   });
-
-  // ---- Custom Modern Cursor & Click Ripple ----
-  const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-  const curDot = document.getElementById("os-cur-dot");
-  const curRing = document.getElementById("os-cur-ring");
-  if (localStorage.getItem("os-cursor") !== "0" && isFinePointer) {
-    document.documentElement.classList.add("os-custom-cursor");
-  }
-  if (isFinePointer && curDot && curRing) {
-    let mx = -100, my = -100, rx = -100, ry = -100;
-    const isInteractive = (el) => el?.closest?.("button, a, input, textarea, select, .os-dock-btn, .os-desk-icon, .os-wall-card, .os-dot, .os-greet, .os-tut-dot");
-    document.addEventListener("mousemove", (e) => {
-      mx = e.clientX; my = e.clientY;
-      curDot.style.left = mx + "px"; curDot.style.top = my + "px";
-      curDot.classList.add("vis"); curRing.classList.add("vis");
-      curRing.classList.toggle("hover", Boolean(isInteractive(e.target)));
-    });
-    document.addEventListener("mouseleave", () => {
-      curDot.classList.remove("vis"); curRing.classList.remove("vis");
-    });
-    document.addEventListener("mousedown", () => curRing.classList.add("down"));
-    document.addEventListener("mouseup", () => curRing.classList.remove("down"));
-    const lerp = () => {
-      rx += (mx - rx) * 0.22;
-      ry += (my - ry) * 0.22;
-      curRing.style.left = rx.toFixed(1) + "px";
-      curRing.style.top = ry.toFixed(1) + "px";
-      requestAnimationFrame(lerp);
-    };
-    requestAnimationFrame(lerp);
-  }
-
-  // Expanding click ripple on desktop clicks
-  document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("input, textarea, iframe")) return;
-    const rip = document.createElement("div");
-    rip.className = "os-ripple";
-    rip.style.left = e.clientX + "px";
-    rip.style.top = e.clientY + "px";
-    document.body.appendChild(rip);
-    setTimeout(() => rip.remove(), 580);
-  });
-
 })();
