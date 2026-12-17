@@ -792,3 +792,147 @@ document.querySelectorAll(".hub-bento-card").forEach((card) => {
     }
   });
 })();
+
+
+// Hydrogen v4 Nebula: Cursor Halo, Neon Equalizer, Dock Magnification, Quests Todo & Backend Ping
+(() => {
+  // 1. Ambient Cursor Halo
+  const halo = document.getElementById("hub-cursor-halo");
+  if (halo) {
+    window.addEventListener("mousemove", (e) => {
+      halo.style.left = `${e.clientX}px`;
+      halo.style.top = `${e.clientY}px`;
+      halo.style.opacity = "1";
+    }, { passive: true });
+    window.addEventListener("mouseleave", () => { halo.style.opacity = "0"; });
+  }
+
+  // 2. 16-Bar Neon Equalizer (syncs with Synth button)
+  const eq = document.getElementById("hub-eq");
+  const radioBtn = document.getElementById("hub-radio-pill");
+  if (eq) {
+    for (let i = 0; i < 16; i++) {
+      const bar = document.createElement("span");
+      bar.className = "hub-eq-bar";
+      bar.style.setProperty("--eq-h", `${10 + ((i * 7 + 5) % 13)}px`);
+      bar.style.setProperty("--eq-dur", `${0.42 + ((i * 13) % 5) * 0.11}s`);
+      bar.style.setProperty("--eq-del", `${(i % 6) * 0.08}s`);
+      eq.appendChild(bar);
+    }
+    const syncEq = () => {
+      const on = radioBtn?.classList.contains("hub-pill-active");
+      eq.classList.toggle("active", Boolean(on));
+    };
+    radioBtn?.addEventListener("click", () => setTimeout(syncEq, 20));
+    syncEq();
+  }
+
+  // 3. macOS-style Dock Magnification + Active Page Dot
+  const dock = document.querySelector(".hub-dock");
+  if (dock) {
+    const items = Array.from(dock.querySelectorAll(".dock-item"));
+    const curPath = location.pathname.replace(/\/+$/, "") || "/home";
+    items.forEach((el) => {
+      const href = el.getAttribute("href") || "";
+      if (href && (curPath.endsWith(href.replace(/^\/\.\//, "/")) || (curPath === "/" && href.includes("home")))) {
+        el.classList.add("dock-active");
+      }
+    });
+    dock.addEventListener("mousemove", (e) => {
+      items.forEach((item) => {
+        const r = item.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const dist = Math.abs(e.clientX - cx);
+        const scale = dist < 110 ? 1 + (1 - dist / 110) * 0.28 : 1;
+        const lift = dist < 110 ? -(1 - dist / 110) * 6 : 0;
+        item.style.transform = `translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(2)})`;
+      });
+    });
+    dock.addEventListener("mouseleave", () => {
+      items.forEach((item) => { item.style.transform = ""; });
+    });
+  }
+
+  // 4. Daily Quests / Mini Todo Widget
+  const todoForm = document.getElementById("hub-todo-form");
+  const todoInput = document.getElementById("hub-todo-input");
+  const todoList = document.getElementById("hub-todo-list");
+  const todoCount = document.getElementById("hub-todo-count");
+
+  function getTodos() {
+    try { return JSON.parse(localStorage.getItem("nh-hub-todos") || "[]"); } catch { return []; }
+  }
+  function saveTodos(list) {
+    localStorage.setItem("nh-hub-todos", JSON.stringify(list));
+    renderTodos();
+  }
+  function renderTodos() {
+    if (!todoList) return;
+    const list = getTodos();
+    const doneCount = list.filter((t) => t.done).length;
+    if (todoCount) todoCount.textContent = `${doneCount}/${list.length}`;
+    todoList.innerHTML = "";
+    if (!list.length) {
+      todoList.innerHTML = '<li style="font-size:11.5px;color:#64748b;padding:4px 2px;">No quests yet — add one above!</li>';
+      return;
+    }
+    list.forEach((t, idx) => {
+      const li = document.createElement("li");
+      li.className = "hub-todo-item" + (t.done ? " done" : "");
+      const label = document.createElement("span");
+      label.textContent = (t.done ? "✓ " : "○ ") + t.text;
+      label.style.flex = "1";
+      label.style.overflow = "hidden";
+      label.style.textOverflow = "ellipsis";
+      label.style.whiteSpace = "nowrap";
+      li.addEventListener("click", () => {
+        const next = getTodos();
+        next[idx].done = !next[idx].done;
+        saveTodos(next);
+      });
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "hub-todo-del";
+      del.textContent = "✕";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = getTodos();
+        next.splice(idx, 1);
+        saveTodos(next);
+      });
+      li.appendChild(label);
+      li.appendChild(del);
+      todoList.appendChild(li);
+    });
+  }
+  renderTodos();
+
+  todoForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = (todoInput?.value || "").trim().slice(0, 80);
+    if (!text) return;
+    const next = getTodos();
+    next.unshift({ text, done: false });
+    saveTodos(next.slice(0, 20));
+    todoInput.value = "";
+  });
+
+  // 5. Live Backend Latency Ping Pill
+  const pingEl = document.getElementById("hub-ping");
+  async function checkPing() {
+    if (!pingEl) return;
+    const target = window.hydrogenApiUrl ? window.hydrogenApiUrl("/") : "/";
+    const t0 = performance.now();
+    try {
+      await fetch(target, { method: "HEAD", mode: "no-cors", cache: "no-store" });
+      const ms = Math.round(performance.now() - t0);
+      pingEl.textContent = `⚡ ${ms} ms`;
+      pingEl.style.color = ms < 180 ? "#4ade80" : ms < 450 ? "#facc15" : "#f87171";
+    } catch {
+      pingEl.textContent = "⚡ Offline";
+      pingEl.style.color = "#f87171";
+    }
+  }
+  checkPing();
+  setInterval(checkPing, 20000);
+})();
