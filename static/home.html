@@ -14,12 +14,13 @@
   <script src="/assets/js/backend-config.js"></script>
 </head>
 
-<body class="os-body" data-wall="aurora">
-  <div class="os-wallpaper"></div>
+<body class="os-body" data-wall="minecraft-blue-night">
+  <div id="os-wallpaper" class="os-wallpaper"></div>
+  <div id="os-wall-dim" class="os-wall-dim"></div>
   <canvas id="os-particles" aria-hidden="true"></canvas>
   <div class="os-horizon"></div>
 
-  <!-- Boot / Welcome Card (galliumOS inspired) -->
+  <!-- Boot / Welcome Card -->
   <div id="os-boot" class="os-boot">
     <div class="os-boot-card">
       <svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -49,6 +50,7 @@
       </button>
       <span id="os-tb-active" class="os-tb-active">Hydrogen OS</span>
       <button type="button" id="os-tb-spot" class="os-tb-btn" title="Spotlight (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i> Apps</button>
+      <button type="button" id="os-tb-guide" class="os-tb-btn" title="Open Tutorial Guide"><i class="fa-solid fa-circle-question"></i> Guide</button>
     </div>
     <div class="os-topbar-right">
       <span id="os-tb-ping" class="os-status-pill" title="Backend Status">● --ms</span>
@@ -58,7 +60,7 @@
     </div>
   </header>
 
-  <!-- Desktop Center (Legacy V4 inspired) -->
+  <!-- Desktop Center -->
   <main class="os-desktop">
     <div class="os-hero">
       <div id="os-greet" class="os-greet" title="Click to set your name">Good Morning, Guest</div>
@@ -91,9 +93,30 @@
     </div>
   </div>
 
+  <!-- New User Tutorial / Tour Modal -->
+  <div id="os-tut" class="os-tut hidden" role="dialog" aria-modal="true" aria-labelledby="os-tut-title">
+    <div class="os-tut-card">
+      <div class="os-tut-top">
+        <span id="os-tut-step-badge" class="os-tut-badge">Step 1 of 6</span>
+        <button type="button" id="os-tut-skip" class="os-tut-skip">Skip</button>
+      </div>
+      <div id="os-tut-icon" class="os-tut-icon"><i class="fa-solid fa-atom"></i></div>
+      <h2 id="os-tut-title" class="os-tut-title">Welcome to Hydrogen OS</h2>
+      <p id="os-tut-desc" class="os-tut-desc"></p>
+      <div id="os-tut-tips" class="os-tut-tips"></div>
+      <div class="os-tut-dots" id="os-tut-dots"></div>
+      <div class="os-tut-actions">
+        <button type="button" id="os-tut-prev" class="os-chip">← Back</button>
+        <button type="button" id="os-tut-next" class="os-boot-btn os-tut-next">Next →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Right-Click Context Menu -->
   <div id="os-ctx" class="os-ctx hidden">
-    <button type="button" data-ctx="wall"><i class="fa-solid fa-image"></i> Next Wallpaper</button>
+    <button type="button" data-ctx="wall"><i class="fa-solid fa-image"></i> Random OG Wallpaper</button>
+    <button type="button" data-ctx="movies"><i class="fa-solid fa-film"></i> Open Movies</button>
+    <button type="button" data-ctx="tut"><i class="fa-solid fa-circle-question"></i> Open Tutorial</button>
     <button type="button" data-ctx="term"><i class="fa-solid fa-terminal"></i> Open Terminal</button>
     <button type="button" data-ctx="settings"><i class="fa-solid fa-gear"></i> OS Settings</button>
     <button type="button" data-ctx="desktop"><i class="fa-solid fa-window-minimize"></i> Show Desktop</button>

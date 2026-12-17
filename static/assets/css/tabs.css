@@ -696,3 +696,33 @@ body.omnibox-hidden.tabs-collapsed .frame-container {
   top: 0 !important;
   height: 100vh !important;
 }
+
+/* Hide omnibar automatically on internal OS/hub app pages */
+body.app-no-omnibox .browser-bar,
+body.app-no-omnibox #tabs-bookmarks-bar {
+  display: none !important;
+}
+
+body.app-no-omnibox .frame-container {
+  top: var(--tab-strip-height) !important;
+  height: calc(100vh - var(--tab-strip-height)) !important;
+}
+
+body.app-no-omnibox.tabs-collapsed .frame-container {
+  top: 0 !important;
+  height: 100vh !important;
+}
+
+body.os-embed #right-side-nav,
+body.os-embed .browser-bar,
+body.os-embed #tabs-bookmarks-bar,
+body.os-embed #omnibox-restore-pill {
+  display: none !important;
+}
+
+body.os-embed .frame-container {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+}

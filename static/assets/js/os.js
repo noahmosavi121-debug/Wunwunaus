@@ -1,6 +1,7 @@
 (() => {
   const APPS = [
-    { id: "browser", title: "Browser", icon: "fa-globe", type: "iframe", src: "/tabs", w: 960, h: 600 },
+    { id: "browser", title: "Browser", icon: "fa-globe", type: "iframe", src: "/tabs", w: 980, h: 610 },
+    { id: "movies", title: "Movies", icon: "fa-film", type: "movies", url: "https://www.movy.sx", w: 980, h: 600 },
     { id: "games", title: "Games", icon: "fa-gamepad", type: "iframe", src: "/games", w: 920, h: 580 },
     { id: "apps", title: "Apps", icon: "fa-border-all", type: "iframe", src: "/apps", w: 900, h: 560 },
     { id: "chat", title: "Chat", icon: "fa-comments", type: "iframe", src: "/chat", w: 880, h: 580 },
@@ -9,7 +10,7 @@
     { id: "notes", title: "Notes & Quests", icon: "fa-note-sticky", type: "notes", w: 400, h: 460 },
     { id: "calc", title: "Calculator", icon: "fa-calculator", type: "calc", w: 310, h: 420 },
     { id: "terminal", title: "Terminal", icon: "fa-terminal", type: "terminal", w: 540, h: 370 },
-    { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 480, h: 420 },
+    { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 520 },
   ];
 
   const VIBES = [
@@ -20,12 +21,134 @@
     { name: "Crimson", accent: "#f43f5e", accent2: "#fb923c" },
   ];
 
-  const WALLS = [
-    { id: "aurora", name: "Aurora Forest" },
-    { id: "midnight", name: "Cosmic Midnight" },
-    { id: "crimson", name: "Crimson Dusk" },
-    { id: "matrix", name: "Emerald Matrix" },
-    { id: "solar", name: "Solar Eclipse" },
+  const GRADIENT_WALLS = [
+    { id: "aurora", name: "Aurora Forest", type: "gradient" },
+    { id: "midnight", name: "Cosmic Midnight", type: "gradient" },
+    { id: "crimson", name: "Crimson Dusk", type: "gradient" },
+    { id: "matrix", name: "Emerald Matrix", type: "gradient" },
+    { id: "solar", name: "Solar Eclipse", type: "gradient" },
+  ];
+
+  const OG_WALLS = [
+    { id: "minecraft-blue-night", name: "Blue Night", url: "/assets/media/background/minecraft-blue-night.webp" },
+    { id: "v5-wallpaper", name: "V5 Wallpaper", url: "/assets/media/background/v5-wallpaper.webp" },
+    { id: "v5-inverted", name: "V5 Inverted", url: "/assets/media/background/v5-inverted.webp" },
+    { id: "minecraft-aesthetic", name: "Aesthetic", url: "/assets/media/background/minecraft-aesthetic.webp" },
+    { id: "minecraft-ancient-city", name: "Ancient City", url: "/assets/media/background/minecraft-ancient-city.webp" },
+    { id: "minecraft-bees", name: "Bees", url: "/assets/media/background/minecraft-bees.webp" },
+    { id: "minecraft-birch-with-rainbow", name: "Birch Rainbow", url: "/assets/media/background/minecraft-birch-with-rainbow.webp" },
+    { id: "minecraft-cathedral", name: "Cathedral", url: "/assets/media/background/minecraft-cathedral.webp" },
+    { id: "minecraft-cave-flowers", name: "Cave Flowers", url: "/assets/media/background/minecraft-cave-flowers.webp" },
+    { id: "minecraft-cave-v2", name: "Cave V2", url: "/assets/media/background/minecraft-cave-v2.webp" },
+    { id: "minecraft-cave", name: "Cave", url: "/assets/media/background/minecraft-cave.webp" },
+    { id: "minecraft-cherry-blossom-sunrise", name: "Cherry Sunrise", url: "/assets/media/background/minecraft-cherry-blossom-sunrise.webp" },
+    { id: "minecraft-cherry-with-sheep", name: "Cherry Sheep", url: "/assets/media/background/minecraft-cherry-with-sheep.webp" },
+    { id: "minecraft-dappled-forest", name: "Dappled Forest", url: "/assets/media/background/minecraft-dappled-forest.webp" },
+    { id: "minecraft-desert-fog", name: "Desert Fog", url: "/assets/media/background/minecraft-desert-fog.webp" },
+    { id: "minecraft-desert", name: "Desert", url: "/assets/media/background/minecraft-desert.webp" },
+    { id: "minecraft-dock", name: "Dock", url: "/assets/media/background/minecraft-dock.webp" },
+    { id: "minecraft-end", name: "The End", url: "/assets/media/background/minecraft-end.webp" },
+    { id: "minecraft-firefly-bush", name: "Firefly Bush", url: "/assets/media/background/minecraft-firefly-bush.webp" },
+    { id: "minecraft-frozen-ocean", name: "Frozen Ocean", url: "/assets/media/background/minecraft-frozen-ocean.webp" },
+    { id: "minecraft-gloomy", name: "Gloomy", url: "/assets/media/background/minecraft-gloomy.webp" },
+    { id: "minecraft-golden-hour", name: "Golden Hour", url: "/assets/media/background/minecraft-golden-hour.webp" },
+    { id: "minecraft-house", name: "House", url: "/assets/media/background/minecraft-house.webp" },
+    { id: "minecraft-ice-spikes-sunset", name: "Ice Spikes", url: "/assets/media/background/minecraft-ice-spikes-sunset.webp" },
+    { id: "minecraft-jungle", name: "Jungle", url: "/assets/media/background/minecraft-jungle.webp" },
+    { id: "minecraft-lukewarm-ocean", name: "Lukewarm Ocean", url: "/assets/media/background/minecraft-lukewarm-ocean.webp" },
+    { id: "minecraft-lush-cave-v2", name: "Lush Cave V2", url: "/assets/media/background/minecraft-lush-cave-v2.webp" },
+    { id: "minecraft-lush-cave-v3", name: "Lush Cave V3", url: "/assets/media/background/minecraft-lush-cave-v3.webp" },
+    { id: "minecraft-lush-cave", name: "Lush Cave", url: "/assets/media/background/minecraft-lush-cave.webp" },
+    { id: "minecraft-mangrove-swamp", name: "Mangrove Swamp", url: "/assets/media/background/minecraft-mangrove-swamp.webp" },
+    { id: "minecraft-nether-crimson-forest", name: "Crimson Forest", url: "/assets/media/background/minecraft-nether-crimson-forest.webp" },
+    { id: "minecraft-nether-warped-forest", name: "Warped Forest", url: "/assets/media/background/minecraft-nether-warped-forest.webp" },
+    { id: "minecraft-night-desert-village", name: "Night Desert", url: "/assets/media/background/minecraft-night-desert-village.webp" },
+    { id: "minecraft-night-mountain", name: "Night Mountain", url: "/assets/media/background/minecraft-night-mountain.webp" },
+    { id: "minecraft-night-scary", name: "Night Scary", url: "/assets/media/background/minecraft-night-scary.webp" },
+    { id: "minecraft-night", name: "Night", url: "/assets/media/background/minecraft-night.webp" },
+    { id: "minecraft-pale-garden", name: "Pale Garden", url: "/assets/media/background/minecraft-pale-garden.webp" },
+    { id: "minecraft-plains-lake", name: "Plains Lake", url: "/assets/media/background/minecraft-plains-lake.webp" },
+    { id: "minecraft-plains", name: "Plains", url: "/assets/media/background/minecraft-plains.webp" },
+    { id: "minecraft-rainy-plains", name: "Rainy Plains", url: "/assets/media/background/minecraft-rainy-plains.webp" },
+    { id: "minecraft-realistic", name: "Realistic", url: "/assets/media/background/minecraft-realistic.webp" },
+    { id: "minecraft-savannah-shores", name: "Savannah Shores", url: "/assets/media/background/minecraft-savannah-shores.webp" },
+    { id: "minecraft-savannah", name: "Savannah", url: "/assets/media/background/minecraft-savannah.webp" },
+    { id: "minecraft-ships", name: "Ships", url: "/assets/media/background/minecraft-ships.webp" },
+    { id: "minecraft-snowy-mountain-cloudy", name: "Snowy Cloudy", url: "/assets/media/background/minecraft-snowy-mountain-cloudy.webp" },
+    { id: "minecraft-snowy-mountains", name: "Snowy Mountains", url: "/assets/media/background/minecraft-snowy-mountains.webp" },
+    { id: "minecraft-spruce-forest", name: "Spruce Forest", url: "/assets/media/background/minecraft-spruce-forest.webp" },
+    { id: "minecraft-spruce-realistic", name: "Spruce Realistic", url: "/assets/media/background/minecraft-spruce-realistic.webp" },
+    { id: "minecraft-swamp-green-fog", name: "Swamp Fog", url: "/assets/media/background/minecraft-swamp-green-fog.webp" },
+    { id: "minecraft-swamp-sunrise", name: "Swamp Sunrise", url: "/assets/media/background/minecraft-swamp-sunrise.webp" },
+    { id: "minecraft-swamp-sunset", name: "Swamp Sunset", url: "/assets/media/background/minecraft-swamp-sunset.webp" },
+    { id: "minecraft-swamp", name: "Swamp", url: "/assets/media/background/minecraft-swamp.webp" },
+    { id: "minecraft-town-v2", name: "Town V2", url: "/assets/media/background/minecraft-town-v2.webp" },
+    { id: "minecraft-town", name: "Town", url: "/assets/media/background/minecraft-town.webp" },
+    { id: "minecraft-underwater-foggy", name: "Underwater Fog", url: "/assets/media/background/minecraft-underwater-foggy.webp" },
+    { id: "minecraft-underwater-v2", name: "Underwater V2", url: "/assets/media/background/minecraft-underwater-v2.webp" },
+    { id: "minecraft-underwater", name: "Underwater", url: "/assets/media/background/minecraft-underwater.webp" },
+    { id: "minecraft-village", name: "Village", url: "/assets/media/background/minecraft-village.webp" },
+    { id: "minecraft-wheat-mountain", name: "Wheat Mountain", url: "/assets/media/background/minecraft-wheat-mountain.webp" },
+  ];
+
+  const ALL_WALLS = [...OG_WALLS, ...GRADIENT_WALLS];
+
+  const TUTORIAL_STEPS = [
+    {
+      icon: "fa-atom",
+      title: "Welcome to Hydrogen OS",
+      desc: "Your all-in-one desktop inside the browser. Click any icon or dock app to open a floating window right on your screen.",
+      tips: [
+        { icon: "fa-user", text: "Click the greeting pill (e.g. Good Evening, Guest) to set your display name." },
+        { icon: "fa-magnifying-glass", text: "Type a search or URL in the center bar to launch right into the Browser." },
+      ],
+    },
+    {
+      icon: "fa-window-restore",
+      title: "Windows & Multitasking",
+      desc: "Open multiple apps at once just like a real OS. Drag windows by their title bar and resize from the bottom-right corner.",
+      tips: [
+        { icon: "fa-circle", text: "Red closes, Yellow minimizes to the dock, Green maximizes full-screen." },
+        { icon: "fa-layer-group", text: "A glowing dot under a dock icon means that app is still running." },
+      ],
+    },
+    {
+      icon: "fa-film",
+      title: "Movies, Games & No Omnibar",
+      desc: "Apps open clean with no cluttered address bar getting in your way.",
+      tips: [
+        { icon: "fa-film", text: "Movies opens movy.sx directly. Hover the top-right corner to toggle Proxy, Direct, or Popout." },
+        { icon: "fa-gamepad", text: "Games, Apps, Chat, and Hydrogen AI all run clean inside their own OS windows." },
+      ],
+    },
+    {
+      icon: "fa-image",
+      title: "OG Minecraft Wallpapers",
+      desc: "All 59 classic Minecraft and V5 backgrounds are back! Customize your vibe anytime in OS Settings.",
+      tips: [
+        { icon: "fa-sliders", text: "Open OS Settings to search wallpapers, pick a Random OG scene, or tweak blur & dimness." },
+        { icon: "fa-palette", text: "Switch between Cyan, Violet, Emerald, Solar, and Crimson accent vibes." },
+      ],
+    },
+    {
+      icon: "fa-comments",
+      title: "Chat, AI & Built-In Tools",
+      desc: "Stay connected or get things done without leaving your desktop.",
+      tips: [
+        { icon: "fa-wand-magic-sparkles", text: "Hydrogen AI answers questions right inside a window." },
+        { icon: "fa-note-sticky", text: "Synth Player, Notes & Quests, Calculator, and Terminal all auto-save locally." },
+      ],
+    },
+    {
+      icon: "fa-keyboard",
+      title: "Quick Shortcuts & Tips",
+      desc: "You're all set! You can reopen this guide anytime from the Guide button in the top bar or inside OS Settings.",
+      tips: [
+        { icon: "fa-bolt", text: "Ctrl+K (or Cmd+K) opens the Spotlight app launcher." },
+        { icon: "fa-computer-mouse", text: "Right-click anywhere on the desktop for quick actions (Random Wallpaper, Movies, Show Desktop)." },
+        { icon: "fa-eye-slash", text: "Inside Browser tabs, press Alt+O to toggle the omnibar or Alt+Z for Zen Mode." },
+      ],
+    },
   ];
 
   const openWins = new Map();
@@ -58,33 +181,149 @@
     return "Guest";
   }
 
-  // ---- Apply Theme / Wallpaper ----
-  function applyWall(id) {
-    document.body.dataset.wall = id;
-    localStorage.setItem("os-wall", id);
+  function proxyUrlFor(targetUrl) {
+    try {
+      const useSj = window.store && store.get("proxy") === "sj";
+      if (useSj && window.__urls?.encodeUrl) return window.__urls.encodeUrl(targetUrl);
+      if (window.__uv$config?.encodeUrl) return `/uv/${__uv$config.encodeUrl(targetUrl)}`;
+      if (window.encode?.xor) return `/uv/${window.encode.xor(targetUrl)}`;
+    } catch {}
+    return targetUrl;
   }
+
+  // ---- Apply Theme / OG Wallpaper ----
+  const wallEl = document.getElementById("os-wallpaper");
+
+  function applyWallBlur(px) {
+    const val = Math.max(0, Math.min(20, Number(px) || 0));
+    document.documentElement.style.setProperty("--os-wall-blur", `${val}px`);
+    localStorage.setItem("os-wall-blur", String(val));
+  }
+
+  function applyWallDim(pct) {
+    const val = Math.max(0, Math.min(80, Number(pct)));
+    document.documentElement.style.setProperty("--os-wall-dim", (val / 100).toFixed(2));
+    localStorage.setItem("os-wall-dim", String(val));
+  }
+
+  function applyWall(id) {
+    const og = OG_WALLS.find((w) => w.id === id);
+    const grad = GRADIENT_WALLS.find((w) => w.id === id);
+    const chosen = og || grad || OG_WALLS[0];
+    document.body.dataset.wall = chosen.id;
+    if (wallEl) {
+      if (chosen.url) {
+        wallEl.style.backgroundImage = `url('${chosen.url}')`;
+      } else {
+        wallEl.style.backgroundImage = "";
+      }
+    }
+    localStorage.setItem("os-wall", chosen.id);
+    if (og && window.store?.set) {
+      try {
+        store.set("backgroundKey", og.id);
+        store.set("backgroundImageMode", "all");
+      } catch {}
+    }
+  }
+
+  function applyRandomOgWall() {
+    const cur = document.body.dataset.wall;
+    const pool = OG_WALLS.filter((w) => w.id !== cur);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || OG_WALLS[0];
+    applyWall(pick.id);
+    return pick;
+  }
+
   function applyVibe(idx) {
     const v = VIBES[idx % VIBES.length];
     document.documentElement.style.setProperty("--os-accent", v.accent);
     document.documentElement.style.setProperty("--os-accent-2", v.accent2);
     localStorage.setItem("os-vibe", String(idx % VIBES.length));
   }
-  applyWall(localStorage.getItem("os-wall") || "aurora");
+
+  const initialWall =
+    localStorage.getItem("os-wall") ||
+    (window.store?.get ? store.get("backgroundKey") : null) ||
+    "minecraft-blue-night";
+  applyWall(initialWall);
+  applyWallBlur(localStorage.getItem("os-wall-blur") ?? 0);
+  applyWallDim(localStorage.getItem("os-wall-dim") ?? 32);
   applyVibe(Number(localStorage.getItem("os-vibe") || 0));
+
+  // ---- Tutorial Modal ----
+  const tutEl = document.getElementById("os-tut");
+  const tutBadge = document.getElementById("os-tut-step-badge");
+  const tutIcon = document.getElementById("os-tut-icon");
+  const tutTitle = document.getElementById("os-tut-title");
+  const tutDesc = document.getElementById("os-tut-desc");
+  const tutTips = document.getElementById("os-tut-tips");
+  const tutDots = document.getElementById("os-tut-dots");
+  const tutPrev = document.getElementById("os-tut-prev");
+  const tutNext = document.getElementById("os-tut-next");
+  let tutStep = 0;
+
+  function renderTut() {
+    const s = TUTORIAL_STEPS[tutStep];
+    if (!s || !tutEl) return;
+    tutBadge.textContent = `Step ${tutStep + 1} of ${TUTORIAL_STEPS.length}`;
+    tutIcon.innerHTML = `<i class="fa-solid ${s.icon}"></i>`;
+    tutTitle.textContent = s.title;
+    tutDesc.textContent = s.desc;
+    tutTips.innerHTML = "";
+    s.tips.forEach((t) => {
+      const row = document.createElement("div");
+      row.className = "os-tut-tip";
+      row.innerHTML = `<i class="fa-solid ${t.icon}"></i><span>${t.text}</span>`;
+      tutTips.appendChild(row);
+    });
+    tutDots.innerHTML = "";
+    TUTORIAL_STEPS.forEach((_, idx) => {
+      const d = document.createElement("button");
+      d.type = "button";
+      d.className = "os-tut-dot" + (idx === tutStep ? " active" : "");
+      d.addEventListener("click", () => { tutStep = idx; renderTut(); });
+      tutDots.appendChild(d);
+    });
+    tutPrev.style.visibility = tutStep === 0 ? "hidden" : "visible";
+    tutNext.textContent = tutStep === TUTORIAL_STEPS.length - 1 ? "Get Started ✓" : "Next →";
+  }
+
+  function openTutorial() {
+    tutStep = 0;
+    renderTut();
+    tutEl?.classList.remove("hidden");
+  }
+
+  function closeTutorial(markDone = true) {
+    tutEl?.classList.add("hidden");
+    if (markDone) localStorage.setItem("os-tut-done", "1");
+  }
+
+  window.openTutorial = openTutorial;
+  tutPrev?.addEventListener("click", () => { if (tutStep > 0) { tutStep--; renderTut(); } });
+  tutNext?.addEventListener("click", () => {
+    if (tutStep < TUTORIAL_STEPS.length - 1) { tutStep++; renderTut(); }
+    else closeTutorial(true);
+  });
+  document.getElementById("os-tut-skip")?.addEventListener("click", () => closeTutorial(true));
+  document.getElementById("os-tb-guide")?.addEventListener("click", openTutorial);
+  tutEl?.addEventListener("click", (e) => { if (e.target === tutEl) closeTutorial(true); });
 
   // ---- Boot Screen ----
   const boot = document.getElementById("os-boot");
   const bootName = document.getElementById("os-boot-name");
   if (bootName) bootName.textContent = getUsername();
-  document.getElementById("os-boot-enter")?.addEventListener("click", () => {
+  const enterDesktop = () => {
     boot?.classList.add("hidden");
-  });
+    sessionStorage.setItem("os-unlocked", "1");
+    if (localStorage.getItem("os-tut-done") !== "1") {
+      setTimeout(openTutorial, 320);
+    }
+  };
+  document.getElementById("os-boot-enter")?.addEventListener("click", enterDesktop);
   if (sessionStorage.getItem("os-unlocked") === "1") {
     boot?.classList.add("hidden");
-  } else {
-    document.getElementById("os-boot-enter")?.addEventListener("click", () => {
-      sessionStorage.setItem("os-unlocked", "1");
-    });
   }
 
   // ---- Clock & Greeting ----
@@ -219,6 +458,48 @@
       f.src = app.src;
       f.setAttribute("allowfullscreen", "true");
       wrap.appendChild(f);
+      return wrap;
+    }
+
+    if (app.type === "movies") {
+      const container = document.createElement("div");
+      container.className = "os-movies-wrap";
+      const pills = document.createElement("div");
+      pills.className = "os-movies-pills";
+      const proxyBtn = document.createElement("button");
+      proxyBtn.type = "button";
+      proxyBtn.className = "os-movie-pill active";
+      proxyBtn.textContent = "Proxy";
+      const directBtn = document.createElement("button");
+      directBtn.type = "button";
+      directBtn.className = "os-movie-pill";
+      directBtn.textContent = "Direct";
+      const popBtn = document.createElement("button");
+      popBtn.type = "button";
+      popBtn.className = "os-movie-pill";
+      popBtn.textContent = "↗";
+      popBtn.title = "Open in new tab";
+      pills.append(proxyBtn, directBtn, popBtn);
+
+      const f = document.createElement("iframe");
+      f.setAttribute("allowfullscreen", "true");
+      f.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
+
+      const loadMode = (mode) => {
+        proxyBtn.classList.toggle("active", mode === "proxy");
+        directBtn.classList.toggle("active", mode === "direct");
+        f.src = mode === "proxy" ? proxyUrlFor(app.url) : app.url;
+      };
+      loadMode(localStorage.getItem("os-movies-mode") || "proxy");
+      proxyBtn.addEventListener("click", () => { localStorage.setItem("os-movies-mode", "proxy"); loadMode("proxy"); });
+      directBtn.addEventListener("click", () => { localStorage.setItem("os-movies-mode", "direct"); loadMode("direct"); });
+      popBtn.addEventListener("click", () => {
+        const mode = localStorage.getItem("os-movies-mode") || "proxy";
+        window.open(mode === "proxy" ? proxyUrlFor(app.url) : app.url, "_blank", "noopener");
+      });
+
+      container.append(pills, f);
+      wrap.appendChild(container);
       return wrap;
     }
 
@@ -388,19 +669,25 @@
         print(`$ ${raw}`);
         const [cmd, ...rest] = raw.split(/\s+/);
         const arg = rest.join(" ").toLowerCase();
-        if (cmd === "help") print("Commands: help, whoami, date, neofetch, wall <aurora|midnight|crimson|matrix|solar>, open <browser|games|apps|chat|ai|music|notes|calc|settings>, clear");
+        if (cmd === "help") print("Commands: help, whoami, date, neofetch, tutorial, wall <id|random>, open <browser|movies|games|apps|chat|ai|music|notes|calc|settings>, clear");
         else if (cmd === "whoami") print(getUsername());
         else if (cmd === "date") print(new Date().toString());
         else if (cmd === "clear") out.textContent = "";
+        else if (cmd === "tutorial") { openTutorial(); print("Opened tutorial guide."); }
         else if (cmd === "neofetch") print(`OS: Hydrogen OS v5\nUser: ${getUsername()}\nWallpaper: ${document.body.dataset.wall}\nOpen Windows: ${openWins.size}\nScreen: ${innerWidth}x${innerHeight}`);
         else if (cmd === "wall") {
-          const found = WALLS.find((w) => w.id === arg);
-          if (found) { applyWall(found.id); print(`Wallpaper set to ${found.name}`); }
-          else print("Available: " + WALLS.map((w) => w.id).join(", "));
+          if (arg === "random") {
+            const p = applyRandomOgWall();
+            print(`Wallpaper set to ${p.name} (${p.id})`);
+          } else {
+            const found = ALL_WALLS.find((w) => w.id === arg || w.name.toLowerCase() === arg);
+            if (found) { applyWall(found.id); print(`Wallpaper set to ${found.name}`); }
+            else print("Try: wall random, wall minecraft-blue-night, wall minecraft-cherry-blossom-sunrise, wall aurora");
+          }
         } else if (cmd === "open") {
           const target = APPS.find((a) => a.id === arg);
           if (target) { openApp(target.id); print(`Launched ${target.title}`); }
-          else print("Unknown app. Try: browser, games, apps, chat, ai, music, notes, calc, settings");
+          else print("Unknown app. Try: browser, movies, games, apps, chat, ai, music, notes, calc, settings");
         } else print(`Command not found: ${cmd}`);
       });
       wrap.appendChild(pad);
@@ -410,31 +697,75 @@
     if (app.type === "settings") {
       const pad = document.createElement("div");
       pad.className = "os-app-pad";
+      const curBlur = Number(localStorage.getItem("os-wall-blur") ?? 0);
+      const curDim = Number(localStorage.getItem("os-wall-dim") ?? 32);
       pad.innerHTML = `
-        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Wallpaper</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;">OG Minecraft &amp; V5 Wallpapers (${OG_WALLS.length})</div>
+          <button type="button" class="os-chip active" id="os-set-rand-wall">🎲 Random</button>
+        </div>
+        <input type="text" class="os-wall-search" id="os-wall-search" placeholder="Search wallpapers (e.g. cherry, night, cave, nether)..." />
+        <div class="os-wall-grid" id="os-set-og-walls"></div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Gradient Presets</div>
         <div class="os-chip-row" id="os-set-walls"></div>
-        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:6px;">Accent Vibe</div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Wallpaper Adjustments</div>
+        <div class="os-slider-row"><span>Blur</span><input type="range" id="os-set-blur" min="0" max="16" value="${curBlur}"><span id="os-set-blur-v">${curBlur}px</span></div>
+        <div class="os-slider-row"><span>Dim</span><input type="range" id="os-set-dim" min="0" max="75" value="${curDim}"><span id="os-set-dim-v">${curDim}%</span></div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Accent Vibe</div>
         <div class="os-chip-row" id="os-set-vibes"></div>
-        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:6px;">Desktop Options</div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-top:4px;">Desktop Options</div>
         <div class="os-chip-row">
           <button type="button" class="os-chip" id="os-set-24h">Clock: ${localStorage.getItem("os-24h") === "1" ? "24h" : "12h"}</button>
           <button type="button" class="os-chip" id="os-set-pts">Particles: ${localStorage.getItem("os-particles") === "0" ? "Off" : "On"}</button>
-          <button type="button" class="os-chip" id="os-set-full-page">Open Full Settings Page</button>
+          <button type="button" class="os-chip" id="os-set-tut">? Open Tutorial</button>
+          <button type="button" class="os-chip" id="os-set-full-page">Full Settings</button>
         </div>
       `;
+
+      const ogGrid = pad.querySelector("#os-set-og-walls");
       const wr = pad.querySelector("#os-set-walls");
-      WALLS.forEach((w) => {
+      const syncActiveWalls = () => {
+        const cur = document.body.dataset.wall;
+        ogGrid.querySelectorAll(".os-wall-card").forEach((c) => c.classList.toggle("active", c.dataset.id === cur));
+        wr.querySelectorAll(".os-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === cur));
+      };
+
+      const renderOgWalls = (q = "") => {
+        const term = q.trim().toLowerCase();
+        ogGrid.innerHTML = "";
+        OG_WALLS.filter((w) => !term || w.name.toLowerCase().includes(term) || w.id.toLowerCase().includes(term)).forEach((w) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.id = w.id;
+          btn.className = "os-wall-card" + (document.body.dataset.wall === w.id ? " active" : "");
+          btn.innerHTML = `<span class="os-wall-thumb" style="background-image:url('${w.url}')"></span><span class="os-wall-label">${w.name}</span>`;
+          btn.addEventListener("click", () => { applyWall(w.id); syncActiveWalls(); });
+          ogGrid.appendChild(btn);
+        });
+      };
+      renderOgWalls();
+
+      pad.querySelector("#os-wall-search").addEventListener("input", (e) => renderOgWalls(e.target.value));
+      pad.querySelector("#os-set-rand-wall").addEventListener("click", () => { applyRandomOgWall(); syncActiveWalls(); });
+
+      GRADIENT_WALLS.forEach((w) => {
         const b = document.createElement("button");
         b.type = "button";
+        b.dataset.id = w.id;
         b.className = "os-chip" + (document.body.dataset.wall === w.id ? " active" : "");
         b.textContent = w.name;
-        b.addEventListener("click", () => {
-          applyWall(w.id);
-          wr.querySelectorAll(".os-chip").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-        });
+        b.addEventListener("click", () => { applyWall(w.id); syncActiveWalls(); });
         wr.appendChild(b);
       });
+
+      const blurIn = pad.querySelector("#os-set-blur");
+      const blurV = pad.querySelector("#os-set-blur-v");
+      blurIn.addEventListener("input", () => { applyWallBlur(blurIn.value); blurV.textContent = `${blurIn.value}px`; });
+
+      const dimIn = pad.querySelector("#os-set-dim");
+      const dimV = pad.querySelector("#os-set-dim-v");
+      dimIn.addEventListener("input", () => { applyWallDim(dimIn.value); dimV.textContent = `${dimIn.value}%`; });
+
       const vr = pad.querySelector("#os-set-vibes");
       VIBES.forEach((v, idx) => {
         const b = document.createElement("button");
@@ -448,6 +779,7 @@
         });
         vr.appendChild(b);
       });
+
       pad.querySelector("#os-set-24h").addEventListener("click", (e) => {
         const next = localStorage.getItem("os-24h") === "1" ? "0" : "1";
         localStorage.setItem("os-24h", next);
@@ -459,9 +791,9 @@
         localStorage.setItem("os-particles", next);
         e.target.textContent = `Particles: ${next === "1" ? "On" : "Off"}`;
       });
-      pad.querySelector("#os-set-full-page").addEventListener("click", () => {
-        location.href = "/settings";
-      });
+      pad.querySelector("#os-set-tut").addEventListener("click", openTutorial);
+      pad.querySelector("#os-set-full-page").addEventListener("click", () => { location.href = "/settings"; });
+
       wrap.appendChild(pad);
       return wrap;
     }
@@ -602,12 +934,13 @@
   // ---- Render Desktop Icons & Dock ----
   const deskIcons = document.getElementById("os-desktop-icons");
   if (deskIcons) {
-    ["browser","games","apps","chat","ai","music","notes","calc"].forEach((id) => {
+    ["browser", "movies", "games", "apps", "chat", "ai", "music", "notes", "settings"].forEach((id) => {
       const a = APPS.find((x) => x.id === id);
+      if (!a) return;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "os-desk-icon";
-      btn.innerHTML = `<i class="fa-solid ${a.icon}"></i><span>${a.title.replace("Hydrogen ", "").replace(" & Quests", "")}</span>`;
+      btn.innerHTML = `<i class="fa-solid ${a.icon}"></i><span>${a.title.replace("Hydrogen ", "").replace(" & Quests", "").replace("OS ", "")}</span>`;
       btn.addEventListener("click", () => window.openApp(a.id));
       deskIcons.appendChild(btn);
     });
@@ -616,7 +949,7 @@
   const dock = document.getElementById("os-dock");
   if (dock) {
     APPS.forEach((a, i) => {
-      if (i === 5) {
+      if (i === 6) {
         const sep = document.createElement("div");
         sep.className = "os-dock-sep";
         dock.appendChild(sep);
@@ -642,7 +975,7 @@
     dock.addEventListener("mouseleave", () => btns.forEach((b) => { b.style.transform = ""; }));
   }
 
-  // ---- Desktop Search Bar -> Launch in Browser Window ----
+  // ---- Desktop Search Bar -> Launch in Browser ----
   document.getElementById("os-search-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const q = (document.getElementById("os-search-input")?.value || "").trim();
@@ -683,10 +1016,10 @@
   spotIn?.addEventListener("input", () => renderSpot(spotIn.value));
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); toggleSpot(); }
-    if (e.key === "Escape") { spot?.classList.add("hidden"); ctx?.classList.add("hidden"); }
+    if (e.key === "Escape") { spot?.classList.add("hidden"); ctx?.classList.add("hidden"); closeTutorial(false); }
   });
 
-  // ---- Fullscreen & Show Desktop ----
+  // ---- Fullscreen ----
   document.getElementById("os-tb-fs")?.addEventListener("click", () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.().catch(() => {});
@@ -697,8 +1030,8 @@
   document.addEventListener("contextmenu", (e) => {
     if (e.target.closest(".os-win") || e.target.closest(".os-dock")) return;
     e.preventDefault();
-    ctx.style.left = Math.min(window.innerWidth - 190, e.clientX) + "px";
-    ctx.style.top = Math.min(window.innerHeight - 170, e.clientY) + "px";
+    ctx.style.left = Math.min(window.innerWidth - 200, e.clientX) + "px";
+    ctx.style.top = Math.min(window.innerHeight - 220, e.clientY) + "px";
     ctx.classList.remove("hidden");
   });
   document.addEventListener("click", () => ctx?.classList.add("hidden"));
@@ -707,12 +1040,10 @@
       const a = b.dataset.ctx;
       if (a === "term") window.openApp("terminal");
       else if (a === "settings") window.openApp("settings");
-      else if (a === "wall") {
-        const cur = WALLS.findIndex((w) => w.id === document.body.dataset.wall);
-        applyWall(WALLS[(cur + 1) % WALLS.length].id);
-      } else if (a === "desktop") {
-        openWins.forEach((w) => w.classList.add("minimized"));
-      }
+      else if (a === "movies") window.openApp("movies");
+      else if (a === "tut") openTutorial();
+      else if (a === "wall") applyRandomOgWall();
+      else if (a === "desktop") openWins.forEach((w) => w.classList.add("minimized"));
     });
   });
 })();

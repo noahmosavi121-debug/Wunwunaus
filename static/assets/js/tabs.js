@@ -105,6 +105,8 @@ const addressBar = (() => {
 
   function setAddress(url) {
     addressValue = url || "";
+    const isInternalApp = /^hydrogen:\/\/(games|apps|settings|chat|ai)$/i.test(addressValue.trim());
+    document.body.classList.toggle("app-no-omnibox", isInternalApp);
     renderAddress();
   }
 
@@ -844,4 +846,14 @@ document.addEventListener("DOMContentLoaded", () => {
       window.toggleOmnibox();
     }
   });
+})();
+
+// Hide tab chrome when opened with ?embed=1 inside an OS window
+(() => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("embed") === "1") {
+      document.body.classList.add("os-embed");
+    }
+  } catch {}
 })();

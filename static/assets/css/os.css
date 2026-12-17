@@ -786,3 +786,308 @@ body[data-wall="solar"] .os-wallpaper {
   text-align: left;
 }
 .os-ctx button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* ---- OG Image Wallpaper Support (Minecraft, V5, etc.) ---- */
+.os-wallpaper {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--os-wall-blur, 0px));
+  transform: scale(1.04);
+  transition: background 0.45s ease, filter 0.25s ease;
+}
+
+.os-wall-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(3, 7, 18, var(--os-wall-dim, 0.32));
+  transition: background 0.25s ease;
+}
+
+/* ---- Movies Window (No Omnibar, minimal corner pills) ---- */
+.os-movies-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #040711;
+}
+
+.os-movies-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.os-movies-pills {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0.45;
+  transition: opacity 0.18s ease;
+}
+
+.os-movies-wrap:hover .os-movies-pills,
+.os-movies-pills:focus-within {
+  opacity: 1;
+}
+
+.os-movie-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 12, 24, 0.82);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.os-movie-pill:hover,
+.os-movie-pill.active {
+  border-color: var(--os-accent);
+  color: var(--os-accent);
+}
+
+/* ---- OS Settings OG Wallpaper Gallery ---- */
+.os-wall-search {
+  width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f8fafc;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.os-wall-search:focus {
+  border-color: var(--os-accent);
+}
+
+.os-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.os-wall-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.os-wall-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.os-wall-card.active {
+  border-color: var(--os-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--os-accent) 40%, transparent);
+}
+
+.os-wall-thumb {
+  width: 100%;
+  height: 54px;
+  background-size: cover;
+  background-position: center;
+  display: block;
+}
+
+.os-wall-label {
+  display: block;
+  padding: 4px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.os-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.os-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--os-accent);
+}
+
+/* ---- Interactive New User Tutorial Modal ---- */
+.os-tut {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 15, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.os-tut.hidden {
+  display: none !important;
+}
+
+.os-tut-card {
+  width: min(470px, 94vw);
+  padding: 22px 24px 20px;
+  border-radius: 22px;
+  background: rgba(11, 17, 32, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 36px color-mix(in srgb, var(--os-accent) 16%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  animation: osWinPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.os-tut-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.os-tut-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--os-accent) 18%, transparent);
+  color: var(--os-accent);
+  border: 1px solid color-mix(in srgb, var(--os-accent) 35%, transparent);
+}
+
+.os-tut-skip {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.os-tut-skip:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.os-tut-icon {
+  width: 56px;
+  height: 56px;
+  margin: 4px auto 0;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--os-accent);
+  background: color-mix(in srgb, var(--os-accent) 14%, rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--os-accent) 35%, transparent);
+}
+
+.os-tut-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.os-tut-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.os-tut-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.os-tut-tip {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.os-tut-tip i {
+  color: var(--os-accent);
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.os-tut-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.os-tut-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.os-tut-dot.active {
+  width: 22px;
+  background: var(--os-accent);
+}
+
+.os-tut-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.os-tut-next {
+  margin-top: 0 !important;
+  flex: 1;
+}
