@@ -17,10 +17,116 @@
   <script defer src="/assets/js/search.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="/assets/js/backend-config.js"></script>
+  <style>
+    .games-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px 4px;
+      margin-top: 74px;
+      position: relative;
+      z-index: 5;
+    }
+    body.in-os-win .games-tabs-bar {
+      margin-top: 4px !important;
+    }
+    .games-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 15, 28, 0.65);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.16s ease;
+    }
+    .games-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .games-tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(129, 140, 248, 0.24));
+      border-color: rgba(0, 229, 255, 0.55);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+    }
+    .gn-math-wrap {
+      display: none;
+      position: relative;
+      width: calc(100% - 20px);
+      height: calc(100vh - 134px);
+      margin: 8px auto 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #050814;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    body.in-os-win .gn-math-wrap {
+      height: calc(100vh - 64px) !important;
+    }
+    .gn-math-wrap.active {
+      display: block;
+    }
+    .gn-math-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .gn-math-pills {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      gap: 5px;
+      opacity: 0.55;
+      transition: opacity 0.16s ease;
+    }
+    .gn-math-wrap:hover .gn-math-pills {
+      opacity: 1;
+    }
+    .gn-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 12, 24, 0.85);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gn-pill.active, .gn-pill:hover {
+      border-color: #00e5ff;
+      color: #00e5ff;
+    }
+    body.gn-tab-active .input-container,
+    body.gn-tab-active #apps-container {
+      display: none !important;
+    }
+  </style>
 </head>
 
 <body>
   <div class="nav-bar"></div>
+
+  <div class="games-tabs-bar" role="tablist" aria-label="Games sections">
+    <button type="button" class="games-tab-btn active" id="tab-hydrogen-games" role="tab" aria-selected="true">
+      <i class="fa-solid fa-gamepad"></i> Hydrogen Games
+    </button>
+    <button type="button" class="games-tab-btn" id="tab-gn-math" role="tab" aria-selected="false">
+      <i class="fa-solid fa-square-root-variable"></i> GN math games
+    </button>
+  </div>
+
   <div class="input-container">
     <input type="text" id="search" onkeyup="bar()" placeholder="Search" />
     <select id="category" name="category" onchange="category()">
@@ -35,22 +141,95 @@
     </select>
     <button type="button" id="random-game-btn" title="Launch a random game" style="margin-left:8px;padding:10px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);color:#e0f2fe;font-weight:700;cursor:pointer;">🎲 Random</button>
   </div>
-  <script>
-    document.getElementById("random-game-btn")?.addEventListener("click", () => {
-      const cards = Array.from(document.querySelectorAll("#apps-container .apps a, #apps-container .apps .box, #apps-container .apps > div"));
-      if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
-    });
-  </script>
+
   <div id="apps-container">
     <div class="pinned"></div>
     <div class="apps"></div>
   </div>
+
+  <div id="gn-math-wrap" class="gn-math-wrap">
+    <div class="gn-math-pills">
+      <button type="button" class="gn-pill active" id="gn-mode-direct">Direct</button>
+      <button type="button" class="gn-pill" id="gn-mode-proxy">Proxy</button>
+      <button type="button" class="gn-pill" id="gn-popout" title="Open in new tab">↗</button>
+    </div>
+    <iframe id="gn-math-frame" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe>
+  </div>
+
+  <script>
+    (() => {
+      document.getElementById("random-game-btn")?.addEventListener("click", () => {
+        const cards = Array.from(document.querySelectorAll("#apps-container .apps a, #apps-container .apps .box, #apps-container .apps > div"));
+        if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
+      });
+
+      const GN_URL = "https://genizymath.github.io";
+      const btnHg = document.getElementById("tab-hydrogen-games");
+      const btnGn = document.getElementById("tab-gn-math");
+      const wrap = document.getElementById("gn-math-wrap");
+      const frame = document.getElementById("gn-math-frame");
+      const pillDirect = document.getElementById("gn-mode-direct");
+      const pillProxy = document.getElementById("gn-mode-proxy");
+      const pillPop = document.getElementById("gn-popout");
+      let gnMode = "direct";
+      let loaded = false;
+
+      function encodeGnProxy() {
+        try {
+          if (window.store?.get?.("proxy") === "sj" && window.__urls?.encodeUrl) {
+            return window.__urls.encodeUrl(GN_URL);
+          }
+          if (window.__uv$config?.encodeUrl) {
+            return "/uv/" + window.__uv$config.encodeUrl(GN_URL);
+          }
+          if (window.encode?.xor) {
+            return "/uv/" + window.encode.xor(GN_URL);
+          }
+        } catch {}
+        return GN_URL;
+      }
+
+      function loadGn(mode) {
+        gnMode = mode;
+        pillDirect.classList.toggle("active", mode === "direct");
+        pillProxy.classList.toggle("active", mode === "proxy");
+        frame.src = mode === "proxy" ? encodeGnProxy() : GN_URL;
+        loaded = true;
+      }
+
+      btnHg.addEventListener("click", () => {
+        btnHg.classList.add("active");
+        btnGn.classList.remove("active");
+        btnHg.setAttribute("aria-selected", "true");
+        btnGn.setAttribute("aria-selected", "false");
+        document.body.classList.remove("gn-tab-active");
+        wrap.classList.remove("active");
+      });
+
+      btnGn.addEventListener("click", () => {
+        btnGn.classList.add("active");
+        btnHg.classList.remove("active");
+        btnGn.setAttribute("aria-selected", "true");
+        btnHg.setAttribute("aria-selected", "false");
+        document.body.classList.add("gn-tab-active");
+        wrap.classList.add("active");
+        if (!loaded) loadGn(gnMode);
+      });
+
+      pillDirect.addEventListener("click", () => loadGn("direct"));
+      pillProxy.addEventListener("click", () => loadGn("proxy"));
+      pillPop.addEventListener("click", () => {
+        window.open(gnMode === "proxy" ? encodeGnProxy() : GN_URL, "_blank", "noopener");
+      });
+    })();
+  </script>
+
   <script src="/assets/js/launcher.js"></script>
   <script src="./assets/ultraviolet/uv.bundle.js"></script>
   <script src="/assets/scramjet/scramjet.all.js"></script>
   <script src="/assets/scramjet/scramjet.config.js"></script>
   <script src="./assets/ultraviolet/uv.config.js"></script>
-<script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/analytics.js"></script>
 </body>
 
 </html>
