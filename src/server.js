@@ -404,7 +404,7 @@ async function startNodeServer() {
 
   server.on("upgrade", (req, socket, head) => {
     if (NETLIFY) return socket.destroy();
-    const allowedCrossOrigin = (req.headers.origin || "").endsWith(".workers.dev");
+    const allowedCrossOrigin = [".workers.dev",".xubi.org",".github.io"].some(d=>(req.headers.origin||"").endsWith(d));
     if (!allowedCrossOrigin && masqr && masqr.isGated(req) && !masqr.isAuthorized(req)) return socket.destroy();
     const pathname = new URL(req.url, "http://localhost").pathname;
     if (pathname === "/chat-ws") return handleChatUpgrade(req, socket, head);
