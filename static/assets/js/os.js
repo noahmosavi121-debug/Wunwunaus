@@ -14,6 +14,14 @@
     { id: "focus", title: "Focus Timer", icon: "fa-clock", type: "focus", w: 340, h: 410 },
     { id: "vault", title: "Vault", icon: "fa-folder-open", type: "vault", w: 520, h: 440 },
     { id: "profile", title: "Profile", icon: "fa-user-astronaut", type: "profile", w: 460, h: 480 },
+    { id: "code", title: "Code Studio", icon: "fa-code", type: "code", w: 760, h: 500 },
+    { id: "calendar", title: "Calendar", icon: "fa-calendar-days", type: "calendar", w: 460, h: 500 },
+    { id: "kanban", title: "Kanban Board", icon: "fa-list-check", type: "kanban", w: 680, h: 460 },
+    { id: "beats", title: "Beat Pad", icon: "fa-drum", type: "beats", w: 660, h: 390 },
+    { id: "clock", title: "Clock & Timer", icon: "fa-stopwatch", type: "clock", w: 400, h: 490 },
+    { id: "convert", title: "Converter", icon: "fa-right-left", type: "convert", w: 380, h: 360 },
+    { id: "sysmon", title: "System Monitor", icon: "fa-chart-line", type: "sysmon", w: 440, h: 440 },
+    { id: "tools", title: "Dev Toolkit", icon: "fa-toolbox", type: "tools", w: 460, h: 460 },
     { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 540 },
   ];
 
@@ -499,20 +507,108 @@
   checkPing();
   setInterval(checkPing, 20000);
 
-  // ---- Constellation Particles ----
+  // ---- Multi-FX Ambient Canvas Engine (v7.0) ----
   const canvas = document.getElementById("os-particles");
   if (canvas) {
     const ctx = canvas.getContext("2d");
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
-    const pts = Array.from({ length: Math.min(46, Math.max(20, Math.floor((w * h) / 29000))) }, () => ({
+    let mx = w / 2, my = h / 2;
+    const pts = Array.from({ length: Math.min(48, Math.max(22, Math.floor((w * h) / 28000))) }, () => ({
       x: Math.random() * w, y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-      r: 1.1 + Math.random() * 1.5,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      r: 1.1 + Math.random() * 1.6,
     }));
-    window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+    const glyphs = "01H2ΔΩ∑λアイウエオカキクケコ";
+    let drops = Array.from({ length: Math.ceil(w / 18) }, () => Math.random() * -40);
+    const orbs = Array.from({ length: 4 }, (_, i) => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.28,
+      r: 180 + Math.random() * 140, hue: i % 2,
+    }));
+    const flies = Array.from({ length: 34 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.45,
+      p: Math.random() * Math.PI * 2, r: 1.8 + Math.random() * 2.2,
+    }));
+    const stars = Array.from({ length: 90 }, () => ({
+      x: (Math.random() - 0.5) * w, y: (Math.random() - 0.5) * h, z: Math.random() * w,
+    }));
+    const getAccent = () => getComputedStyle(document.documentElement).getPropertyValue("--os-accent").trim() || "#00e5ff";
+    const getFxMode = () => {
+      if (localStorage.getItem("os-particles") === "0") return "off";
+      return localStorage.getItem("os-fx-mode") || "constellation";
+    };
+    window.addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
+      drops = Array.from({ length: Math.ceil(w / 18) }, () => Math.random() * -40);
+    });
+    let frameN = 0;
     function tick() {
-      if (localStorage.getItem("os-particles") !== "0") {
+      const mode = getFxMode();
+      const acc = getAccent();
+      frameN++;
+      if (mode === "off") {
+        ctx.clearRect(0, 0, w, h);
+      } else if (mode === "matrix") {
+        if (frameN % 2 === 0) {
+          ctx.fillStyle = "rgba(2, 6, 23, 0.14)";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = acc;
+          ctx.font = "14px ui-monospace, monospace";
+          for (let i = 0; i < drops.length; i++) {
+            const ch = glyphs[(Math.random() * glyphs.length) | 0];
+            ctx.globalAlpha = 0.72;
+            ctx.fillText(ch, i * 18, drops[i] * 18);
+            if (drops[i] * 18 > h && Math.random() > 0.965) drops[i] = 0;
+            drops[i] += 0.95;
+          }
+          ctx.globalAlpha = 1;
+        }
+      } else if (mode === "aurora") {
+        ctx.clearRect(0, 0, w, h);
+        orbs.forEach((o) => {
+          o.x += o.vx; o.y += o.vy;
+          if (o.x < -100 || o.x > w + 100) o.vx *= -1;
+          if (o.y < -100 || o.y > h + 100) o.vy *= -1;
+          const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+          g.addColorStop(0, o.hue ? "rgba(129,140,248,0.22)" : "rgba(0,229,255,0.2)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (mode === "fireflies") {
+        ctx.clearRect(0, 0, w, h);
+        flies.forEach((f) => {
+          f.p += 0.04;
+          const dx = f.x - mx, dy = f.y - my, d2 = dx * dx + dy * dy;
+          if (d2 < 12000 && d2 > 1) { f.x += dx / Math.sqrt(d2) * 1.1; f.y += dy / Math.sqrt(d2) * 1.1; }
+          f.x += f.vx; f.y += f.vy;
+          if (f.x < 0 || f.x > w) f.vx *= -1;
+          if (f.y < 0 || f.y > h) f.vy *= -1;
+          const a = 0.25 + (Math.sin(f.p) * 0.5 + 0.5) * 0.65;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = acc; ctx.globalAlpha = a;
+          ctx.shadowColor = acc; ctx.shadowBlur = 14;
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      } else if (mode === "starfield") {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#e0f2fe";
+        stars.forEach((s) => {
+          s.z -= 2.4;
+          if (s.z <= 1) { s.x = (Math.random() - 0.5) * w; s.y = (Math.random() - 0.5) * h; s.z = w; }
+          const k = 220 / s.z;
+          const px = s.x * k + w / 2, py = s.y * k + h / 2;
+          if (px < 0 || px > w || py < 0 || py > h) return;
+          const sz = Math.min(2.8, (1 - s.z / w) * 2.8);
+          ctx.globalAlpha = Math.min(0.95, 1 - s.z / w);
+          ctx.beginPath(); ctx.arc(px, py, sz, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      } else {
         ctx.clearRect(0, 0, w, h);
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
@@ -520,7 +616,13 @@
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(186,230,253,0.5)"; ctx.fill();
+          ctx.fillStyle = "rgba(186,230,253,0.55)"; ctx.fill();
+          const md = (p.x - mx) ** 2 + (p.y - my) ** 2;
+          if (md < 19000) {
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my);
+            ctx.strokeStyle = acc; ctx.globalAlpha = (1 - md / 19000) * 0.25;
+            ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+          }
           for (let j = i + 1; j < pts.length; j++) {
             const q = pts[j];
             const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
@@ -531,8 +633,6 @@
             }
           }
         }
-      } else {
-        ctx.clearRect(0, 0, w, h);
       }
       requestAnimationFrame(tick);
     }
@@ -1197,7 +1297,535 @@
       return wrap;
     }
 
-    return wrap;
+    if (app.type === "code") {
+      const defHtml = `<div class="card"><h2>Hydrogen Code Studio</h2><p>Edit HTML, CSS, or JS and hit <b>Run</b>!</p><button onclick="alert('Nice!')">Click Me</button></div>`;
+      const defCss = `body{margin:0;height:100vh;display:grid;place-items:center;background:#020617;color:#f8fafc;font-family:system-ui}.card{padding:24px;border-radius:16px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.4);text-align:center}button{padding:8px 16px;border-radius:99px;border:none;background:#00e5ff;color:#020617;font-weight:700;cursor:pointer}`;
+      const defJs = `console.log("Code Studio ready");`;
+      let codeData = { html: defHtml, css: defCss, js: defJs };
+      try { codeData = { ...codeData, ...JSON.parse(localStorage.getItem("os-code-proj") || "{}") }; } catch {}
+      let curTab = "html";
+      const pad = document.createElement("div");
+      pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-row" style="justify-content:space-between;">
+          <div class="os-v7-tabs" style="width:210px;">
+            <button type="button" class="os-v7-tab active" data-ct="html">HTML</button>
+            <button type="button" class="os-v7-tab" data-ct="css">CSS</button>
+            <button type="button" class="os-v7-tab" data-ct="js">JS</button>
+          </div>
+          <div class="os-v7-row">
+            <select class="os-v7-sel" id="cs-tpl" style="padding:5px 8px;font-size:11px;">
+              <option value="">Templates…</option>
+              <option value="neon">Neon Card</option>
+              <option value="counter">Click Counter</option>
+              <option value="blank">Blank</option>
+            </select>
+            <button type="button" class="os-v7-btn pri" id="cs-run"><i class="fa-solid fa-play"></i> Run</button>
+            <button type="button" class="os-v7-btn" id="cs-dl"><i class="fa-solid fa-download"></i></button>
+          </div>
+        </div>
+        <div class="os-code-split">
+          <textarea id="cs-ed" class="os-code-ed" spellcheck="false"></textarea>
+          <iframe id="cs-prev" class="os-code-prev" sandbox="allow-scripts allow-modals"></iframe>
+        </div>`;
+      const ed = pad.querySelector("#cs-ed");
+      const prev = pad.querySelector("#cs-prev");
+      const run = () => {
+        codeData[curTab] = ed.value;
+        localStorage.setItem("os-code-proj", JSON.stringify(codeData));
+        prev.srcdoc = `<!doctype html><html><head><style>${codeData.css}</style></head><body>${codeData.html}<script>${codeData.js}<\/script></body></html>`;
+      };
+      ed.value = codeData[curTab];
+      run();
+      pad.querySelectorAll("[data-ct]").forEach((b) => {
+        b.addEventListener("click", () => {
+          codeData[curTab] = ed.value;
+          curTab = b.dataset.ct;
+          ed.value = codeData[curTab];
+          pad.querySelectorAll("[data-ct]").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+      pad.querySelector("#cs-run").addEventListener("click", () => { run(); window.osNotify?.("Code Studio", "Preview updated", "fa-code"); });
+      pad.querySelector("#cs-tpl").addEventListener("change", (e) => {
+        const t = e.target.value;
+        if (t === "neon") codeData = { html: defHtml, css: defCss, js: defJs };
+        else if (t === "counter") codeData = {
+          html: `<div class="c"><h1 id="n">0</h1><button id="b">+1</button></div>`,
+          css: `body{margin:0;height:100vh;display:grid;place-items:center;background:#09090b;color:#fff;font-family:system-ui}.c{text-align:center}button{padding:10px 26px;font-size:18px;border:none;border-radius:12px;background:#a855f7;color:#fff;cursor:pointer}`,
+          js: `let c=0;document.getElementById("b").onclick=()=>document.getElementById("n").textContent=++c;`
+        };
+        else if (t === "blank") codeData = { html: "", css: "", js: "" };
+        ed.value = codeData[curTab]; run(); e.target.value = "";
+      });
+      pad.querySelector("#cs-dl").addEventListener("click", () => {
+        codeData[curTab] = ed.value;
+        const blob = new Blob([`<!doctype html><html><head><meta charset="utf-8"><style>${codeData.css}</style></head><body>${codeData.html}<script>${codeData.js}<\/script></body></html>`], { type: "text/html" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hydrogen-project.html"; a.click();
+        window.osNotify?.("Code Studio", "Downloaded hydrogen-project.html", "fa-download");
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "calendar") {
+      let cur = new Date();
+      let selKey = cur.toISOString().slice(0, 10);
+      const loadEv = () => { try { return JSON.parse(localStorage.getItem("os-cal-events") || "{}"); } catch { return {}; } };
+      const saveEv = (d) => localStorage.setItem("os-cal-events", JSON.stringify(d));
+      const pad = document.createElement("div");
+      pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-row" style="justify-content:space-between;">
+          <button type="button" class="os-v7-btn" id="cal-prev">←</button>
+          <strong id="cal-title" style="font-size:14px;"></strong>
+          <button type="button" class="os-v7-btn" id="cal-next">→</button>
+        </div>
+        <div class="os-cal-grid" id="cal-grid"></div>
+        <div class="os-v7-card" style="margin-top:4px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;" id="cal-sel-lbl"></div>
+          <div class="os-v7-row" style="margin-bottom:8px;">
+            <input type="text" id="cal-in" class="os-v7-in" style="flex:1;" placeholder="Add event..." />
+            <button type="button" id="cal-add" class="os-v7-btn pri">Add</button>
+          </div>
+          <div id="cal-evs" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </div>`;
+      const render = () => {
+        const evs = loadEv();
+        const y = cur.getFullYear(), m = cur.getMonth();
+        const todayKey = new Date().toISOString().slice(0, 10);
+        pad.querySelector("#cal-title").textContent = cur.toLocaleString("en-US", { month: "long", year: "numeric" });
+        const grid = pad.querySelector("#cal-grid");
+        grid.innerHTML = ["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => `<div class="os-cal-dow">${d}</div>`).join("");
+        const first = new Date(y, m, 1).getDay();
+        const days = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < first; i++) grid.innerHTML += `<div></div>`;
+        for (let d = 1; d <= days; d++) {
+          const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const cls = ["os-cal-day", key === todayKey ? "today" : "", key === selKey ? "sel" : "", (evs[key] || []).length ? "has-ev" : ""].join(" ");
+          const b = document.createElement("button");
+          b.type = "button"; b.className = cls; b.textContent = d;
+          b.addEventListener("click", () => { selKey = key; render(); });
+          grid.appendChild(b);
+        }
+        pad.querySelector("#cal-sel-lbl").textContent = `Events on ${selKey}`;
+        const list = pad.querySelector("#cal-evs");
+        const arr = evs[selKey] || [];
+        list.innerHTML = arr.length ? "" : `<div style="font-size:11px;opacity:.55;">No events scheduled.</div>`;
+        arr.forEach((txt, idx) => {
+          const row = document.createElement("div"); row.className = "os-cal-ev";
+          row.innerHTML = `<span>${txt}</span><button type="button" class="os-v7-btn danger" style="padding:2px 7px;font-size:10px;">×</button>`;
+          row.querySelector("button").addEventListener("click", () => {
+            const all = loadEv(); all[selKey].splice(idx, 1); saveEv(all); render();
+          });
+          list.appendChild(row);
+        });
+      };
+      pad.querySelector("#cal-prev").addEventListener("click", () => { cur.setMonth(cur.getMonth() - 1); render(); });
+      pad.querySelector("#cal-next").addEventListener("click", () => { cur.setMonth(cur.getMonth() + 1); render(); });
+      pad.querySelector("#cal-add").addEventListener("click", () => {
+        const inp = pad.querySelector("#cal-in"); const v = inp.value.trim(); if (!v) return;
+        const all = loadEv(); all[selKey] = all[selKey] || []; all[selKey].push(v); saveEv(all);
+        inp.value = ""; render(); window.osNotify?.("Calendar", `Added "${v}"`, "fa-calendar-days");
+      });
+      render();
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "kanban") {
+      const load = () => {
+        try { return JSON.parse(localStorage.getItem("os-kanban") || "null") || [
+          { id: 1, col: "todo", p: "high", t: "Explore Hydrogen OS v7.0" },
+          { id: 2, col: "doing", p: "med", t: "Customize Control Center FX" },
+          { id: 3, col: "done", p: "low", t: "Set custom domain" },
+        ]; } catch { return []; }
+      };
+      const save = (items) => localStorage.setItem("os-kanban", JSON.stringify(items));
+      const pad = document.createElement("div");
+      pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-row">
+          <input type="text" id="kb-in" class="os-v7-in" style="flex:1;" placeholder="New task…" />
+          <select id="kb-p" class="os-v7-sel"><option value="med">Med</option><option value="high">High</option><option value="low">Low</option></select>
+          <button type="button" id="kb-add" class="os-v7-btn pri">+ Add</button>
+        </div>
+        <div class="os-kb-cols" id="kb-cols"></div>`;
+      const render = () => {
+        const items = load();
+        const cols = [{ k: "todo", t: "To Do" }, { k: "doing", t: "In Progress" }, { k: "done", t: "Done" }];
+        const root = pad.querySelector("#kb-cols"); root.innerHTML = "";
+        cols.forEach((c) => {
+          const list = items.filter((x) => x.col === c.k);
+          const colEl = document.createElement("div"); colEl.className = "os-kb-col";
+          colEl.innerHTML = `<div class="os-kb-title"><span>${c.t}</span><span>${list.length}</span></div>`;
+          list.forEach((it) => {
+            const card = document.createElement("div"); card.className = "os-kb-card"; card.dataset.p = it.p;
+            card.innerHTML = `<div>${it.t}</div><div class="os-kb-btns"></div>`;
+            const btns = card.querySelector(".os-kb-btns");
+            if (c.k !== "todo") {
+              const bl = document.createElement("button"); bl.textContent = "←";
+              bl.onclick = () => { const all = load(); const f = all.find((z) => z.id === it.id); f.col = c.k === "done" ? "doing" : "todo"; save(all); render(); };
+              btns.appendChild(bl);
+            }
+            if (c.k !== "done") {
+              const br = document.createElement("button"); br.textContent = "→";
+              br.onclick = () => { const all = load(); const f = all.find((z) => z.id === it.id); f.col = c.k === "todo" ? "doing" : "done"; save(all); render(); };
+              btns.appendChild(br);
+            }
+            const bd = document.createElement("button"); bd.textContent = "×";
+            bd.onclick = () => { save(load().filter((z) => z.id !== it.id)); render(); };
+            btns.appendChild(bd);
+            colEl.appendChild(card);
+          });
+          root.appendChild(colEl);
+        });
+      };
+      pad.querySelector("#kb-add").addEventListener("click", () => {
+        const inp = pad.querySelector("#kb-in"); const v = inp.value.trim(); if (!v) return;
+        const all = load(); all.unshift({ id: Date.now(), col: "todo", p: pad.querySelector("#kb-p").value, t: v }); save(all);
+        inp.value = ""; render();
+      });
+      render();
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "beats") {
+      const tracks = ["Kick", "Snare", "Hat", "Clap", "Bass"];
+      let grid = tracks.map(() => Array(16).fill(0));
+      grid[0] = [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0];
+      grid[1] = [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0];
+      grid[2] = [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1];
+      let bpm = 116, step = 0, timer = null, ac = null;
+      const playHit = (row) => {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const t = ac.currentTime;
+        const osc = ac.createOscillator(), g = ac.createGain();
+        if (row === 0) {
+          osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(g).connect(ac.destination); osc.start(t); osc.stop(t + 0.2);
+        } else if (row === 1 || row === 3) {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(row === 1 ? 220 : 340, t);
+          g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(g).connect(ac.destination); osc.start(t); osc.stop(t + 0.1);
+        } else if (row === 2) {
+          osc.type = "square"; osc.frequency.setValueAtTime(1600, t);
+          g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          osc.connect(g).connect(ac.destination); osc.start(t); osc.stop(t + 0.05);
+        } else {
+          osc.type = "sawtooth"; const notes = [65.4, 73.4, 82.4, 98.0];
+          osc.frequency.setValueAtTime(notes[step % 4], t);
+          g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g).connect(ac.destination); osc.start(t); osc.stop(t + 0.24);
+        }
+      };
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-row" style="justify-content:space-between;">
+          <div class="os-v7-row">
+            <button type="button" id="bp-play" class="os-v7-btn pri"><i class="fa-solid fa-play"></i> Play</button>
+            <button type="button" id="bp-clear" class="os-v7-btn">Clear</button>
+            <button type="button" id="bp-rand" class="os-v7-btn">Randomize</button>
+          </div>
+          <label style="font-size:12px;">BPM <strong id="bp-bpm-v">${bpm}</strong>
+            <input type="range" id="bp-bpm" min="70" max="170" value="${bpm}" style="width:90px;accent-color:var(--os-accent);" />
+          </label>
+        </div>
+        <div class="os-beat-grid" id="bp-grid"></div>`;
+      const gEl = pad.querySelector("#bp-grid");
+      const drawGrid = () => {
+        gEl.innerHTML = "";
+        tracks.forEach((name, r) => {
+          const row = document.createElement("div"); row.className = "os-beat-row";
+          row.innerHTML = `<span class="os-beat-lbl">${name}</span>`;
+          for (let c = 0; c < 16; c++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = `os-beat-step ${Math.floor(c / 4) % 2 ? "alt" : ""} ${grid[r][c] ? "on" : ""} ${timer && c === step ? "now" : ""}`;
+            b.onclick = () => { grid[r][c] = grid[r][c] ? 0 : 1; b.classList.toggle("on", !!grid[r][c]); if (grid[r][c]) playHit(r); };
+            row.appendChild(b);
+          }
+          gEl.appendChild(row);
+        });
+      };
+      const tickBeat = () => {
+        if (!document.body.contains(pad)) { clearInterval(timer); timer = null; return; }
+        gEl.querySelectorAll(".os-beat-step.now").forEach((el) => el.classList.remove("now"));
+        gEl.querySelectorAll(".os-beat-row").forEach((row, r) => {
+          const cell = row.children[step + 1];
+          if (cell) cell.classList.add("now");
+          if (grid[r][step]) playHit(r);
+        });
+        step = (step + 1) % 16;
+      };
+      const restart = () => { if (timer) { clearInterval(timer); timer = setInterval(tickBeat, (60000 / bpm) / 4); } };
+      pad.querySelector("#bp-play").addEventListener("click", (e) => {
+        if (timer) { clearInterval(timer); timer = null; e.currentTarget.innerHTML = `<i class="fa-solid fa-play"></i> Play`; gEl.querySelectorAll(".now").forEach((x) => x.classList.remove("now")); }
+        else { step = 0; timer = setInterval(tickBeat, (60000 / bpm) / 4); e.currentTarget.innerHTML = `<i class="fa-solid fa-stop"></i> Stop`; }
+      });
+      pad.querySelector("#bp-clear").addEventListener("click", () => { grid = tracks.map(() => Array(16).fill(0)); drawGrid(); });
+      pad.querySelector("#bp-rand").addEventListener("click", () => {
+        grid = tracks.map((_, r) => Array.from({ length: 16 }, () => (Math.random() < (r === 2 ? 0.45 : 0.22) ? 1 : 0)));
+        drawGrid();
+      });
+      pad.querySelector("#bp-bpm").addEventListener("input", (e) => { bpm = Number(e.target.value); pad.querySelector("#bp-bpm-v").textContent = bpm; restart(); });
+      drawGrid();
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "clock") {
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-analog">
+          <div class="os-hand h" id="ck-h"></div>
+          <div class="os-hand m" id="ck-m"></div>
+          <div class="os-hand s" id="ck-s"></div>
+          <div class="os-analog-dot"></div>
+        </div>
+        <div id="ck-dig" style="text-align:center;font-size:22px;font-weight:800;">--:--:--</div>
+        <div class="os-wc-grid" id="ck-wc"></div>
+        <div class="os-v7-card">
+          <div class="os-v7-row" style="justify-content:space-between;">
+            <strong id="sw-disp" style="font-size:18px;font-variant-numeric:tabular-nums;">00:00.00</strong>
+            <div class="os-v7-row">
+              <button type="button" class="os-v7-btn pri" id="sw-go">Start</button>
+              <button type="button" class="os-v7-btn" id="sw-lap">Lap</button>
+              <button type="button" class="os-v7-btn" id="sw-rst">Reset</button>
+            </div>
+          </div>
+          <div id="sw-laps" style="max-height:70px;overflow-y:auto;font-size:11px;color:#cbd5e1;margin-top:6px;"></div>
+        </div>`;
+      const zones = [
+        ["Los Angeles", "America/Los_Angeles"],
+        ["New York", "America/New_York"],
+        ["London", "Europe/London"],
+        ["Tokyo", "Asia/Tokyo"],
+      ];
+      let swRun = false, swMs = 0, swLast = 0, laps = [];
+      const iv = setInterval(() => {
+        if (!document.body.contains(pad)) return clearInterval(iv);
+        const d = new Date();
+        const s = d.getSeconds(), m = d.getMinutes(), h = d.getHours() % 12;
+        pad.querySelector("#ck-s").style.transform = `rotate(${s * 6}deg)`;
+        pad.querySelector("#ck-m").style.transform = `rotate(${m * 6 + s * 0.1}deg)`;
+        pad.querySelector("#ck-h").style.transform = `rotate(${h * 30 + m * 0.5}deg)`;
+        pad.querySelector("#ck-dig").textContent = d.toLocaleTimeString();
+        pad.querySelector("#ck-wc").innerHTML = zones.map(([lbl, tz]) =>
+          `<div class="os-wc-item"><span>${lbl}</span><strong>${d.toLocaleTimeString("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit" })}</strong></div>`
+        ).join("");
+        if (swRun) {
+          swMs += performance.now() - swLast; swLast = performance.now();
+          const mins = String(Math.floor(swMs / 60000)).padStart(2, "0");
+          const secs = String(Math.floor((swMs % 60000) / 1000)).padStart(2, "0");
+          const cs = String(Math.floor((swMs % 1000) / 10)).padStart(2, "0");
+          pad.querySelector("#sw-disp").textContent = `${mins}:${secs}.${cs}`;
+        }
+      }, 60);
+      pad.querySelector("#sw-go").onclick = (e) => {
+        swRun = !swRun; if (swRun) swLast = performance.now();
+        e.currentTarget.textContent = swRun ? "Pause" : "Start";
+      };
+      pad.querySelector("#sw-lap").onclick = () => {
+        if (!swMs) return;
+        laps.unshift(`#${laps.length + 1} — ${pad.querySelector("#sw-disp").textContent}`);
+        pad.querySelector("#sw-laps").innerHTML = laps.map((l) => `<div>${l}</div>`).join("");
+      };
+      pad.querySelector("#sw-rst").onclick = () => {
+        swRun = false; swMs = 0; laps = [];
+        pad.querySelector("#sw-disp").textContent = "00:00.00";
+        pad.querySelector("#sw-go").textContent = "Start";
+        pad.querySelector("#sw-laps").innerHTML = "";
+      };
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "convert") {
+      const units = {
+        Length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, yd: 0.9144, ft: 0.3048, in: 0.0254 },
+        Weight: { kg: 1, g: 0.001, lb: 0.453592, oz: 0.0283495, ton: 907.185 },
+        Data: { B: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776 },
+        Speed: { "m/s": 1, "km/h": 0.277778, mph: 0.44704, knot: 0.514444 },
+        Temp: { C: "C", F: "F", K: "K" },
+      };
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-tabs" id="cv-tabs">${Object.keys(units).map((k, i) => `<button type="button" class="os-v7-tab ${i === 0 ? "active" : ""}" data-cat="${k}">${k}</button>`).join("")}</div>
+        <div class="os-v7-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="os-v7-row"><input id="cv-v" class="os-v7-in" type="number" value="1" style="flex:1;" /><select id="cv-f" class="os-v7-sel"></select></div>
+          <div style="text-align:center;color:var(--os-accent);font-size:14px;"><i class="fa-solid fa-arrow-down"></i></div>
+          <div class="os-v7-row"><input id="cv-out" class="os-v7-in" type="text" readonly style="flex:1;font-weight:700;color:var(--os-accent);" /><select id="cv-t" class="os-v7-sel"></select></div>
+        </div>
+        <button type="button" id="cv-copy" class="os-v7-btn pri"><i class="fa-solid fa-copy"></i> Copy Result</button>`;
+      let cat = "Length";
+      const fill = () => {
+        const keys = Object.keys(units[cat]);
+        const opts = keys.map((k) => `<option value="${k}">${k}</option>`).join("");
+        pad.querySelector("#cv-f").innerHTML = opts;
+        pad.querySelector("#cv-t").innerHTML = opts;
+        pad.querySelector("#cv-t").selectedIndex = Math.min(1, keys.length - 1);
+        calc();
+      };
+      const calc = () => {
+        const v = Number(pad.querySelector("#cv-v").value || 0);
+        const f = pad.querySelector("#cv-f").value, t = pad.querySelector("#cv-t").value;
+        let res = 0;
+        if (cat === "Temp") {
+          const c = f === "C" ? v : f === "F" ? (v - 32) * 5 / 9 : v - 273.15;
+          res = t === "C" ? c : t === "F" ? c * 9 / 5 + 32 : c + 273.15;
+        } else {
+          res = (v * units[cat][f]) / units[cat][t];
+        }
+        pad.querySelector("#cv-out").value = Number.isFinite(res) ? String(Number(res.toFixed(6))) : "0";
+      };
+      pad.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => {
+        cat = b.dataset.cat; pad.querySelectorAll("[data-cat]").forEach((x) => x.classList.toggle("active", x === b)); fill();
+      });
+      ["#cv-v", "#cv-f", "#cv-t"].forEach((s) => pad.querySelector(s).addEventListener("input", calc));
+      pad.querySelector("#cv-copy").onclick = () => {
+        navigator.clipboard?.writeText(pad.querySelector("#cv-out").value);
+        window.osNotify?.("Converter", `Copied ${pad.querySelector("#cv-out").value}`, "fa-copy");
+      };
+      fill();
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "sysmon") {
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <canvas id="sm-cvs" class="os-sys-graph" width="390" height="90"></canvas>
+        <div class="os-sys-stats">
+          <div class="os-sys-stat"><strong id="sm-fps">--</strong><small>Live FPS</small></div>
+          <div class="os-sys-stat"><strong id="sm-wins">0</strong><small>Open Apps</small></div>
+          <div class="os-sys-stat"><strong id="sm-stor">0 KB</strong><small>Storage Used</small></div>
+        </div>
+        <div class="os-v7-card">
+          <div style="font-size:11px;font-weight:700;margin-bottom:6px;opacity:.7;">RUNNING PROCESSES</div>
+          <div id="sm-procs" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </div>`;
+      const cvs = pad.querySelector("#sm-cvs"), ctx = cvs.getContext("2d");
+      const hist = Array(40).fill(60);
+      let frames = 0, lastT = performance.now();
+      const raf = () => {
+        if (!document.body.contains(pad)) return;
+        frames++;
+        const now = performance.now();
+        if (now - lastT >= 500) {
+          const fps = Math.round((frames * 1000) / (now - lastT));
+          frames = 0; lastT = now;
+          hist.push(Math.min(120, fps)); hist.shift();
+          pad.querySelector("#sm-fps").textContent = fps;
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          ctx.beginPath();
+          hist.forEach((v, i) => {
+            const x = (i / (hist.length - 1)) * cvs.width;
+            const y = cvs.height - (v / 120) * (cvs.height - 12) - 4;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--os-accent").trim() || "#00e5ff";
+          ctx.lineWidth = 2.2; ctx.stroke();
+          let bytes = 0;
+          for (let i = 0; i < localStorage.length; i++) bytes += (localStorage.getItem(localStorage.key(i)) || "").length * 2;
+          pad.querySelector("#sm-stor").textContent = `${(bytes / 1024).toFixed(1)} KB`;
+          pad.querySelector("#sm-wins").textContent = openWins.size;
+          const procs = pad.querySelector("#sm-procs"); procs.innerHTML = "";
+          openWins.forEach((wEl, wid) => {
+            const a = APPS.find((z) => z.id === wid);
+            const row = document.createElement("div"); row.className = "os-sys-proc";
+            row.innerHTML = `<span><i class="fa-solid ${a?.icon || "fa-window-maximize"}"></i> ${a?.title || wid}</span>
+              <div style="display:flex;gap:4px;"><button type="button" class="os-v7-btn" style="padding:2px 7px;font-size:10px;">Focus</button>
+              <button type="button" class="os-v7-btn danger" style="padding:2px 7px;font-size:10px;">Kill</button></div>`;
+            const [bf, bk] = row.querySelectorAll("button");
+            bf.onclick = () => { wEl.classList.remove("minimized"); focusWin(wEl, a?.title || wid); };
+            bk.onclick = () => { wEl.remove(); openWins.delete(wid); syncDockDots(); };
+            procs.appendChild(row);
+          });
+        }
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "tools") {
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `
+        <div class="os-v7-tabs">
+          <button type="button" class="os-v7-tab active" data-tt="pw">Password</button>
+          <button type="button" class="os-v7-tab" data-tt="txt">Text Tools</button>
+        </div>
+        <div id="tt-pw" class="os-v7-card" style="display:flex;flex-direction:column;gap:9px;">
+          <input id="pw-out" class="os-v7-in" readonly style="font-family:ui-monospace,monospace;font-size:13px;" />
+          <label style="font-size:12px;">Length: <strong id="pw-len-v">18</strong>
+            <input type="range" id="pw-len" min="8" max="40" value="18" style="width:100%;accent-color:var(--os-accent);" />
+          </label>
+          <div class="os-v7-row">
+            <label style="font-size:12px;"><input type="checkbox" id="pw-sym" checked /> Symbols</label>
+            <label style="font-size:12px;"><input type="checkbox" id="pw-num" checked /> Numbers</label>
+          </div>
+          <div class="os-v7-row">
+            <button type="button" id="pw-gen" class="os-v7-btn pri" style="flex:1;">Generate</button>
+            <button type="button" id="pw-copy" class="os-v7-btn">Copy</button>
+          </div>
+        </div>
+        <div id="tt-txt" class="os-v7-card" style="display:none;flex-direction:column;gap:8px;">
+          <textarea id="tx-in" class="os-v7-ta" style="height:120px;" placeholder="Paste text or JSON…"></textarea>
+          <div id="tx-stats" style="font-size:11px;opacity:.7;">0 chars • 0 words</div>
+          <div class="os-v7-row">
+            <button type="button" class="os-v7-btn" data-tx="up">UPPER</button>
+            <button type="button" class="os-v7-btn" data-tx="lo">lower</button>
+            <button type="button" class="os-v7-btn" data-tx="b64e">Base64+</button>
+            <button type="button" class="os-v7-btn" data-tx="b64d">Base64-</button>
+            <button type="button" class="os-v7-btn" data-tx="json">JSON</button>
+          </div>
+        </div>`;
+      const genPw = () => {
+        const len = Number(pad.querySelector("#pw-len").value);
+        let pool = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+        if (pad.querySelector("#pw-num").checked) pool += "23456789";
+        if (pad.querySelector("#pw-sym").checked) pool += "!@#$%^&*-_=+?";
+        let out = "";
+        for (let i = 0; i < len; i++) out += pool[(Math.random() * pool.length) | 0];
+        pad.querySelector("#pw-out").value = out;
+        pad.querySelector("#pw-len-v").textContent = len;
+      };
+      genPw();
+      pad.querySelector("#pw-len").oninput = genPw;
+      pad.querySelector("#pw-gen").onclick = genPw;
+      pad.querySelector("#pw-copy").onclick = () => {
+        navigator.clipboard?.writeText(pad.querySelector("#pw-out").value);
+        window.osNotify?.("Dev Toolkit", "Password copied to clipboard", "fa-key");
+      };
+      pad.querySelectorAll("[data-tt]").forEach((b) => b.onclick = () => {
+        pad.querySelectorAll("[data-tt]").forEach((x) => x.classList.toggle("active", x === b));
+        pad.querySelector("#tt-pw").style.display = b.dataset.tt === "pw" ? "flex" : "none";
+        pad.querySelector("#tt-txt").style.display = b.dataset.tt === "txt" ? "flex" : "none";
+      });
+      const tx = pad.querySelector("#tx-in");
+      tx.oninput = () => {
+        const s = tx.value;
+        pad.querySelector("#tx-stats").textContent = `${s.length} chars • ${s.trim() ? s.trim().split(/\s+/).length : 0} words`;
+      };
+      pad.querySelectorAll("[data-tx]").forEach((b) => b.onclick = () => {
+        const a = b.dataset.tx;
+        try {
+          if (a === "up") tx.value = tx.value.toUpperCase();
+          else if (a === "lo") tx.value = tx.value.toLowerCase();
+          else if (a === "b64e") tx.value = btoa(unescape(encodeURIComponent(tx.value)));
+          else if (a === "b64d") tx.value = decodeURIComponent(escape(atob(tx.value.trim())));
+          else if (a === "json") tx.value = JSON.stringify(JSON.parse(tx.value), null, 2);
+          tx.oninput();
+        } catch { window.osNotify?.("Dev Toolkit", "Invalid input format", "fa-triangle-exclamation"); }
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+        return wrap;
   }
 
   function makeDraggable(win, handle, appTitle) {
@@ -1616,4 +2244,217 @@
     });
   })();
 
+
+  // ==================== HYDROGEN OS v7.0 SYSTEMS ====================
+  // 1. Live Toast Notifications + Notification Center
+  const notifHistory = [];
+  const toastRoot = document.getElementById("os-toasts");
+  const notifPanel = document.getElementById("os-notif-panel");
+  const notifList = document.getElementById("os-notif-list");
+  const notifDot = document.getElementById("os-notif-dot");
+  window.osNotify = function (title, body = "", icon = "fa-sparkles") {
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    notifHistory.unshift({ title, body, icon, time });
+    if (notifHistory.length > 25) notifHistory.pop();
+    if (notifDot) notifDot.classList.remove("hidden");
+    if (notifList) {
+      notifList.innerHTML = notifHistory.map((n) => `
+        <div class="os-notif-item">
+          <i class="fa-solid ${n.icon}"></i>
+          <div><strong>${n.title}</strong><span>${n.body}</span><small>${n.time}</small></div>
+        </div>`).join("");
+    }
+    if (!toastRoot) return;
+    const t = document.createElement("div");
+    t.className = "os-toast";
+    t.innerHTML = `<i class="fa-solid ${icon}"></i><div><strong>${title}</strong>${body ? `<span>${body}</span>` : ""}</div>`;
+    toastRoot.appendChild(t);
+    setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 240); }, 2800);
+  };
+  document.getElementById("os-tb-notif")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("os-cc")?.classList.add("hidden");
+    notifPanel?.classList.toggle("hidden");
+    notifDot?.classList.add("hidden");
+  });
+  document.getElementById("os-notif-clear")?.addEventListener("click", () => {
+    notifHistory.length = 0;
+    if (notifList) notifList.innerHTML = `<div class="os-notif-empty">No notifications yet.</div>`;
+  });
+
+  // 2. Virtual Desktops (Spaces 1 / 2 / 3)
+  let currentWs = 1;
+  const setWorkspace = (num) => {
+    currentWs = num;
+    document.querySelectorAll(".os-ws-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.ws) === num));
+    const lbl = document.getElementById("os-cc-ws-label");
+    if (lbl) lbl.textContent = `Space ${num}`;
+    openWins.forEach((win) => {
+      const wWs = Number(win.dataset.ws || 1);
+      win.classList.toggle("ws-hidden", wWs !== num);
+    });
+    window.osNotify?.(`Space ${num}`, "Switched virtual desktop", "fa-layer-group");
+  };
+  document.querySelectorAll(".os-ws-btn").forEach((b) => b.addEventListener("click", () => setWorkspace(Number(b.dataset.ws))));
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && ["1", "2", "3"].includes(e.key)) {
+      e.preventDefault();
+      setWorkspace(Number(e.key));
+    }
+  });
+  // Tag newly opened windows with active workspace & bounce dock icon
+  const _origOpenApp = window.openApp;
+  window.openApp = function (id, q) {
+    _origOpenApp(id, q);
+    const w = openWins.get(id);
+    if (w) {
+      if (!w.dataset.ws) w.dataset.ws = String(currentWs);
+      w.classList.remove("ws-hidden");
+      if (Number(w.dataset.ws) !== currentWs) setWorkspace(Number(w.dataset.ws));
+    }
+    const dBtn = document.querySelector(`.os-dock-btn[data-app="${id}"]`);
+    if (dBtn) { dBtn.classList.remove("bouncing"); void dBtn.offsetWidth; dBtn.classList.add("bouncing"); }
+  };
+
+  // 3. Control Center
+  const ccEl = document.getElementById("os-cc");
+  document.getElementById("os-tb-cc")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    notifPanel?.classList.add("hidden");
+    ccEl?.classList.toggle("hidden");
+  });
+  document.addEventListener("click", (e) => {
+    if (ccEl && !ccEl.classList.contains("hidden") && !ccEl.contains(e.target) && !e.target.closest("#os-tb-cc")) ccEl.classList.add("hidden");
+    if (notifPanel && !notifPanel.classList.contains("hidden") && !notifPanel.contains(e.target) && !e.target.closest("#os-tb-notif")) notifPanel.classList.add("hidden");
+  });
+  const fxBtns = document.querySelectorAll("#os-cc-fx button");
+  const syncFxBtns = () => {
+    const m = localStorage.getItem("os-particles") === "0" ? "off" : (localStorage.getItem("os-fx-mode") || "constellation");
+    fxBtns.forEach((b) => b.classList.toggle("active", b.dataset.fx === m));
+  };
+  syncFxBtns();
+  fxBtns.forEach((b) => b.addEventListener("click", () => {
+    const fx = b.dataset.fx;
+    if (fx === "off") localStorage.setItem("os-particles", "0");
+    else { localStorage.setItem("os-particles", "1"); localStorage.setItem("os-fx-mode", fx); }
+    syncFxBtns();
+    window.osNotify?.("Background FX", `Set to ${b.textContent}`, "fa-wand-magic-sparkles");
+  }));
+  const brightIn = document.getElementById("os-cc-bright");
+  const brightVeil = document.getElementById("os-bright-veil");
+  const applyBright = (v) => {
+    if (brightVeil) brightVeil.style.opacity = String(Math.max(0, (100 - v) / 100));
+    const lbl = document.getElementById("os-cc-bright-val");
+    if (lbl) lbl.textContent = `${v}%`;
+    localStorage.setItem("os-brightness", String(v));
+  };
+  if (brightIn) {
+    const savedB = Number(localStorage.getItem("os-brightness") || 100);
+    brightIn.value = String(savedB); applyBright(savedB);
+    brightIn.addEventListener("input", () => applyBright(Number(brightIn.value)));
+  }
+  const ccBlur = document.getElementById("os-cc-blur");
+  if (ccBlur) {
+    const savedBl = Number(localStorage.getItem("os-wall-blur") || 0);
+    ccBlur.value = String(savedBl);
+    document.getElementById("os-cc-blur-val").textContent = `${savedBl}px`;
+    ccBlur.addEventListener("input", () => {
+      applyWallBlur(Number(ccBlur.value));
+      document.getElementById("os-cc-blur-val").textContent = `${ccBlur.value}px`;
+    });
+  }
+  const ccVibes = document.getElementById("os-cc-vibes");
+  if (ccVibes) {
+    VIBES.forEach((v, idx) => {
+      const d = document.createElement("button");
+      d.type = "button"; d.className = "os-cc-vibe-dot"; d.title = v.name;
+      d.style.background = `linear-gradient(135deg, ${v.accent}, ${v.accent2})`;
+      d.addEventListener("click", () => { applyVibe(idx); window.osNotify?.("Vibe Changed", v.name, "fa-palette"); });
+      ccVibes.appendChild(d);
+    });
+  }
+  const sfxTile = document.getElementById("os-cc-sfx");
+  const widTile = document.getElementById("os-cc-widgets");
+  const stkTile = document.getElementById("os-cc-sticky");
+  const zenTile = document.getElementById("os-cc-zen");
+  const stickyEl = document.getElementById("os-sticky");
+  if (sfxTile) {
+    sfxTile.classList.toggle("active", localStorage.getItem("os-sfx") !== "0");
+    sfxTile.onclick = () => {
+      const on = localStorage.getItem("os-sfx") === "0";
+      localStorage.setItem("os-sfx", on ? "1" : "0");
+      sfxTile.classList.toggle("active", on);
+    };
+  }
+  if (widTile) {
+    const widEl = document.getElementById("os-widgets");
+    widTile.classList.toggle("active", localStorage.getItem("os-widgets-hide") !== "1");
+    widTile.onclick = () => {
+      const show = localStorage.getItem("os-widgets-hide") === "1";
+      localStorage.setItem("os-widgets-hide", show ? "0" : "1");
+      if (widEl) widEl.style.display = show ? "" : "none";
+      widTile.classList.toggle("active", show);
+    };
+  }
+  if (stkTile && stickyEl) {
+    const showSt = localStorage.getItem("os-sticky-show") === "1";
+    stickyEl.classList.toggle("hidden", !showSt);
+    stkTile.classList.toggle("active", showSt);
+    stkTile.onclick = () => {
+      const next = stickyEl.classList.contains("hidden");
+      stickyEl.classList.toggle("hidden", !next);
+      localStorage.setItem("os-sticky-show", next ? "1" : "0");
+      stkTile.classList.toggle("active", next);
+    };
+  }
+  if (zenTile) {
+    zenTile.onclick = () => {
+      const on = document.body.classList.toggle("os-zen");
+      zenTile.classList.toggle("active", on);
+    };
+  }
+  document.getElementById("os-cc-wall")?.addEventListener("click", () => {
+    applyRandomOgWall();
+    window.osNotify?.("Wallpaper", "Shuffled background", "fa-image");
+  });
+  document.getElementById("os-cc-synth")?.addEventListener("click", () => {
+    document.getElementById("os-w-synth")?.click();
+  });
+
+  // 4. Draggable Desktop Sticky Note
+  if (stickyEl) {
+    const stText = document.getElementById("os-sticky-text");
+    const stDrag = document.getElementById("os-sticky-drag");
+    stickyEl.dataset.tint = localStorage.getItem("os-sticky-tint") || "cyan";
+    if (stText) {
+      stText.value = localStorage.getItem("os-sticky-text") || "";
+      stText.addEventListener("input", () => localStorage.setItem("os-sticky-text", stText.value));
+    }
+    stickyEl.querySelectorAll("[data-stint]").forEach((b) => b.onclick = () => {
+      stickyEl.dataset.tint = b.dataset.stint;
+      localStorage.setItem("os-sticky-tint", b.dataset.stint);
+    });
+    document.getElementById("os-sticky-close")?.addEventListener("click", () => {
+      stickyEl.classList.add("hidden");
+      localStorage.setItem("os-sticky-show", "0");
+      stkTile?.classList.remove("active");
+    });
+    let sDrag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    stDrag?.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      sDrag = true;
+      const r = stickyEl.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      stickyEl.style.bottom = "auto";
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!sDrag) return;
+      stickyEl.style.left = `${Math.max(4, Math.min(window.innerWidth - 100, ox + e.clientX - sx))}px`;
+      stickyEl.style.top = `${Math.max(42, Math.min(window.innerHeight - 80, oy + e.clientY - sy))}px`;
+    });
+    window.addEventListener("pointerup", () => { sDrag = false; });
+  }
+
+  // Welcome toast once desktop renders
+  setTimeout(() => window.osNotify?.("Hydrogen OS v7.0", "Control Center, FX & 8 new apps ready", "fa-atom"), 1400);
 })();

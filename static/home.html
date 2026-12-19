@@ -98,11 +98,18 @@
       <button type="button" id="os-tb-spot" class="os-tb-btn" title="Spotlight (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i> Apps</button>
       <button type="button" id="os-tb-guide" class="os-tb-btn" title="Open Tutorial Guide"><i class="fa-solid fa-circle-question"></i> Guide</button>
       <button type="button" id="os-tb-switch" class="os-tb-btn" title="App Switcher (Alt+Tab)"><i class="fa-solid fa-layer-group"></i></button>
+      <div class="os-ws-pills" id="os-ws-pills" title="Virtual Desktops (Ctrl+1/2/3)">
+        <button type="button" class="os-ws-btn active" data-ws="1">1</button>
+        <button type="button" class="os-ws-btn" data-ws="2">2</button>
+        <button type="button" class="os-ws-btn" data-ws="3">3</button>
+      </div>
     </div>
     <div class="os-topbar-right">
       <span id="os-tb-ping" class="os-status-pill" title="Backend Status">● --ms</span>
       <span id="os-tb-bat" class="os-status-pill" style="display:none;">🔋 --%</span>
       <span id="os-tb-streak" class="os-status-pill" title="Daily Streak">🔥 1d</span>
+      <button type="button" id="os-tb-notif" class="os-tb-btn os-tb-notif" title="Notifications"><i class="fa-solid fa-bell"></i><span id="os-notif-dot" class="os-notif-dot hidden"></span></button>
+      <button type="button" id="os-tb-cc" class="os-tb-btn" title="Control Center"><i class="fa-solid fa-sliders"></i></button>
       <button type="button" id="os-tb-lock" class="os-tb-btn" title="Lock to Calculator"><i class="fa-solid fa-lock"></i></button>
       <button type="button" id="os-tb-fs" class="os-tb-btn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
       <span id="os-tb-clock" class="os-status-pill">---</span>
@@ -149,6 +156,75 @@
       <div id="os-switcher-list" class="os-switcher-list"></div>
     </div>
   </div>
+
+  <!-- Draggable Desktop Sticky Note -->
+  <div id="os-sticky" class="os-sticky hidden" data-tint="cyan" aria-label="Desktop Sticky Note">
+    <div class="os-sticky-head" id="os-sticky-drag">
+      <span><i class="fa-solid fa-thumbtack"></i> Quick Note</span>
+      <div class="os-sticky-actions">
+        <button type="button" data-stint="cyan" class="st-dot" style="background:#38bdf8;" title="Cyan"></button>
+        <button type="button" data-stint="amber" class="st-dot" style="background:#fbbf24;" title="Amber"></button>
+        <button type="button" data-stint="pink" class="st-dot" style="background:#f472b6;" title="Pink"></button>
+        <button type="button" data-stint="mint" class="st-dot" style="background:#34d399;" title="Mint"></button>
+        <button type="button" id="os-sticky-close" title="Hide">×</button>
+      </div>
+    </div>
+    <textarea id="os-sticky-text" placeholder="Jot something down... auto-saved"></textarea>
+  </div>
+
+  <!-- Control Center Panel -->
+  <div id="os-cc" class="os-cc hidden" role="dialog" aria-label="Control Center">
+    <div class="os-cc-head">
+      <strong>Control Center</strong>
+      <span id="os-cc-ws-label">Space 1</span>
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Ambient Background FX</div>
+      <div class="os-cc-fx" id="os-cc-fx">
+        <button type="button" data-fx="constellation">Dots</button>
+        <button type="button" data-fx="matrix">Matrix</button>
+        <button type="button" data-fx="aurora">Aurora</button>
+        <button type="button" data-fx="fireflies">Embers</button>
+        <button type="button" data-fx="starfield">Stars</button>
+        <button type="button" data-fx="off">Off</button>
+      </div>
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Display Brightness <span id="os-cc-bright-val">100%</span></div>
+      <input id="os-cc-bright" class="os-cc-slider" type="range" min="45" max="115" value="100" />
+      <div class="os-cc-lbl" style="margin-top:8px;">Wallpaper Blur <span id="os-cc-blur-val">0px</span></div>
+      <input id="os-cc-blur" class="os-cc-slider" type="range" min="0" max="24" value="0" />
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Accent Vibe</div>
+      <div class="os-cc-vibes" id="os-cc-vibes"></div>
+    </div>
+    <div class="os-cc-toggles">
+      <button type="button" id="os-cc-sfx" class="os-cc-tile"><i class="fa-solid fa-volume-high"></i><span>SFX</span></button>
+      <button type="button" id="os-cc-widgets" class="os-cc-tile"><i class="fa-solid fa-table-cells"></i><span>Widgets</span></button>
+      <button type="button" id="os-cc-sticky" class="os-cc-tile"><i class="fa-solid fa-note-sticky"></i><span>Sticky</span></button>
+      <button type="button" id="os-cc-zen" class="os-cc-tile"><i class="fa-solid fa-eye-slash"></i><span>Zen</span></button>
+      <button type="button" id="os-cc-wall" class="os-cc-tile"><i class="fa-solid fa-shuffle"></i><span>Wall</span></button>
+      <button type="button" id="os-cc-synth" class="os-cc-tile"><i class="fa-solid fa-music"></i><span>Synth</span></button>
+    </div>
+  </div>
+
+  <!-- Notification Center Panel -->
+  <div id="os-notif-panel" class="os-notif-panel hidden" role="dialog" aria-label="Notifications">
+    <div class="os-cc-head">
+      <strong>Notifications</strong>
+      <button type="button" id="os-notif-clear" class="os-notif-clear">Clear All</button>
+    </div>
+    <div id="os-notif-list" class="os-notif-list">
+      <div class="os-notif-empty">No notifications yet.</div>
+    </div>
+  </div>
+
+  <!-- Live Toast Stack -->
+  <div id="os-toasts" class="os-toasts" aria-live="polite"></div>
+
+  <!-- Brightness Overlay -->
+  <div id="os-bright-veil" class="os-bright-veil" aria-hidden="true"></div>
 
   <!-- OS Windows Layer -->
   <div id="os-windows"></div>
