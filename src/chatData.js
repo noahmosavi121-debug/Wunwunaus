@@ -310,8 +310,17 @@ const defaultDb = () => ({
 let db = defaultDb();
 let saveTimer = null;
 
-const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/$/, "");
-const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || "";
+const RAW_UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/$/, "");
+const UPSTASH_URL = (() => {
+  if (!RAW_UPSTASH_URL) return "";
+  try {
+    const parsed = new URL(RAW_UPSTASH_URL);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return RAW_UPSTASH_URL;
+  } catch {}
+  console.warn("Upstash sync disabled: UPSTASH_REDIS_REST_URL is not a valid http(s) URL. Using local JSON storage.");
+  return "";
+})();
+const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
 const UPSTASH_KEY = "hydrogen_chat_db_v1";
 
 function hydrateDb(parsed) {
@@ -477,6 +486,10 @@ export function publicUser(u, includePrivate = false) {
     equippedTitle: u.equippedTitle || "",
     rank: normalizeUsername(u.username) === OWNER_USERNAME ? "owner" : u.rank || "user",
     level: u.level || 1,
+    osVibeColor: u.osVibeColor || "",
+    osStatus: u.osStatus || "",
+    osStreak: u.osStreak || u.dailyStreak || 0,
+    nowPlaying: u.nowPlaying || "",
     coins: u.coins || 0,
     gems: u.gems || 0,
     voidCoins: u.voidCoins || 0,

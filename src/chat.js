@@ -131,6 +131,10 @@ function formatMessageAuthor(u) {
     customTags: u.customTags || [],
     equippedTitle: u.equippedTitle || "",
     level: u.level || 1,
+    osVibeColor: u.osVibeColor || "",
+    osStatus: u.osStatus || "",
+    osStreak: u.osStreak || u.dailyStreak || 0,
+    nowPlaying: u.nowPlaying || "",
   };
 }
 
@@ -839,7 +843,8 @@ export function handleChatUpgrade(req, socket, head) {
     if (msg.type === "chat_message") {
       const rawText = String(msg.text || "").trim().slice(0, MAX_MSG_LEN);
       const image = typeof msg.image === "string" && msg.image.startsWith("data:image/") ? msg.image.slice(0, 900000) : "";
-      if (!rawText && !image) return;
+      const audio = typeof msg.audio === "string" && msg.audio.startsWith("data:audio/") ? msg.audio.slice(0, 900000) : "";
+      if (!rawText && !image && !audio) return;
 
       if (rawText.startsWith("/")) {
         return handleCommand(client, rawText);
@@ -927,6 +932,7 @@ export function handleChatUpgrade(req, socket, head) {
         author: formatMessageAuthor(user),
         text: rawText,
         image,
+        audio,
         pingEveryone,
         replyTo: msg.replyTo && typeof msg.replyTo === "object"
           ? { id: String(msg.replyTo.id || ""), username: String(msg.replyTo.username || ""), text: String(msg.replyTo.text || "").slice(0, 80) }
@@ -1020,9 +1026,37 @@ export function handleChatUpgrade(req, socket, head) {
       if (typeof msg.equippedTitle === "string" && (msg.equippedTitle === "" || user.titles.includes(msg.equippedTitle))) {
         user.equippedTitle = msg.equippedTitle;
       }
+      if (msg.meta && typeof msg.meta === "object") {
+        const vc = String(msg.meta.vibeColor || "").trim();
+        if (/^#[0-9a-fA-F]{3,8}$/.test(vc)) user.osVibeColor = vc;
+        if (typeof msg.meta.status === "string") user.osStatus = msg.meta.status.trim().slice(0, 40);
+        if (Number.isFinite(Number(msg.meta.streak))) user.osStreak = Math.max(0, Math.min(9999, Math.floor(Number(msg.meta.streak))));
+        if (typeof msg.meta.nowPlaying === "string") user.nowPlaying = msg.meta.nowPlaying.trim().slice(0, 80);
+      }
       scheduleSave();
       syncSelf(client);
       broadcastPresence();
+      return;
+    }
+
+    if (msg.type === "now_playing") {
+      user.nowPlaying = typeof msg.label === "string" ? msg.label.trim().slice(0, 80) : "";
+      scheduleSave();
+      broadcastPresence();
+      return;
+    }
+
+    if (msg.type === "watch_party") {
+      const action = msg.action === "sync" ? "sync" : "countdown";
+      const title = String(msg.title || "Movie Night").trim().slice(0, 80);
+      const startAt = Number(msg.startAt) || Date.now() + 3400;
+      broadcastAll({
+        type: "watch_party",
+        action,
+        title,
+        startAt,
+        from: user.username,
+      });
       return;
     }
 

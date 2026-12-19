@@ -168,12 +168,21 @@
           <button type="button" id="img-cancel" class="mini-icon-btn"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
+        <div id="audio-preview-bar" class="reply-preview hidden">
+          <audio id="chat-audio-preview" controls class="chat-audio-el"></audio>
+          <span id="chat-audio-label" style="font-size:11px;opacity:.8;">Voice clip ready</span>
+          <button type="button" id="audio-cancel" class="mini-icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <div id="slash-menu" class="slash-menu hidden"></div>
         <form id="chat-form" class="chat-input-bar">
           <label class="circle-icon-btn" title="Upload Image">
             <i class="fa-solid fa-image"></i>
             <input id="chat-image-input" type="file" accept="image/*" hidden />
           </label>
+          <button type="button" id="chat-mic-btn" class="circle-icon-btn" title="Record voice clip (max 15s)">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
           <input id="chat-input" type="text" maxlength="600" placeholder="Message #general... (type /help for commands)" autocomplete="off" />
           <button type="submit" class="circle-pill-btn primary-btn"><i class="fa-solid fa-paper-plane"></i></button>
         </form>

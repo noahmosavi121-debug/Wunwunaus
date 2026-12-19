@@ -22,8 +22,46 @@
     { id: "convert", title: "Converter", icon: "fa-right-left", type: "convert", w: 380, h: 360 },
     { id: "sysmon", title: "System Monitor", icon: "fa-chart-line", type: "sysmon", w: 440, h: 440 },
     { id: "tools", title: "Dev Toolkit", icon: "fa-toolbox", type: "tools", w: 460, h: 460 },
+    { id: "wallpapers", title: "Wallpapers", icon: "fa-images", type: "wallpapers", w: 780, h: 520 },
     { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 540 },
+    ...(window.OS_EXTRA_APPS || []),
+    ...(window.OS_EXTRA_GAMES || []),
   ];
+  window.OS_ALL_APPS = APPS;
+
+  // Global Watch-Party 3..2..1 countdown overlay & Chat iframe listener
+  let wpCdTimer = null;
+  function runWatchPartyCountdown(title, startAt) {
+    const ov = document.getElementById("os-wp-countdown");
+    const numEl = document.getElementById("os-wp-countdown-num");
+    const subEl = document.getElementById("os-wp-countdown-sub");
+    if (!ov || !numEl || !subEl) return;
+    if (wpCdTimer) clearInterval(wpCdTimer);
+    subEl.textContent = `Starting "${title || "Movie Night"}" together...`;
+    ov.classList.remove("hidden");
+    const target = Number(startAt) || Date.now() + 3400;
+    const tick = () => {
+      const left = Math.ceil((target - Date.now()) / 1000);
+      if (left <= 0) {
+        clearInterval(wpCdTimer);
+        wpCdTimer = null;
+        numEl.textContent = "PLAY!";
+        window.osPlaySfx?.("open");
+        setTimeout(() => ov.classList.add("hidden"), 900);
+      } else {
+        numEl.textContent = String(Math.min(3, left));
+      }
+    };
+    tick();
+    wpCdTimer = setInterval(tick, 180);
+  }
+  window.osRunWatchPartyCountdown = runWatchPartyCountdown;
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (d && d.type === "hydrogen-watch-party" && d.data) {
+      runWatchPartyCountdown(d.data.title, d.data.startAt);
+    }
+  });
 
   const VIBES = [
     { name: "Cyan", accent: "#00e5ff", accent2: "#818cf8" },
@@ -51,6 +89,7 @@
   ];
 
   const OG_WALLS = [
+    ...(window.OS_SIGNATURE_WALLS || []),
     ...ANIME_WALLS,
     { id: "minecraft-blue-night", name: "Blue Night", url: "/assets/media/background/minecraft-blue-night.webp" },
     { id: "v5-wallpaper", name: "V5 Wallpaper", url: "/assets/media/background/v5-wallpaper.webp" },
@@ -260,7 +299,12 @@
     localStorage.setItem("os-vibe", String(idx % VIBES.length));
   }
 
-  const randOnLoad = localStorage.getItem("os-wall-rand") !== "0";
+  if (localStorage.getItem("os-lumen-wall-init") !== "1") {
+    localStorage.setItem("os-lumen-wall-init", "1");
+    localStorage.setItem("os-wall-rand", "0");
+    localStorage.setItem("os-wall", "wall-crown-crimson");
+  }
+  const randOnLoad = localStorage.getItem("os-wall-rand") === "1";
   if (localStorage.getItem("os-wall") === "custom" && localStorage.getItem("os-custom-wall")) {
     applyCustomWallUrl(localStorage.getItem("os-custom-wall"));
   } else if (randOnLoad) {
@@ -268,12 +312,11 @@
   } else {
     const initialWall =
       localStorage.getItem("os-wall") ||
-      (window.store?.get ? store.get("backgroundKey") : null) ||
-      OG_WALLS[Math.floor(Math.random() * OG_WALLS.length)].id;
+      "wall-crown-crimson";
     applyWall(initialWall);
   }
   applyWallBlur(localStorage.getItem("os-wall-blur") ?? 0);
-  applyWallDim(localStorage.getItem("os-wall-dim") ?? 32);
+  applyWallDim(localStorage.getItem("os-wall-dim") ?? 22);
   applyVibe(Number(localStorage.getItem("os-vibe") || 0));
 
   // ---- Tutorial Modal ----
@@ -415,10 +458,14 @@
   };
 
   const enterDesktop = () => {
-    revealDesktop();
+    boot?.classList.add("hidden");
     sessionStorage.setItem("os-unlocked", "1");
-    if (localStorage.getItem("os-tut-done") !== "1") {
-      setTimeout(openTutorial, 450);
+    if (window.osRunCinematicBoot) {
+      window.osRunCinematicBoot(() => {
+        revealDesktop();
+      });
+    } else {
+      revealDesktop();
     }
   };
 
@@ -445,18 +492,24 @@
   function updateClock() {
     const now = new Date();
     const use24 = localStorage.getItem("os-24h") === "1";
-    const tStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: !use24 });
+    const tStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !use24 });
+    const tCompact = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: !use24 }).replace(" ", "");
     const dShort = now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
-    const dBig = now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+    const dayBig = now.toLocaleDateString([], { weekday: "long" }).toUpperCase();
+    const dateLong = now.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
     const h = now.getHours();
     const part = h < 5 ? "Good Night" : h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : h < 21 ? "Good Evening" : "Good Night";
 
     const tbClock = document.getElementById("os-tb-clock");
+    const tbLeft = document.getElementById("os-tb-clock-left");
     const dateBig = document.getElementById("os-date-big");
+    const dateSub = document.getElementById("lm-date-sub");
     const timeSub = document.getElementById("os-time-sub");
     const greet = document.getElementById("os-greet");
-    if (tbClock) tbClock.textContent = `${dShort}  ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !use24 })}`;
-    if (dateBig) dateBig.textContent = dBig;
+    if (tbClock) tbClock.textContent = `${dShort}  ${tStr}`;
+    if (tbLeft) tbLeft.textContent = `${tCompact}  ${dShort}`;
+    if (dateBig) dateBig.textContent = dayBig;
+    if (dateSub) dateSub.textContent = dateLong;
     if (timeSub) timeSub.textContent = tStr;
     if (greet) greet.textContent = `${part}, ${getUsername()}`;
   }
@@ -705,7 +758,17 @@
         <input type="text" class="os-wall-search" id="os-wp-title" placeholder="What are you watching?" />
         <button type="button" class="os-chip active" id="os-wp-split">Split: Movies + Chat</button>
         <button type="button" class="os-chip" id="os-wp-copy">Copy Invite Message</button>
+        <div class="os-wp-sync-box">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;">
+            <span>Shared Timer</span>
+            <strong id="os-wp-timer" style="color:var(--os-accent);">00:00</strong>
+          </div>
+          <button type="button" class="os-chip active" id="os-wp-sync-btn">⏱ Start together in 3..2..1</button>
+        </div>
       `;
+      let wpElapsed = 0, wpTimerInt = null;
+      const wpTimerEl = partyDrawer.querySelector("#os-wp-timer");
+      const fmtWp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       partyBtn.addEventListener("click", () => partyDrawer.classList.toggle("hidden"));
       partyDrawer.querySelector("#os-wp-split").addEventListener("click", () => {
         partyDrawer.classList.add("hidden");
@@ -724,6 +787,23 @@
         navigator.clipboard?.writeText(msg).catch(() => {});
         partyDrawer.querySelector("#os-wp-copy").textContent = "Copied ✓";
         setTimeout(() => { partyDrawer.querySelector("#os-wp-copy").textContent = "Copy Invite Message"; }, 1800);
+      });
+      partyDrawer.querySelector("#os-wp-sync-btn").addEventListener("click", () => {
+        const t = partyDrawer.querySelector("#os-wp-title").value.trim() || "Movie Night";
+        const startAt = Date.now() + 3400;
+        runWatchPartyCountdown(t, startAt);
+        const chatFrame = openWins.get("chat")?.querySelector("iframe");
+        try { chatFrame?.contentWindow?.postMessage({ type: "hydrogen-watch-party-send", action: "countdown", title: t, startAt }, "*"); } catch {}
+        if (wpTimerInt) clearInterval(wpTimerInt);
+        wpElapsed = 0;
+        wpTimerEl.textContent = "00:00";
+        setTimeout(() => {
+          wpTimerInt = setInterval(() => {
+            if (!document.body.contains(wpTimerEl)) { clearInterval(wpTimerInt); return; }
+            wpElapsed++;
+            wpTimerEl.textContent = fmtWp(wpElapsed);
+          }, 1000);
+        }, 3400);
       });
 
       const f = document.createElement("iframe");
@@ -748,7 +828,16 @@
       return wrap;
     }
 
+    if (app.type === "wallpapers" && window.osBuildWallpapersApp) {
+      window.osBuildWallpapersApp(wrap, ALL_WALLS, applyWall);
+      return wrap;
+    }
+
     if (app.type === "music") {
+      if (window.osBuildLumenMusic) {
+        window.osBuildLumenMusic(wrap);
+        return wrap;
+      }
       const pad = document.createElement("div");
       pad.className = "os-app-pad";
       pad.innerHTML = `
@@ -778,6 +867,7 @@
           synthMood = Number(b.dataset.mood);
           pad.querySelectorAll("[data-mood]").forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
+          if (synthOn) window.osSetNowPlaying?.(`Synth: ${["Chill", "Dreamy", "Deep"][synthMood] || "Ambient"}`);
         });
       });
       toggleBtn.addEventListener("click", () => {
@@ -804,8 +894,10 @@
           };
           play();
           synthTimer = setInterval(play, 3300);
+          window.osSetNowPlaying?.(`Synth: ${["Chill", "Dreamy", "Deep"][synthMood] || "Ambient"}`);
         } else {
           clearInterval(synthTimer);
+          window.osSetNowPlaying?.("");
         }
         eq.classList.toggle("playing", synthOn);
         toggleBtn.textContent = synthOn ? "⏸ Pause Synth" : "▶ Play Synth";
@@ -1082,6 +1174,29 @@
       });
       pad.querySelector("#os-set-tut").addEventListener("click", openTutorial);
       pad.querySelector("#os-set-full-page").addEventListener("click", () => { location.href = "/settings"; });
+
+      const extraSet = document.createElement("div");
+      extraSet.style.cssText = "display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);margin-top:6px;";
+      extraSet.innerHTML = `
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Personalization & Boot</div>
+        <input id="os-set-tagline" class="os-wall-search" placeholder="Custom boot welcome tagline..." />
+        <input id="os-set-status" class="os-wall-search" maxlength="40" placeholder="Chat status badge (e.g. Studying, Gaming)" />
+      `;
+      const tagIn = extraSet.querySelector("#os-set-tagline");
+      const stIn = extraSet.querySelector("#os-set-status");
+      tagIn.value = localStorage.getItem("os-boot-tagline") || "";
+      stIn.value = localStorage.getItem("os-custom-status") || "";
+      tagIn.addEventListener("input", () => {
+        localStorage.setItem("os-boot-tagline", tagIn.value);
+        const bt = document.getElementById("os-boot-tagline");
+        if (bt) bt.textContent = tagIn.value;
+      });
+      stIn.addEventListener("input", () => {
+        localStorage.setItem("os-custom-status", stIn.value.slice(0, 40));
+        const cf = openWins.get("chat")?.querySelector("iframe");
+        try { cf?.contentWindow?.postMessage({ type: "hydrogen-meta-reply", meta: window.osGetProfileMeta?.() }, "*"); } catch {}
+      });
+      pad.appendChild(extraSet);
 
       wrap.appendChild(pad);
       return wrap;
@@ -1561,15 +1676,28 @@
       };
       const restart = () => { if (timer) { clearInterval(timer); timer = setInterval(tickBeat, (60000 / bpm) / 4); } };
       pad.querySelector("#bp-play").addEventListener("click", (e) => {
-        if (timer) { clearInterval(timer); timer = null; e.currentTarget.innerHTML = `<i class="fa-solid fa-play"></i> Play`; gEl.querySelectorAll(".now").forEach((x) => x.classList.remove("now")); }
-        else { step = 0; timer = setInterval(tickBeat, (60000 / bpm) / 4); e.currentTarget.innerHTML = `<i class="fa-solid fa-stop"></i> Stop`; }
+        if (timer) {
+          clearInterval(timer); timer = null;
+          e.currentTarget.innerHTML = `<i class="fa-solid fa-play"></i> Play`;
+          gEl.querySelectorAll(".now").forEach((x) => x.classList.remove("now"));
+          window.osSetNowPlaying?.("");
+        } else {
+          step = 0; timer = setInterval(tickBeat, (60000 / bpm) / 4);
+          e.currentTarget.innerHTML = `<i class="fa-solid fa-stop"></i> Stop`;
+          window.osSetNowPlaying?.(`Beat Pad · ${bpm} BPM`);
+        }
       });
       pad.querySelector("#bp-clear").addEventListener("click", () => { grid = tracks.map(() => Array(16).fill(0)); drawGrid(); });
       pad.querySelector("#bp-rand").addEventListener("click", () => {
         grid = tracks.map((_, r) => Array.from({ length: 16 }, () => (Math.random() < (r === 2 ? 0.45 : 0.22) ? 1 : 0)));
         drawGrid();
       });
-      pad.querySelector("#bp-bpm").addEventListener("input", (e) => { bpm = Number(e.target.value); pad.querySelector("#bp-bpm-v").textContent = bpm; restart(); });
+      pad.querySelector("#bp-bpm").addEventListener("input", (e) => {
+        bpm = Number(e.target.value);
+        pad.querySelector("#bp-bpm-v").textContent = bpm;
+        restart();
+        if (timer) window.osSetNowPlaying?.(`Beat Pad · ${bpm} BPM`);
+      });
       drawGrid();
       wrap.appendChild(pad);
       return wrap;
@@ -1825,7 +1953,10 @@
       return wrap;
     }
 
-        return wrap;
+    if (app.type === "ext" && window.osBuildExtraApp?.(app, wrap)) return wrap;
+    if (app.type === "game" && window.osBuildExtraGame?.(app, wrap)) return wrap;
+
+    return wrap;
   }
 
   function makeDraggable(win, handle, appTitle) {
@@ -1930,7 +2061,11 @@
 
     if (openWins.has(id) && !queryOverride) {
       const existing = openWins.get(id);
-      existing.classList.remove("minimized");
+      if (existing.classList.contains("minimized") && window.osGenieRestore) {
+        window.osGenieRestore(existing, id);
+      } else {
+        existing.classList.remove("minimized");
+      }
       focusWin(existing, app.title);
       return;
     }
@@ -1941,6 +2076,7 @@
 
     const win = document.createElement("div");
     win.className = "os-win";
+    win.dataset.appId = id;
     const w = Math.min(app.w, window.innerWidth - 28);
     const h = Math.min(app.h, window.innerHeight - 130);
     const offset = (openWins.size % 6) * 24;
@@ -1987,7 +2123,8 @@
       }, 150);
     });
     head.querySelector(".os-dot-min").addEventListener("click", () => {
-      win.classList.add("minimized");
+      if (window.osGenieMinimize) window.osGenieMinimize(win, id);
+      else win.classList.add("minimized");
       if (activeTitle) activeTitle.textContent = "Hydrogen OS";
     });
     head.querySelector(".os-dot-max").addEventListener("click", () => {
@@ -2016,7 +2153,19 @@
 
   const dock = document.getElementById("os-dock");
   if (dock) {
-    APPS.forEach((a, i) => {
+    // Minimal centered launcher button (9-dot grid)
+    const launchBtn = document.createElement("button");
+    launchBtn.type = "button";
+    launchBtn.className = "os-dock-btn";
+    launchBtn.title = "Apps (Ctrl+K)";
+    launchBtn.innerHTML = `<i class="fa-solid fa-grip"></i>`;
+    launchBtn.addEventListener("click", () => toggleSpot());
+    dock.appendChild(launchBtn);
+
+    const DOCK_IDS = ["movies", "music", "games", "browser", "chat", "ai", "notes", "vault", "wallpapers", "settings"];
+    DOCK_IDS.forEach((id, i) => {
+      const a = APPS.find((x) => x.id === id);
+      if (!a) return;
       if (i === 6) {
         const sep = document.createElement("div");
         sep.className = "os-dock-sep";
@@ -2036,8 +2185,8 @@
       btns.forEach((btn) => {
         const r = btn.getBoundingClientRect();
         const dist = Math.abs(e.clientX - (r.left + r.width / 2));
-        const sc = dist < 100 ? 1 + (1 - dist / 100) * 0.34 : 1;
-        btn.style.transform = `scale(${sc.toFixed(2)}) translateY(${dist < 100 ? -(1 - dist / 100) * 6 : 0}px)`;
+        const sc = dist < 80 ? 1 + (1 - dist / 80) * 0.2 : 1;
+        btn.style.transform = `scale(${sc.toFixed(2)}) translateY(${dist < 80 ? -(1 - dist / 80) * 4 : 0}px)`;
       });
     });
     dock.addEventListener("mouseleave", () => btns.forEach((b) => { b.style.transform = ""; }));
@@ -2052,8 +2201,25 @@
   function renderSpot(q = "") {
     if (!spotList) return;
     const term = q.toLowerCase().trim();
+    const tab = term ? "all" : (window.lmSpotFilter || "pinned");
+    const PINNED = ["movies", "music", "games", "browser", "chat", "ai", "wallpapers", "settings", "notes", "md", "photos", "pixel"];
     spotList.innerHTML = "";
-    APPS.filter((a) => a.title.toLowerCase().includes(term) || a.id.includes(term)).forEach((a) => {
+    const smart = window.osSmartSpotlightItems?.(q) || [];
+    smart.forEach((item) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "os-spot-item smart";
+      b.innerHTML = `<i class="fa-solid ${item.icon || "fa-bolt"}"></i><span></span>`;
+      b.querySelector("span").textContent = item.label;
+      b.addEventListener("click", () => { spot.classList.add("hidden"); item.run?.(); });
+      spotList.appendChild(b);
+    });
+    APPS.filter((a) => {
+      if (term) return a.title.toLowerCase().includes(term) || a.id.includes(term);
+      if (tab === "games") return a.type === "game" || a.id === "games";
+      if (tab === "pinned") return PINNED.includes(a.id);
+      return true;
+    }).forEach((a) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "os-spot-item";

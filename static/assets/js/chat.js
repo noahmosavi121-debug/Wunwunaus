@@ -26,6 +26,7 @@
     activeGroupId: null,
     replyTo: null,
     pendingImage: "",
+    pendingAudio: "",
     authMode: "login",
     signupColor: AVATAR_COLORS[0],
     signupPfp: "",
@@ -196,6 +197,7 @@
         applyPersonalBg();
         renderAll();
         window.ChatRTC.updateVcPeers(msg.vcPeers || []);
+        try { window.parent?.postMessage({ type: "hydrogen-request-meta" }, "*"); } catch {}
         return;
       }
 
@@ -370,6 +372,13 @@
 
       if (["call_invite", "call_accept", "call_reject", "call_hangup"].includes(msg.type)) {
         window.ChatRTC.handleCallEvent(msg);
+        return;
+      }
+
+      if (msg.type === "watch_party") {
+        appendSystemNotice(`🎬 ${msg.from || "Someone"} started a Watch-Party countdown for "${msg.title || "Movie Night"}"!`);
+        try { window.parent?.postMessage({ type: "hydrogen-watch-party", data: msg }, "*"); } catch {}
+        return;
       }
     });
   }
@@ -434,6 +443,84 @@
     }
   }
 
+  function showUserCard(u, anchorEl) {
+    document.getElementById("chat-user-card")?.remove();
+    if (!u || !u.username) return;
+    const card = document.createElement("div");
+    card.id = "chat-user-card";
+    card.className = "chat-user-card";
+    const accent = u.osVibeColor || u.avatarColor || "#00e5ff";
+    card.style.borderColor = accent;
+    card.style.boxShadow = `0 18px 42px rgba(0,0,0,0.65), 0 0 0 1px ${accent}55`;
+
+    const head = document.createElement("div");
+    head.className = "chat-user-card-head";
+    head.appendChild(createAvatarEl(u, false));
+    const info = document.createElement("div");
+    const nameEl = document.createElement("div");
+    nameEl.style.fontWeight = "800";
+    nameEl.style.fontSize = "14px";
+    nameEl.style.color = accent;
+    nameEl.textContent = u.username;
+    const subEl = document.createElement("div");
+    subEl.style.fontSize = "11px";
+    subEl.style.opacity = "0.75";
+    subEl.textContent = `${(u.rank || "user").toUpperCase()} · Lv ${u.level || 1}`;
+    info.append(nameEl, subEl);
+    head.appendChild(info);
+    card.appendChild(head);
+
+    const meta = document.createElement("div");
+    meta.className = "chat-user-card-meta";
+    if (u.osStatus) {
+      const s = document.createElement("span");
+      s.className = "cuc-chip";
+      s.textContent = u.osStatus;
+      meta.appendChild(s);
+    }
+    const streak = u.osStreak || u.dailyStreak || 0;
+    if (streak > 0) {
+      const st = document.createElement("span");
+      st.className = "cuc-chip";
+      st.textContent = `🔥 ${streak}d streak`;
+      meta.appendChild(st);
+    }
+    if (u.nowPlaying) {
+      const np = document.createElement("span");
+      np.className = "user-np-pill";
+      np.textContent = `♪ ${u.nowPlaying}`;
+      meta.appendChild(np);
+    }
+    if (meta.childNodes.length) card.appendChild(meta);
+
+    if (state.user && u.username !== state.user.username) {
+      const dmBtn = document.createElement("button");
+      dmBtn.type = "button";
+      dmBtn.className = "circle-pill-btn primary-btn";
+      dmBtn.style.justifyContent = "center";
+      dmBtn.textContent = `Message ${u.username}`;
+      dmBtn.addEventListener("click", () => {
+        card.remove();
+        state.activeDmUser = u.username;
+        state.activeGroupId = null;
+        openModal("modal-dms");
+      });
+      card.appendChild(dmBtn);
+    }
+
+    document.body.appendChild(card);
+    const r = anchorEl?.getBoundingClientRect?.() || { left: 120, top: 120, bottom: 120 };
+    card.style.left = `${Math.min(window.innerWidth - 256, Math.max(10, r.left))}px`;
+    card.style.top = `${Math.min(window.innerHeight - 190, Math.max(10, r.bottom + 6))}px`;
+    const dismiss = (ev) => {
+      if (!card.contains(ev.target) && ev.target !== anchorEl) {
+        card.remove();
+        document.removeEventListener("mousedown", dismiss);
+      }
+    };
+    setTimeout(() => document.addEventListener("mousedown", dismiss), 0);
+  }
+
   function renderPresence() {
     const p = state.presence;
     $("presence-counts").textContent = `${p.onlineCount} on / ${p.offlineCount} off`;
@@ -445,16 +532,21 @@
         const row = document.createElement("div");
         row.className = `user-row ${isOnline ? "" : "offline"}`;
         const av = createAvatarEl(u, true);
+        if (u.osVibeColor) av.style.borderColor = u.osVibeColor;
+        const wrap = document.createElement("div");
+        wrap.style.minWidth = "0";
         const name = document.createElement("span");
         name.textContent = `${u.rank === "owner" ? "👑 " : u.rank === "admin" ? "🔧 " : ""}${u.username}`;
-        row.append(av, name);
-        row.addEventListener("click", () => {
-          if (u.username !== state.user.username) {
-            state.activeDmUser = u.username;
-            state.activeGroupId = null;
-            openModal("modal-dms");
-          }
-        });
+        if (u.osStreak > 0) name.textContent += ` 🔥${u.osStreak}`;
+        wrap.appendChild(name);
+        if (u.nowPlaying || u.osStatus) {
+          const sub = document.createElement("span");
+          sub.className = "user-sub-meta";
+          sub.textContent = u.nowPlaying ? `♪ ${u.nowPlaying}` : u.osStatus;
+          wrap.appendChild(sub);
+        }
+        row.append(av, wrap);
+        row.addEventListener("click", () => showUserCard(u, row));
         list.appendChild(row);
       }
     };
@@ -532,7 +624,19 @@
       nameSpan.style.color = m.author.nameColor;
     }
     nameSpan.textContent = m.author.username;
+    nameSpan.style.cursor = "pointer";
+    nameSpan.addEventListener("click", () => showUserCard(m.author, nameSpan));
+    av.style.cursor = "pointer";
+    av.addEventListener("click", () => showUserCard(m.author, av));
+    if (m.author.osVibeColor) av.style.borderColor = m.author.osVibeColor;
     head.appendChild(nameSpan);
+
+    if (m.author.nowPlaying) {
+      const np = document.createElement("span");
+      np.className = "user-np-pill";
+      np.textContent = `♪ ${m.author.nowPlaying}`;
+      head.appendChild(np);
+    }
 
     // Equipped title
     if (m.author.equippedTitle) {
@@ -586,6 +690,14 @@
       img.className = "msg-img";
       img.src = m.image;
       body.appendChild(img);
+    }
+
+    if (typeof m.audio === "string" && m.audio.startsWith("data:audio/")) {
+      const au = document.createElement("audio");
+      au.className = "msg-audio";
+      au.controls = true;
+      au.src = m.audio;
+      body.appendChild(au);
     }
 
     if (m.poll && Array.isArray(m.poll.options)) {
@@ -1318,21 +1430,85 @@
       }, 1500);
     });
 
+    // Voice clip recording (MediaRecorder)
+    let mediaRec = null, recChunks = [], recStopTimer = null;
+    const micBtn = $("chat-mic-btn");
+    const audioBar = $("audio-preview-bar");
+    const audioPreview = $("chat-audio-preview");
+    $("audio-cancel")?.addEventListener("click", () => {
+      state.pendingAudio = "";
+      audioPreview.src = "";
+      audioBar?.classList.add("hidden");
+    });
+    micBtn?.addEventListener("click", async () => {
+      if (mediaRec && mediaRec.state === "recording") {
+        mediaRec.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        appendSystemNotice("Voice recording is not supported in this browser.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = (ev) => { if (ev.data.size) recChunks.push(ev.data); };
+        mediaRec.onstop = () => {
+          clearTimeout(recStopTimer);
+          micBtn.classList.remove("recording");
+          stream.getTracks().forEach((tr) => tr.stop());
+          const blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingAudio = String(reader.result || "").slice(0, 900000);
+            if (state.pendingAudio.startsWith("data:audio/")) {
+              audioPreview.src = state.pendingAudio;
+              audioBar?.classList.remove("hidden");
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRec.start();
+        micBtn.classList.add("recording");
+        recStopTimer = setTimeout(() => { if (mediaRec?.state === "recording") mediaRec.stop(); }, 15000);
+      } catch {
+        appendSystemNotice("Microphone permission denied.");
+      }
+    });
+
+    // Bridge with Hydrogen OS parent frame (meta, Now Playing, Watch-Party)
+    window.addEventListener("message", (ev) => {
+      const d = ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "hydrogen-now-playing") {
+        sendWs({ type: "now_playing", label: String(d.label || "").slice(0, 80) });
+      } else if (d.type === "hydrogen-meta-reply" && d.meta) {
+        sendWs({ type: "update_profile", meta: d.meta });
+      } else if (d.type === "hydrogen-watch-party-send") {
+        sendWs({ type: "watch_party", action: d.action || "countdown", title: String(d.title || "Movie Night"), startAt: d.startAt });
+      }
+    });
+
     $("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = $("chat-input").value.trim();
-      if (!text && !state.pendingImage) return;
+      if (!text && !state.pendingImage && !state.pendingAudio) return;
       sendWs({
         type: "chat_message",
         text,
         image: state.pendingImage,
+        audio: state.pendingAudio,
         replyTo: state.replyTo,
       });
       $("chat-input").value = "";
       state.replyTo = null;
       state.pendingImage = "";
+      state.pendingAudio = "";
       $("reply-preview").classList.add("hidden");
       $("image-preview-bar").classList.add("hidden");
+      audioBar?.classList.add("hidden");
+      if (audioPreview) audioPreview.src = "";
       if (isTyping) {
         isTyping = false;
         clearTimeout(typingTimeout);

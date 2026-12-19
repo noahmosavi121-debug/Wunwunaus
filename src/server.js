@@ -23,6 +23,8 @@ const routes = [
   { path: "/play.html", file: "games.html" },
   { path: "/settings", file: "settings.html" },
   { path: "/tabs", file: "tabs.html" },
+  { path: "/newtab", file: "newtab.html" },
+  { path: "/newtab.html", file: "newtab.html" },
   { path: "/home", file: "home.html" },
   { path: "/", file: "home.html" },
 ];
@@ -106,7 +108,7 @@ async function startNodeServer() {
       break;
     }
 
-    return flag ? Number(flag) : process.env.PORT || 8080;
+    return flag ? Number(flag) : process.env.PORT || 3000;
   }
 
   const PORT = resolvePort();
@@ -313,6 +315,85 @@ async function startNodeServer() {
 
   mountGhGames(app);
 
+  // --- News Reader proxy (/api/news?src=hn|gaming) ---
+  const NEWS_FALLBACK = {
+    hn: [
+      { title: "WebGPU compute shaders unlock real-time physics in the browser", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API", source: "MDN", meta: "Tech" },
+      { title: "Inside Node.js 22: native fetch, WebSocket client, and watch mode", url: "https://nodejs.org/en/blog", source: "Node.js", meta: "Runtime" },
+      { title: "Building fast glassmorphic desktop UIs with pure CSS variables", url: "https://web.dev/learn/css", source: "web.dev", meta: "Design" },
+      { title: "WebAudio API guide: synthesizers, filters, and beat sequencers", url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API", source: "MDN", meta: "Audio" },
+      { title: "SQLite, localStorage, and IndexedDB: choosing browser storage", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API", source: "MDN", meta: "Web" },
+    ],
+    gaming: [
+      { title: "Indie spotlight: cozy pixel art builders dominating this season", url: "https://store.steampowered.com/tags/en/Indie/", source: "Steam", meta: "Indie" },
+      { title: "Esports weekend recap: major upsets and clutch finals", url: "https://liquipedia.net/", source: "Liquipedia", meta: "Esports" },
+      { title: "Retro game preservation hits a new milestone for classic arcade ROMs", url: "https://archive.org/details/internetarcade", source: "Archive", meta: "Retro" },
+      { title: "Open-source engines: Godot 4 showcases 2D/3D lighting upgrades", url: "https://godotengine.org/news/", source: "Godot", meta: "Dev" },
+      { title: "Speedrunning records fall across classic platformers", url: "https://www.speedrun.com/", source: "Speedrun", meta: "Community" },
+    ],
+  };
+  const safeHttpUrl = (u) => {
+    try {
+      const parsed = new URL(String(u || ""));
+      return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  };
+  app.get("/api/news", async (req, res) => {
+    const src = req.query.src === "gaming" ? "gaming" : "hn";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      if (src === "gaming") {
+        const r = await fetch("https://www.reddit.com/r/gaming/top.json?limit=12&t=day", {
+          headers: { "User-Agent": "HydrogenOS/1.0" },
+          signal: ctrl.signal,
+        });
+        if (!r.ok) throw new Error("upstream " + r.status);
+        const json = await r.json();
+        const items = (json?.data?.children || [])
+          .map((c) => c?.data)
+          .filter((d) => d && d.title && !d.over_18)
+          .slice(0, 12)
+          .map((d) => ({
+            title: String(d.title).slice(0, 160),
+            url: safeHttpUrl(d.url_overridden_by_dest || `https://www.reddit.com${d.permalink}`),
+            source: "r/gaming",
+            meta: `${Number(d.score || 0).toLocaleString()} pts · ${Number(d.num_comments || 0)} comments`,
+          }))
+          .filter((it) => it.url);
+        if (items.length) return res.json({ src, items });
+        throw new Error("empty");
+      }
+      const idsRes = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json", { signal: ctrl.signal });
+      if (!idsRes.ok) throw new Error("upstream " + idsRes.status);
+      const ids = (await idsRes.json()).slice(0, 12);
+      const stories = await Promise.all(
+        ids.map((id) =>
+          fetch(`https://hacker-news.firebaseio.com/v0/item/${encodeURIComponent(id)}.json`, { signal: ctrl.signal })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        ),
+      );
+      const items = stories
+        .filter((s) => s && s.title)
+        .map((s) => ({
+          title: String(s.title).slice(0, 160),
+          url: safeHttpUrl(s.url || `https://news.ycombinator.com/item?id=${s.id}`),
+          source: "Hacker News",
+          meta: `${Number(s.score || 0)} pts · ${Number(s.descendants || 0)} comments`,
+        }))
+        .filter((it) => it.url);
+      if (items.length) return res.json({ src, items });
+      throw new Error("empty");
+    } catch {
+      return res.json({ src, items: NEWS_FALLBACK[src] || NEWS_FALLBACK.hn, fallback: true });
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   const useAssetCache = cacheEnabled && Boolean(vendorMap?.build);
   if (cacheEnabled) {
     console.log(useAssetCache ? chalk.green("📦 Asset caching is enabled (assets cached until the HTML changes)") : chalk.yellow("config.cache.enabled is set but this is not a dist build, so caching is off. Run `pnpm build`."));
@@ -360,7 +441,7 @@ async function startNodeServer() {
     }
   }
 
-  app.use(express.static(SERVE_DIR, { ...jsStaticOptions, dotfiles: "ignore" }));
+  app.use(express.static(SERVE_DIR, { ...jsStaticOptions, dotfiles: "ignore", index: false }));
 
   if (!vendorMap) {
     const { epoxyPath } = require("@mercuryworkshop/epoxy-transport");
@@ -413,10 +494,10 @@ async function startNodeServer() {
   });
 
   server.on("listening", () => {
-    console.log(chalk.green(`🌍 Server is running on http://localhost:${PORT}`));
+    console.log(chalk.green(`🌍 Server is running on http://0.0.0.0:${PORT}`));
   });
 
-  server.listen({ port: PORT });
+  server.listen({ port: PORT, host: "0.0.0.0" });
 }
 
 const WORKER_NO_MIME_EXTS = new Set([".unityweb"]);

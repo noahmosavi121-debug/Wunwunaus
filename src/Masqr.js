@@ -255,7 +255,10 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
     throw new Error(`Masqr decoy set name ${JSON.stringify(decoySet)} must be a single folder name`);
   }
   const setRoot = path.join(decoyBase, setName);
-  if (!decoyOnly && !existsSync(path.join(setRoot, "index.html"))) throw new Error(`Masqr decoy set ${setRoot} has no index.html`);
+  if (!decoyOnly && !existsSync(path.join(setRoot, "index.html"))) {
+    console.warn(`Masqr decoy set ${setRoot} has no index.html; continuing without decoy gate.`);
+    return { isAuthorized: () => true, isGated: () => false, normaliseHost };
+  }
   const { folders, aliases, decoyAliases } = existsSync(decoyBase) ? loadDecoyMap(decoyBase, setName) : { folders: new Map(), aliases: new Map(), decoyAliases: new Map() };
   const siteEntries = expandSites(sites, decoyAliases);
   const cloakTriggers = cloaks && typeof cloaks === "object" ? cloaks : {};
@@ -300,12 +303,14 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
     : readStore().secret;
   const isAuthorized = req => sessionIsValid(secret, parseCookies(req.headers.cookie)[COOKIE_NAME]);
 
-  const setSession = res => {
+  const setSession = (req, res) => {
     const payload = `${Date.now() + sessionMs}.${randomBytes(12).toString("base64url")}`;
+    const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+    const isHttps = req.secure || proto === "https";
     res.cookie(COOKIE_NAME, `${payload}.${sign(secret, payload)}`, {
       httpOnly: true,
-      secure: secureCookie,
-      sameSite: "lax",
+      secure: secureCookie && isHttps,
+      sameSite: isHttps ? "none" : "lax",
       path: "/",
       maxAge: sessionMs,
     });
@@ -325,7 +330,7 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
     if (!gated(req)) return next();
     const query = String(req.body?.q ?? "");
     if (triggerMatches(query, searchTriggerFor(req))) {
-      setSession(res);
+      setSession(req, res);
       return res.redirect(303, "/");
     }
     const target = searchRedirectFor(req);
@@ -340,7 +345,7 @@ export function mountMasqr(app, { decoyBase, decoySet = "default", secureCookie 
     if (!typedTrigger || !triggerMatches(typedTrigger, triggerFor(req))) {
       return res.status(401).json({ error: "Invalid login" });
     }
-    setSession(res);
+    setSession(req, res);
     return res.status(200).json({ ok: true });
   });
 

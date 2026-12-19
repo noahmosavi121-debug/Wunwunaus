@@ -1,8 +1,9 @@
 // Hydrogen Hybrid Backend Config
-// Leave empty ("") when running directly on your Node.js server.
-// When hosting static/ on Cloudflare Pages, set this to your Node.js backend URL (no trailing slash):
-// Example: window.HYDROGEN_BACKEND = "https://wunwunaus-7oxk.onrender.com";
-window.HYDROGEN_BACKEND = "https://wunwunaus-7oxk.onrender.com";
+// Automatically uses same-origin ("") on Node/Render/localhost,
+// and points to your Render backend on static hosts (GitHub Pages / Cloudflare Workers).
+const _h = typeof location !== "undefined" ? location.hostname : "";
+const _isNodeSelf = _h === "localhost" || _h === "127.0.0.1" || _h.endsWith(".onrender.com");
+window.HYDROGEN_BACKEND = _isNodeSelf ? "" : "https://wunwunaus-7oxk.onrender.com";
 
 window.hydrogenApiUrl = function (path) {
   const base = (window.HYDROGEN_BACKEND || "").replace(/\/+$/, "");
