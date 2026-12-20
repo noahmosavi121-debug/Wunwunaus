@@ -1023,79 +1023,80 @@ body.in-os-win .chat-topbar {
   background: transparent;
 }
 
-/* Voice Clips */
-.chat-audio-el {
-  height: 32px;
-  max-width: 260px;
-  border-radius: 999px;
+/* ==================== HYDROGEN CHAT v8.0 (OBSIDIAN + SMOOCH SANS) ==================== */
+body, body button, body input, body select, body textarea {
+  font-family: "Smooch Sans", system-ui, -apple-system, sans-serif !important;
+  letter-spacing: 0.02em;
 }
-.msg-audio {
-  margin-top: 6px;
-  height: 34px;
-  max-width: 280px;
-  width: 100%;
-  border-radius: 999px;
+.chat-app, .auth-card, .modal-card {
+  background: rgba(9, 10, 14, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
-#chat-mic-btn.recording {
-  background: rgba(244, 63, 94, 0.25);
-  border-color: #fb7185;
-  color: #fda4af;
-  animation: micPulse 1s ease-in-out infinite;
-}
-@keyframes micPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
-  50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
-}
-
-/* Now Playing & User Card Popover */
-.user-sub-meta {
-  display: block;
-  font-size: 10px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 145px;
-}
-.user-np-pill {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(0, 229, 255, 0.14);
-  color: #67e8f9;
-  border: 1px solid rgba(0, 229, 255, 0.28);
-}
-.chat-user-card {
+.chat-v8-bar {
   position: fixed;
-  z-index: 200;
-  width: 240px;
-  padding: 14px;
-  border-radius: 16px;
-  background: rgba(11, 17, 32, 0.94);
+  right: 12px;
+  bottom: 72px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.84);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.chat-v8-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chat-v8-pill:hover { background: rgba(255, 255, 255, 0.16); }
+.chat-v8-pill.rec { background: #ef4444; border-color: #ef4444; color: #fff; animation: osRecPulse 1s infinite; }
+@keyframes osRecPulse { 50% { opacity: 0.72; } }
+
+.chat-v8-overlay {
+  position: fixed;
+  right: 12px;
+  bottom: 118px;
+  width: min(300px, calc(100vw - 24px));
+  z-index: 61;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(12, 14, 18, 0.92);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
   color: #f8fafc;
 }
-.chat-user-card-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.chat-v8-overlay.hidden { display: none; }
+.chat-v8-giveaway {
+  padding: 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.chat-user-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  font-size: 11px;
-}
-.cuc-chip {
-  padding: 2px 8px;
+.chat-v8-ga-btn {
+  padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-  font-weight: 600;
+  border: none;
+  background: #fff;
+  color: #09090b;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
 }
-
