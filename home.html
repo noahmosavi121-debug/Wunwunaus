@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" id="tab-favicon" href="/assets/media/favicon/thesaurus.png" />
+  <title id="page-title">Synonyms and Antonyms of Words | Thesaurus.com</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Smooch+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/os.css" />
+  <script src="/assets/js/storage.js"></script>
+  <script src="/assets/js/backend-config.js"></script>
+</head>
+
+<body class="os-body" data-wall="minecraft-blue-night">
+  <div id="os-wallpaper" class="os-wallpaper"></div>
+  <div id="os-wall-dim" class="os-wall-dim"></div>
+  <canvas id="os-particles" aria-hidden="true"></canvas>
+  <div class="os-horizon"></div>
+
+  <!-- Client-side Calculator Lock Screen (works on Cloudflare Workers static hosting) -->
+  <div id="os-calc-lock" class="os-calc-lock hidden" aria-label="EduCalc Scientific">
+    <header class="ec-header">
+      <div class="ec-brand">EduCalc Scientific</div>
+      <div class="ec-sub">Algebra • Geometry • Homework Helper</div>
+    </header>
+    <main class="ec-main">
+      <div class="ec-wrap">
+        <div class="ec-display">
+          <div class="ec-expr" id="ec-expr"></div>
+          <div class="ec-val" id="ec-val">0</div>
+        </div>
+        <div class="ec-grid">
+          <button type="button" class="ec-clr" data-act="clear">C</button>
+          <button type="button" class="ec-op" data-act="back">⌫</button>
+          <button type="button" class="ec-op" data-val="%">%</button>
+          <button type="button" class="ec-op" data-val="/">÷</button>
+          <button type="button" data-val="7">7</button>
+          <button type="button" data-val="8">8</button>
+          <button type="button" data-val="9">9</button>
+          <button type="button" class="ec-op" data-val="*">×</button>
+          <button type="button" data-val="4">4</button>
+          <button type="button" data-val="5">5</button>
+          <button type="button" data-val="6">6</button>
+          <button type="button" class="ec-op" data-val="-">−</button>
+          <button type="button" data-val="1">1</button>
+          <button type="button" data-val="2">2</button>
+          <button type="button" data-val="3">3</button>
+          <button type="button" class="ec-op" id="ec-btn-plus" data-val="+">+</button>
+          <button type="button" data-val="0">0</button>
+          <button type="button" data-val=".">.</button>
+          <button type="button" class="ec-eq" data-act="eq">=</button>
+        </div>
+      </div>
+    </main>
+    <footer class="ec-footer">EduCalc © 2026 • Classroom Math Tools</footer>
+  </div>
+
+  <!-- Minimal Obsidian Sign-In / Boot Card (v8.0) -->
+  <div id="os-boot" class="os-boot os-boot-v8">
+    <div class="os-boot-card os-signin-card">
+      <div class="os-signin-avatar">H</div>
+      <div class="os-boot-title os-signin-brand">hydrogen</div>
+      <div class="os-boot-sub" style="display:none;">Welcome back, <strong id="os-boot-name">Guest</strong></div>
+      <input id="os-signin-user" class="os-signin-in" type="text" placeholder="username" autocomplete="username" />
+      <input id="os-signin-pass" class="os-signin-in" type="password" placeholder="password" autocomplete="current-password" />
+      <div class="os-boot-bar" style="width:100%;margin:6px 0;"><div id="os-boot-fill" class="os-boot-fill"></div></div>
+      <div id="os-boot-status" class="os-boot-status" style="font-size:13px;opacity:.6;">ready</div>
+      <button type="button" id="os-boot-enter" class="os-signin-btn">sign in</button>
+      <button type="button" id="os-signin-guest" class="os-signin-link">continue as guest</button>
+    </div>
+  </div>
+
+  <!-- Top Menu Bar -->
+  <header class="os-topbar">
+    <div class="os-topbar-left">
+      <button type="button" id="os-tb-logo" class="os-tb-btn" title="Open Launcher (Ctrl+K)">
+        <span style="color:var(--os-accent);font-weight:900;">H₂</span>
+      </button>
+      <span id="os-tb-active" class="os-tb-active">hydrogen desktop</span>
+      <button type="button" id="os-tb-spot" class="os-tb-btn" title="Spotlight (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i> Apps</button>
+      <button type="button" id="os-tb-guide" class="os-tb-btn" title="Open Tutorial Guide"><i class="fa-solid fa-circle-question"></i> Guide</button>
+      <button type="button" id="os-tb-switch" class="os-tb-btn" title="App Switcher (Alt+Tab)"><i class="fa-solid fa-layer-group"></i></button>
+      <div class="os-ws-pills" id="os-ws-pills" title="Virtual Desktops (Ctrl+1/2/3)">
+        <button type="button" class="os-ws-btn active" data-ws="1">1</button>
+        <button type="button" class="os-ws-btn" data-ws="2">2</button>
+        <button type="button" class="os-ws-btn" data-ws="3">3</button>
+      </div>
+    </div>
+    <div class="os-topbar-right">
+      <span id="os-tb-ping" class="os-status-pill" title="Backend Status">● --ms</span>
+      <span id="os-tb-bat" class="os-status-pill" style="display:none;">🔋 --%</span>
+      <span id="os-tb-streak" class="os-status-pill" title="Daily Streak">🔥 1d</span>
+      <button type="button" id="os-tb-notif" class="os-tb-btn os-tb-notif" title="Notifications"><i class="fa-solid fa-bell"></i><span id="os-notif-dot" class="os-notif-dot hidden"></span></button>
+      <button type="button" id="os-tb-cc" class="os-tb-btn" title="Control Center"><i class="fa-solid fa-sliders"></i></button>
+      <button type="button" id="os-tb-lock" class="os-tb-btn" title="Lock to Calculator"><i class="fa-solid fa-lock"></i></button>
+      <button type="button" id="os-tb-fs" class="os-tb-btn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+      <span id="os-tb-clock" class="os-status-pill">---</span>
+    </div>
+  </header>
+
+  <!-- Desktop Center -->
+  <main class="os-desktop">
+    <div class="os-hero">
+      <div id="os-ascii-clock" class="os-ascii-clock" aria-label="Digital Dot Matrix Clock"></div>
+      <div id="os-ascii-sub" class="os-ascii-sub">am · sunday, december 20</div>
+      <div id="os-greet" class="os-greet" title="Click to set your name">Good Morning, Guest</div>
+      <h1 id="os-date-big" class="os-date-big">---</h1>
+      <div id="os-time-sub" class="os-time-sub">--:--:--</div>
+
+      <div class="os-speed-tip"><i class="fa-solid fa-bolt"></i> Tip: <strong>Yahoo</strong> is usually the fastest search engine in Browser.</div>
+
+      <div id="os-desktop-icons" class="os-desktop-icons"></div>
+    </div>
+  </main>
+
+
+  <!-- Window Snap Ghost Preview -->
+  <div id="os-snap-preview" class="os-snap-preview hidden" aria-hidden="true"></div>
+
+  <!-- Live Corner Widget Bar -->
+  <aside id="os-widgets" class="os-widgets" aria-label="Desktop Widgets">
+    <button type="button" class="os-widget" id="os-w-weather" title="Tap to set city">
+      <i class="fa-solid fa-cloud-moon"></i>
+      <div><strong id="os-w-temp">--°</strong><small id="os-w-city">Weather</small></div>
+    </button>
+    <button type="button" class="os-widget" id="os-w-synth" title="Toggle Ambient Synth">
+      <i class="fa-solid fa-music"></i>
+      <div><strong id="os-w-synth-st">Synth Off</strong><small>Tap to play</small></div>
+    </button>
+    <div class="os-widget" id="os-w-perf">
+      <i class="fa-solid fa-gauge-high"></i>
+      <div><strong id="os-w-fps">-- FPS</strong><small id="os-w-streak-sub">🔥 1 day streak</small></div>
+    </div>
+  </aside>
+
+  <!-- Alt+Tab App Switcher Overlay -->
+  <div id="os-switcher" class="os-switcher hidden" role="dialog" aria-label="App Switcher">
+    <div class="os-switcher-card">
+      <div class="os-switcher-title">Open Windows</div>
+      <div id="os-switcher-list" class="os-switcher-list"></div>
+    </div>
+  </div>
+
+  <!-- Draggable Desktop Sticky Note -->
+  <div id="os-sticky" class="os-sticky hidden" data-tint="cyan" aria-label="Desktop Sticky Note">
+    <div class="os-sticky-head" id="os-sticky-drag">
+      <span><i class="fa-solid fa-thumbtack"></i> Quick Note</span>
+      <div class="os-sticky-actions">
+        <button type="button" data-stint="cyan" class="st-dot" style="background:#38bdf8;" title="Cyan"></button>
+        <button type="button" data-stint="amber" class="st-dot" style="background:#fbbf24;" title="Amber"></button>
+        <button type="button" data-stint="pink" class="st-dot" style="background:#f472b6;" title="Pink"></button>
+        <button type="button" data-stint="mint" class="st-dot" style="background:#34d399;" title="Mint"></button>
+        <button type="button" id="os-sticky-close" title="Hide">×</button>
+      </div>
+    </div>
+    <textarea id="os-sticky-text" placeholder="Jot something down... auto-saved"></textarea>
+  </div>
+
+  <!-- Control Center Panel -->
+  <div id="os-cc" class="os-cc hidden" role="dialog" aria-label="Control Center">
+    <div class="os-cc-head">
+      <strong>Control Center</strong>
+      <span id="os-cc-ws-label">Space 1</span>
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Ambient Background FX</div>
+      <div class="os-cc-fx" id="os-cc-fx">
+        <button type="button" data-fx="constellation">Dots</button>
+        <button type="button" data-fx="matrix">Matrix</button>
+        <button type="button" data-fx="aurora">Aurora</button>
+        <button type="button" data-fx="fireflies">Embers</button>
+        <button type="button" data-fx="starfield">Stars</button>
+        <button type="button" data-fx="off">Off</button>
+      </div>
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Display Brightness <span id="os-cc-bright-val">100%</span></div>
+      <input id="os-cc-bright" class="os-cc-slider" type="range" min="45" max="115" value="100" />
+      <div class="os-cc-lbl" style="margin-top:8px;">Wallpaper Blur <span id="os-cc-blur-val">0px</span></div>
+      <input id="os-cc-blur" class="os-cc-slider" type="range" min="0" max="24" value="0" />
+    </div>
+    <div class="os-cc-section">
+      <div class="os-cc-lbl">Accent Vibe</div>
+      <div class="os-cc-vibes" id="os-cc-vibes"></div>
+    </div>
+    <div class="os-cc-toggles">
+      <button type="button" id="os-cc-sfx" class="os-cc-tile"><i class="fa-solid fa-volume-high"></i><span>SFX</span></button>
+      <button type="button" id="os-cc-widgets" class="os-cc-tile"><i class="fa-solid fa-table-cells"></i><span>Widgets</span></button>
+      <button type="button" id="os-cc-sticky" class="os-cc-tile"><i class="fa-solid fa-note-sticky"></i><span>Sticky</span></button>
+      <button type="button" id="os-cc-zen" class="os-cc-tile"><i class="fa-solid fa-eye-slash"></i><span>Zen</span></button>
+      <button type="button" id="os-cc-wall" class="os-cc-tile"><i class="fa-solid fa-shuffle"></i><span>Wall</span></button>
+      <button type="button" id="os-cc-synth" class="os-cc-tile"><i class="fa-solid fa-music"></i><span>Synth</span></button>
+    </div>
+  </div>
+
+  <!-- Notification Center Panel -->
+  <div id="os-notif-panel" class="os-notif-panel hidden" role="dialog" aria-label="Notifications">
+    <div class="os-cc-head">
+      <strong>Notifications</strong>
+      <button type="button" id="os-notif-clear" class="os-notif-clear">Clear All</button>
+    </div>
+    <div id="os-notif-list" class="os-notif-list">
+      <div class="os-notif-empty">No notifications yet.</div>
+    </div>
+  </div>
+
+  <!-- Live Toast Stack -->
+  <div id="os-toasts" class="os-toasts" aria-live="polite"></div>
+
+  <!-- Brightness Overlay -->
+  <div id="os-bright-veil" class="os-bright-veil" aria-hidden="true"></div>
+
+  <!-- OS Windows Layer -->
+  <div id="os-windows"></div>
+
+  <!-- Floating Bottom Dock -->
+  <div class="os-dock-wrap">
+    <nav id="os-dock" class="os-dock" aria-label="Hydrogen OS Dock"></nav>
+  </div>
+
+  <!-- Spotlight App Launcher -->
+  <div id="os-spotlight" class="os-spotlight hidden">
+    <div class="os-spot-card">
+      <input id="os-spot-in" class="os-spot-in" type="text" placeholder="Launch an app (Ctrl+K)..." autocomplete="off" />
+      <div id="os-spot-list" class="os-spot-list"></div>
+    </div>
+  </div>
+
+  <!-- New User Tutorial / Tour Modal -->
+  <div id="os-tut" class="os-tut hidden" role="dialog" aria-modal="true" aria-labelledby="os-tut-title">
+    <div class="os-tut-card">
+      <div class="os-tut-top">
+        <span id="os-tut-step-badge" class="os-tut-badge">Step 1 of 6</span>
+        <button type="button" id="os-tut-skip" class="os-tut-skip">Skip</button>
+      </div>
+      <div class="os-tut-progress"><div id="os-tut-progress-bar" class="os-tut-progress-bar"></div></div>
+      <div id="os-tut-icon" class="os-tut-icon"><i class="fa-solid fa-atom"></i></div>
+      <h2 id="os-tut-title" class="os-tut-title">Welcome to Hydrogen OS</h2>
+      <p id="os-tut-desc" class="os-tut-desc"></p>
+      <div id="os-tut-tips" class="os-tut-tips"></div>
+      <div id="os-tut-interactive" class="os-tut-try-row"></div>
+      <div id="os-tut-acct" class="os-tut-acct hidden">
+        <input id="os-tut-user" class="os-tut-input" type="text" maxlength="24" placeholder="Choose a username (e.g. Noah)" autocomplete="off" />
+        <input id="os-tut-pass" class="os-tut-input" type="password" placeholder="Optional password (to save for Chat)" autocomplete="new-password" />
+        <div id="os-tut-err" class="os-tut-error"></div>
+        <div class="os-tut-acct-btns">
+          <button type="button" id="os-tut-guest" class="os-tut-guest-btn">Continue as Guest</button>
+          <button type="button" id="os-tut-create" class="os-boot-btn" style="margin-top:0;flex:1;">Create Account →</button>
+        </div>
+      </div>
+      <div class="os-tut-dots" id="os-tut-dots"></div>
+      <div class="os-tut-actions" id="os-tut-actions">
+        <button type="button" id="os-tut-prev" class="os-chip">← Back</button>
+        <button type="button" id="os-tut-next" class="os-boot-btn os-tut-next">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div id="os-ctx" class="os-ctx hidden">
+    <button type="button" data-ctx="wall"><i class="fa-solid fa-image"></i> Random OG Wallpaper</button>
+    <button type="button" data-ctx="movies"><i class="fa-solid fa-film"></i> Open Movies</button>
+    <button type="button" data-ctx="tut"><i class="fa-solid fa-circle-question"></i> Open Tutorial</button>
+    <button type="button" data-ctx="term"><i class="fa-solid fa-terminal"></i> Open Terminal</button>
+    <button type="button" data-ctx="settings"><i class="fa-solid fa-gear"></i> OS Settings</button>
+    <button type="button" data-ctx="desktop"><i class="fa-solid fa-window-minimize"></i> Show Desktop</button>
+    <button type="button" data-ctx="tile"><i class="fa-solid fa-table-cells-large"></i> Tile Windows</button>
+    <button type="button" data-ctx="closeall"><i class="fa-solid fa-xmark"></i> Close All Windows</button>
+  </div>
+
+  <script src="/assets/js/vendor.js"></script>
+  <script src="/assets/js/search.js"></script>
+  <script src="/assets/ultraviolet/uv.bundle.js"></script>
+  <script src="/assets/ultraviolet/uv.config.js"></script>
+  <script src="/assets/scramjet/scramjet.all.js"></script>
+  <script src="/assets/scramjet/scramjet.config.js"></script>
+  <script src="/assets/js/os.js"></script>
+  <div id="os-cur-dot" class="os-cur-dot" aria-hidden="true"></div>
+  <div id="os-cur-ring" class="os-cur-ring" aria-hidden="true"></div>
+</body>
+
+</html>
