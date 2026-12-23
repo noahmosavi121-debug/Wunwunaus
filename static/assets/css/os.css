@@ -2539,3 +2539,44 @@ body.os-body textarea {
   display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px;
   background: rgba(255,255,255,0.12); color: #f8fafc; font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
 }
+
+/* ==================== HYDROGEN OS v8.2 (POLISH & FX) ==================== */
+#os-trail-canvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 99985;
+}
+.os-saver {
+  position: fixed; inset: 0; z-index: 99995;
+  background: radial-gradient(circle at 50% 45%, #0f172a 0%, #020307 78%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; color: #fff; cursor: pointer;
+  animation: osSaverFade 0.55s ease;
+}
+.os-saver.hidden { display: none; }
+@keyframes osSaverFade { from { opacity: 0; } to { opacity: 1; } }
+.os-saver-time {
+  font-size: clamp(64px, 14vw, 140px);
+  font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--os-accent) 45%, transparent);
+  animation: osSaverFloat 8s ease-in-out infinite;
+}
+.os-saver-sub { font-size: 20px; opacity: 0.65; letter-spacing: 0.08em; }
+@keyframes osSaverFloat {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(18px, -12px); }
+  50% { transform: translate(-14px, 10px); }
+  75% { transform: translate(10px, 14px); }
+}
+/* Smooth window open & live animated wallpaper breath */
+@keyframes osWinPopIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.os-win { animation: osWinPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+body.os-live-wall .os-wallpaper {
+  animation: osWallDrift 28s ease-in-out infinite alternate;
+}
+@keyframes osWallDrift {
+  0% { transform: scale(1.04) translate(0, 0); }
+  100% { transform: scale(1.1) translate(-1.5%, -1%); }
+}
