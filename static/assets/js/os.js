@@ -24,6 +24,9 @@
     { id: "bits", title: "Bits Shop", icon: "fa-coins", type: "bits", w: 620, h: 500 },
     { id: "chess", title: "Chess Puzzle", icon: "fa-chess-knight", type: "chess", w: 440, h: 520 },
     { id: "store", title: "App Store", icon: "fa-bag-shopping", type: "store", w: 620, h: 480 },
+    { id: "soundboard", title: "Soundboard", icon: "fa-volume-high", type: "soundboard", w: 520, h: 440 },
+    { id: "themes", title: "Themes", icon: "fa-swatchbook", type: "themes", w: 540, h: 460 },
+    { id: "achievements", title: "Achievements", icon: "fa-trophy", type: "achievements", w: 460, h: 480 },
     { id: "clans", title: "Clans", icon: "fa-shield-halved", type: "clans", w: 540, h: 490 },
     { id: "tools", title: "Dev Toolkit", icon: "fa-toolbox", type: "tools", w: 460, h: 460 },
     { id: "settings", title: "OS Settings", icon: "fa-gear", type: "settings", w: 540, h: 540 },
@@ -1301,7 +1304,106 @@
       return wrap;
     }
 
-    if (app.type === "bits") {
+    if (app.type === "soundboard") {
+      let ac = null;
+      const getAc = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+      const playFx = (kind) => {
+        const ctx = getAc(), t = ctx.currentTime;
+        const beep = (f1, f2, dur, type = "sine", vol = 0.22) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f1, t);
+          if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+        };
+        if (kind === "boom") beep(140, 28, 0.48, "sine", 0.5);
+        else if (kind === "coin") { beep(988, 988, 0.08, "square", 0.14); setTimeout(() => beep(1319, 1319, 0.18, "square", 0.14), 70); }
+        else if (kind === "laser") beep(1200, 120, 0.22, "sawtooth", 0.18);
+        else if (kind === "horn") { beep(440, 435, 0.45, "sawtooth", 0.14); beep(554, 550, 0.45, "sawtooth", 0.12); beep(659, 655, 0.45, "sawtooth", 0.12); }
+        else if (kind === "level") { [523,659,784,1046].forEach((n,i) => setTimeout(() => beep(n, n, 0.14, "triangle", 0.18), i * 85)); }
+        else if (kind === "boing") beep(180, 520, 0.26, "triangle", 0.25);
+        else if (kind === "error") { beep(220, 180, 0.16, "sawtooth", 0.2); setTimeout(() => beep(165, 120, 0.25, "sawtooth", 0.2), 140); }
+        else if (kind === "glitch") { for (let i=0;i<6;i++) setTimeout(() => beep(200 + Math.random()*1400, 100, 0.04, "square", 0.12), i*38); }
+        else if (kind === "bell") beep(880, 440, 0.65, "sine", 0.25);
+        else if (kind === "ping") beep(1320, 1760, 0.12, "sine", 0.2);
+        else if (kind === "zap") beep(900, 60, 0.12, "square", 0.16);
+        else beep(660, 990, 0.2, "triangle", 0.2);
+      };
+      const SOUNDS = [
+        ["boom","Bass Boom","fa-explosion"],["coin","Coin","fa-coins"],["laser","Laser","fa-bolt"],
+        ["horn","Airhorn","fa-bullhorn"],["level","Level Up","fa-arrow-up"],["boing","Boing","fa-circle-dot"],
+        ["error","Error Buzz","fa-circle-xmark"],["glitch","Glitch","fa-wave-square"],["bell","Gong Bell","fa-bell"],
+        ["ping","Ping","fa-message"],["zap","Zap","fa-plug"],["chime","Chime","fa-music"],
+      ];
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `<div class="os-v7-row" style="justify-content:space-between;"><strong style="font-size:18px;">Soundboard</strong><span style="font-size:13px;opacity:.65;">Instant WebAudio SFX</span></div><div class="os-sb-grid" id="sb-g"></div>`;
+      const g = pad.querySelector("#sb-g");
+      SOUNDS.forEach(([id, label, icon]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "os-sb-pad";
+        b.innerHTML = `<i class="fa-solid ${icon}"></i><span>${label}</span>`;
+        b.onclick = () => { playFx(id); localStorage.setItem("os-ach-sb", "1"); };
+        g.appendChild(b);
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "themes") {
+      const THEMES = [
+        { name: "Obsidian", bg: "#090a0e", a1: "#ffffff", a2: "#52525b" },
+        { name: "Aqua", bg: "#061b24", a1: "#00e5ff", a2: "#0284c7" },
+        { name: "Glacier", bg: "#0c192c", a1: "#bae6fd", a2: "#38bdf8" },
+        { name: "Azure", bg: "#091326", a1: "#3b82f6", a2: "#60a5fa" },
+        { name: "Indigo Veil", bg: "#13112b", a1: "#818cf8", a2: "#6366f1" },
+        { name: "Violet", bg: "#190c2a", a1: "#a855f7", a2: "#c084fc" },
+        { name: "Amethyst", bg: "#1c0e24", a1: "#e879f9", a2: "#a855f7" },
+        { name: "Ember Dusk", bg: "#21100f", a1: "#fb923c", a2: "#ef4444" },
+        { name: "Tangerine", bg: "#241406", a1: "#f97316", a2: "#fbbf24" },
+        { name: "Marigold", bg: "#231a05", a1: "#facc15", a2: "#f59e0b" },
+        { name: "Emerald", bg: "#062016", a1: "#10b981", a2: "#34d399" },
+        { name: "Sakura", bg: "#240e19", a1: "#f472b6", a2: "#fbcfe8" },
+      ];
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `<div style="font-size:18px;font-weight:800;">Theme Gallery</div><div style="font-size:13px;opacity:.65;">Tap any card to restyle Hydrogen OS immediately.</div><div class="os-theme-grid" id="th-g"></div>`;
+      const g = pad.querySelector("#th-g");
+      THEMES.forEach((t) => {
+        const c = document.createElement("button"); c.type = "button"; c.className = "os-theme-card";
+        c.style.background = t.bg;
+        c.innerHTML = `<strong style="font-size:16px;color:#fff;">${t.name}</strong><div class="os-theme-swatches"><span style="background:${t.a1};"></span><span style="background:${t.a2};"></span><span style="background:rgba(255,255,255,0.2);"></span></div>`;
+        c.onclick = () => {
+          document.documentElement.style.setProperty("--os-accent", t.a1);
+          document.documentElement.style.setProperty("--os-accent2", t.a2);
+          localStorage.setItem("os-v9-theme", JSON.stringify(t));
+          localStorage.setItem("os-ach-theme", "1");
+          window.osNotify?.("Theme Applied", t.name, "fa-swatchbook");
+        };
+        g.appendChild(c);
+      });
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+    if (app.type === "achievements") {
+      const launches = Number(localStorage.getItem("os-launches") || 0);
+      const streak = Number(localStorage.getItem("os-streak") || 1);
+      const bits = Number(localStorage.getItem("os-bits") || 1500);
+      const ACHS = [
+        { t: "First Boot", d: "Launched Hydrogen OS", ok: true, i: "fa-rocket" },
+        { t: "Power User", d: "Open 5+ app windows", ok: launches >= 5, i: "fa-bolt" },
+        { t: "Style Master", d: "Try a theme in Theme Gallery", ok: localStorage.getItem("os-ach-theme") === "1", i: "fa-swatchbook" },
+        { t: "DJ Mode", d: "Trigger a sound in Soundboard", ok: localStorage.getItem("os-ach-sb") === "1", i: "fa-volume-high" },
+        { t: "Collector", d: "Reach 1,800+ Bits", ok: bits >= 1800, i: "fa-coins" },
+        { t: "Streak Keeper", d: "Keep a 2+ day streak", ok: streak >= 2, i: "fa-fire" },
+      ];
+      const done = ACHS.filter((a) => a.ok).length;
+      const pad = document.createElement("div"); pad.className = "os-v7-pad";
+      pad.innerHTML = `<div class="os-bits-bal"><div><div style="font-size:12px;opacity:.65;">PROGRESS</div><strong>${done} / ${ACHS.length} unlocked</strong></div><i class="fa-solid fa-trophy" style="font-size:24px;color:#fbbf24;"></i></div>` +
+        ACHS.map((a) => `<div class="os-ach-item ${a.ok ? "done" : ""}"><div class="os-ach-ico"><i class="fa-solid ${a.i}"></i></div><div><strong style="font-size:17px;display:block;">${a.t}</strong><small style="font-size:13px;opacity:.7;">${a.d}</small></div></div>`).join("");
+      wrap.appendChild(pad);
+      return wrap;
+    }
+
+        if (app.type === "bits") {
       const DECOS = [
         { id: "mono", name: "Obsidian Ring", price: 0, cls: "os-deco-mono" },
         { id: "aurora", name: "Aurora Pulse", price: 250, cls: "os-deco-aurora" },
@@ -2937,5 +3039,55 @@
     ccToggles.appendChild(trBtn);
     ccToggles.appendChild(drBtn);
     ccToggles.appendChild(svBtn);
+  }
+
+  // ==================== HYDROGEN OS v9.0 (THEMES, MODE PICKER, WHATS NEW) ====================
+  try {
+    const st = JSON.parse(localStorage.getItem("os-v9-theme") || "null");
+    if (st?.a1) {
+      document.documentElement.style.setProperty("--os-accent", st.a1);
+      document.documentElement.style.setProperty("--os-accent2", st.a2 || st.a1);
+    }
+  } catch {}
+
+  // Galaxy-style Mode Picker inside sign-in card
+  const siCard = document.querySelector(".os-signin-card");
+  if (siCard && !document.getElementById("os-mode-pick")) {
+    let pickedMode = "os";
+    const mp = document.createElement("div");
+    mp.id = "os-mode-pick"; mp.className = "os-mode-pick";
+    mp.innerHTML = `<button type="button" class="os-mode-opt active" data-m="os"><i class="fa-solid fa-desktop"></i><span>OS Mode</span></button><button type="button" class="os-mode-opt" data-m="games"><i class="fa-solid fa-gamepad"></i><span>Games Only</span></button>`;
+    const enterBtn = document.getElementById("os-boot-enter");
+    if (enterBtn) siCard.insertBefore(mp, enterBtn);
+    mp.querySelectorAll(".os-mode-opt").forEach((b) => b.onclick = () => {
+      pickedMode = b.dataset.m;
+      mp.querySelectorAll(".os-mode-opt").forEach((x) => x.classList.toggle("active", x === b));
+    });
+    enterBtn?.addEventListener("click", () => {
+      if (pickedMode === "games") setTimeout(() => window.openApp("games"), 380);
+    });
+  }
+
+  // What's New v9.0 modal (once per version)
+  if (localStorage.getItem("os-seen-v9") !== "1") {
+    const wn = document.createElement("div");
+    wn.className = "os-whatsnew";
+    wn.innerHTML = `<div class="os-wn-card">
+      <h3>What's New in v9.0</h3>
+      <div style="font-size:14px;opacity:.68;">Hydrogen OS • Obsidian Edition</div>
+      <ul class="os-wn-list">
+        <li><strong>OS Mode / Games Only</strong> picker on launch</li>
+        <li><strong>Theme Gallery</strong> with 12 visual preset cards</li>
+        <li><strong>Soundboard</strong> with 12 instant WebAudio SFX pads</li>
+        <li><strong>Achievements</strong> tracker with unlockable badges</li>
+        <li><strong>Discord / Huddle Chat Redesign</strong> (4-column layout!)</li>
+      </ul>
+      <button type="button" id="os-wn-ok" class="os-signin-btn">let's go</button>
+    </div>`;
+    document.body.appendChild(wn);
+    wn.querySelector("#os-wn-ok").onclick = () => {
+      localStorage.setItem("os-seen-v9", "1");
+      wn.classList.add("hidden");
+    };
   }
 })();
