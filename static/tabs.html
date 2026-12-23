@@ -58,7 +58,7 @@
           <option value="https://www.startpage.com/sp/search?query=">Startpage</option>
                   </select>
         <form id="search-form" class="browser-post" method="POST">
-          <input id="input" class="address-bar" placeholder="Search or enter a new URL" type="text" />
+          <input id="input" class="address-bar" value="hydrogen://newtab" placeholder="Search or enter a new URL" type="text" />
         </form>
         <button title="Bookmark this page" id="bookmark-btn" class="browser-button" onclick="toggleBookmarkCurrent()" style="margin-left:4px;">
           <i class="fa-regular fa-star"></i>
@@ -105,7 +105,7 @@
     <div id="tabs-progress"></div>
   </div>
   <div id="tabs-bookmarks-bar" class="tabs-bookmarks-bar" style="display:none;"></div>
-  <div class="frame-container" id="frame-container"></div>
+  <div class="frame-container" id="frame-container" style="background:#08090c;"></div>
   <button type="button" id="omnibox-restore-pill" onclick="toggleOmnibox()" title="Show Omnibox (Alt+O)" style="display:none;position:fixed;top:44px;right:12px;z-index:9999;padding:5px 12px;border-radius:999px;background:rgba(10,15,28,0.88);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:11.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,0.45);">▾ Show Omnibox</button>
   <button type="button" id="zen-exit-pill" onclick="toggleZenMode()" title="Exit Zen Mode (Alt+Z)" style="display:none;position:fixed;top:10px;right:12px;z-index:9999;padding:6px 12px;border-radius:999px;background:rgba(10,15,28,0.85);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);">✨ Exit Zen</button>
   <div id="tabs-notes-panel" style="display:none;position:fixed;bottom:16px;right:16px;width:280px;z-index:9998;background:rgba(10,15,28,0.94);border:1px solid rgba(56,189,248,0.4);border-radius:14px;padding:10px;backdrop-filter:blur(16px);box-shadow:0 16px 36px rgba(0,0,0,0.55);">

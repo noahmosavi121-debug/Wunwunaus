@@ -6,71 +6,105 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>New Tab</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="/assets/js/storage.js"></script>
   <script src="/assets/js/backend-config.js"></script>
   <style>
+    :root {
+      --nt-accent: #00e5ff;
+      --nt-accent-2: #818cf8;
+      --nt-bg: #050814;
+      --nt-card: rgba(11, 17, 32, 0.72);
+      --nt-border: rgba(255, 255, 255, 0.12);
+      --nt-text: #f8fafc;
+      --nt-muted: #94a3b8;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #060608;
-      color: #f4f4f6;
-      font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--nt-bg);
+      color: var(--nt-text);
+      overflow-y: auto;
     }
-    #nt-stars {
+    .nt-bg {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       z-index: 0;
+      background:
+        radial-gradient(760px circle at 18% 18%, rgba(0, 229, 255, 0.16), transparent 60%),
+        radial-gradient(700px circle at 82% 80%, rgba(129, 140, 248, 0.14), transparent 60%),
+        linear-gradient(180deg, #040711 0%, #070d1f 100%);
+      background-size: cover;
+      background-position: center;
+      filter: blur(8px) brightness(0.42);
+      transform: scale(1.06);
       pointer-events: none;
     }
     .nt-wrap {
       position: relative;
       z-index: 1;
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 18px 44px;
-      gap: 22px;
+      padding: 28px 18px 40px;
+      gap: 20px;
     }
-    .nt-brand {
-      font-size: clamp(2.4rem, 5.2vw, 3.6rem);
+    .nt-clock {
+      text-align: center;
+      user-select: none;
+    }
+    .nt-time {
+      font-size: clamp(2.4rem, 6.5vw, 4rem);
       font-weight: 800;
       letter-spacing: -0.04em;
-      color: #ffffff;
-      user-select: none;
-      margin: 0;
       line-height: 1;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
-    .nt-form {
-      width: min(540px, 92vw);
+    .nt-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+    .nt-search-form {
+      width: min(560px, 94vw);
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 6px 6px 16px;
-      border-radius: 12px;
-      background: rgba(18, 18, 22, 0.92);
+      gap: 10px;
+      padding: 8px 10px 8px 18px;
+      border-radius: 999px;
+      background: rgba(10, 15, 28, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nt-search-form:focus-within {
+      border-color: var(--nt-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--nt-accent) 20%, transparent), 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .nt-engine {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.16s ease;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
     }
-    .nt-form:focus-within {
-      border-color: rgba(255, 255, 255, 0.36);
-    }
-    .nt-form i.fa-magnifying-glass {
-      color: #71717a;
-      font-size: 13px;
-    }
+    .nt-engine option { background: #0f172a; }
     .nt-input {
       flex: 1;
       min-width: 0;
@@ -78,116 +112,181 @@
       border: none;
       outline: none;
       color: #fff;
-      font-size: 14px;
-      font-family: inherit;
-      padding: 8px 4px;
+      font-size: 14.5px;
+      font-weight: 500;
     }
-    .nt-input::placeholder { color: #71717a; }
+    .nt-input::placeholder { color: #64748b; }
     .nt-go {
       border: none;
-      border-radius: 8px;
-      padding: 9px 18px;
-      background: #f4f4f6;
-      color: #09090b;
-      font-size: 13px;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--nt-accent), var(--nt-accent-2));
+      color: #040711;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nt-tip {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(10, 15, 28, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .nt-tip i { color: var(--nt-accent); margin-right: 4px; }
+    .nt-section-title {
+      font-size: 11px;
       font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.12s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--nt-muted);
+      margin-bottom: -8px;
     }
-    .nt-go:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
+    .nt-grid {
+      width: min(560px, 94vw);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px;
     }
-    .nt-links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      max-width: 580px;
-    }
-    .nt-chip {
+    .nt-tile {
       position: relative;
-      padding: 6px 14px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #d4d4d8;
-      font-size: 12px;
+      padding: 12px 6px 10px;
+      border-radius: 16px;
+      background: var(--nt-card);
+      border: 1px solid var(--nt-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      color: #e2e8f0;
+      font-size: 11.5px;
       font-weight: 600;
-      font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
-    .nt-chip:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.22);
+    .nt-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--nt-accent);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
     }
-    .nt-sub {
-      font-size: 11px;
-      color: #52525b;
-      text-align: center;
+    .nt-tile-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--nt-accent);
     }
+    .nt-tile-label {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nt-tile-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.55);
+      color: #cbd5e1;
+      font-size: 10px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .nt-tile:hover .nt-tile-del { display: flex; }
+    .nt-tile-del:hover { background: #f43f5e; color: #fff; }
   </style>
 </head>
 
 <body>
-  <canvas id="nt-stars" aria-hidden="true"></canvas>
+  <div id="nt-bg" class="nt-bg"></div>
   <main class="nt-wrap">
-    <h1 class="nt-brand">hydrogen</h1>
+    <div class="nt-clock">
+      <div id="nt-time" class="nt-time">--:--</div>
+      <div id="nt-sub" class="nt-sub">Hydrogen Browser</div>
+    </div>
 
-    <form id="nt-form" class="nt-form">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input id="nt-input" class="nt-input" type="text" placeholder="Search or enter URL..." autocomplete="off" autofocus />
-      <button type="submit" class="nt-go">Launch</button>
+    <form id="nt-form" class="nt-search-form">
+      <select id="nt-engine" class="nt-engine" title="Search Engine">
+        <option value="https://search.yahoo.com/search?p=">Yahoo (Fastest)</option>
+        <option value="https://search.brave.com/search?q=">Brave</option>
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+        <option value="https://www.bing.com/search?q=">Bing</option>
+        <option value="https://www.startpage.com/sp/search?query=">Startpage</option>
+      </select>
+      <input id="nt-input" class="nt-input" type="text" placeholder="Search the web or enter a URL..." autocomplete="off" autofocus />
+      <button type="submit" class="nt-go">Go</button>
     </form>
 
-    <div id="nt-links" class="nt-links"></div>
-    <div class="nt-sub" id="nt-meta">Press Enter to launch via Hydrogen Browser</div>
+    <div class="nt-tip"><i class="fa-solid fa-bolt"></i><strong>Yahoo</strong> is usually the fastest search engine.</div>
+
+    <div class="nt-section-title">Speed Dial</div>
+    <div id="nt-grid" class="nt-grid"></div>
   </main>
 
   <script>
     (() => {
-      // Minimal dark starfield canvas
-      const cv = document.getElementById("nt-stars");
-      const ctx = cv.getContext("2d");
-      let stars = [];
-      const resize = () => {
-        cv.width = window.innerWidth;
-        cv.height = window.innerHeight;
-        stars = Array.from({ length: 120 }, () => ({
-          x: Math.random() * cv.width,
-          y: Math.random() * cv.height,
-          r: Math.random() * 1.4 + 0.3,
-          a: Math.random() * 0.65 + 0.15,
-          s: Math.random() * 0.015 + 0.004,
-          p: Math.random() * Math.PI * 2,
-        }));
-      };
-      resize();
-      window.addEventListener("resize", resize);
-      const draw = (t) => {
-        ctx.fillStyle = "#060608";
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        for (const st of stars) {
-          const alpha = st.a * (0.6 + 0.4 * Math.sin(t * st.s * 0.15 + st.p));
-          ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fill();
+      // Match OS accent vibe & wallpaper subtly
+      try {
+        const VIBES = [
+          ["#00e5ff", "#818cf8"],
+          ["#a855f7", "#38bdf8"],
+          ["#10b981", "#22d3ee"],
+          ["#f59e0b", "#ec4899"],
+          ["#f43f5e", "#fb923c"],
+        ];
+        const vIdx = Number(localStorage.getItem("os-vibe") || 0) % VIBES.length;
+        document.documentElement.style.setProperty("--nt-accent", VIBES[vIdx][0]);
+        document.documentElement.style.setProperty("--nt-accent-2", VIBES[vIdx][1]);
+        const wall = localStorage.getItem("os-wall");
+        if (wall && (wall.startsWith("minecraft-") || wall.startsWith("anime-") || wall.startsWith("custom-") || wall.startsWith("v5-"))) {
+          document.getElementById("nt-bg").style.backgroundImage = `url('/assets/media/background/${wall}.webp')`;
         }
-        requestAnimationFrame(draw);
-      };
-      requestAnimationFrame(draw);
+      } catch {}
 
-      const getEngine = () => localStorage.getItem("nh-search-engine") || "https://search.brave.com/search?q=";
+      // Clock + date
+      function tick() {
+        const now = new Date();
+        const use24 = localStorage.getItem("os-24h") === "1";
+        document.getElementById("nt-time").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !use24 });
+        document.getElementById("nt-sub").textContent = now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+      }
+      tick();
+      setInterval(tick, 10000);
+
+      // Search engine default = Yahoo (Fastest)
+      const engineEl = document.getElementById("nt-engine");
+      const savedEngine = localStorage.getItem("nh-search-engine") || "https://search.yahoo.com/search?p=";
+      engineEl.value = savedEngine;
+      engineEl.addEventListener("change", () => {
+        localStorage.setItem("nh-search-engine", engineEl.value);
+        try {
+          const parentSel = window.parent?.document?.getElementById("tabs-engine-select");
+          if (parentSel) parentSel.value = engineEl.value;
+        } catch {}
+      });
 
       function openTarget(raw) {
         const val = (raw || "").trim();
         if (!val) return;
         const isUrl = /^https?:\/\//i.test(val) || (!val.includes(" ") && val.includes("."));
-        const dest = isUrl ? (/^https?:\/\//i.test(val) ? val : `https://${val}`) : `${getEngine()}${encodeURIComponent(val)}`;
+        const dest = isUrl ? (/^https?:\/\//i.test(val) ? val : `https://${val}`) : `${engineEl.value}${encodeURIComponent(val)}`;
+
+        // Submit through parent Browser tab omnibox so it stays inside the same tab!
         try {
           const pDoc = window.parent?.document;
           const pInput = pDoc?.getElementById("input");
@@ -206,13 +305,16 @@
         openTarget(document.getElementById("nt-input").value);
       });
 
+      // Editable Speed Dial shortcuts
       const DEFAULTS = [
-        { name: "Google", url: "https://www.google.com" },
-        { name: "YouTube", url: "https://www.youtube.com" },
-        { name: "Wikipedia", url: "https://www.wikipedia.org" },
-        { name: "Yahoo", url: "https://www.yahoo.com" },
-        { name: "Reddit", url: "https://www.reddit.com" },
-        { name: "GitHub", url: "https://github.com" },
+        { name: "Yahoo", url: "https://www.yahoo.com", icon: "fa-magnifying-glass" },
+        { name: "YouTube", url: "https://www.youtube.com", icon: "fa-brands fa-youtube" },
+        { name: "Wikipedia", url: "https://www.wikipedia.org", icon: "fa-book" },
+        { name: "Reddit", url: "https://www.reddit.com", icon: "fa-brands fa-reddit-alien" },
+        { name: "GitHub", url: "https://github.com", icon: "fa-brands fa-github" },
+        { name: "Chess", url: "https://www.chess.com", icon: "fa-chess-knight" },
+        { name: "Spotify", url: "https://open.spotify.com", icon: "fa-brands fa-spotify" },
+        { name: "Google", url: "https://www.google.com", icon: "fa-brands fa-google" },
       ];
       const getTiles = () => {
         try {
@@ -222,19 +324,49 @@
           return DEFAULTS;
         }
       };
-      const linksEl = document.getElementById("nt-links");
-      const render = () => {
-        linksEl.innerHTML = "";
-        getTiles().forEach((t) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "nt-chip";
-          b.textContent = t.name;
-          b.addEventListener("click", () => openTarget(t.url));
-          linksEl.appendChild(b);
-        });
+      const saveTiles = (arr) => {
+        localStorage.setItem("nt-speed-dial", JSON.stringify(arr));
+        renderTiles();
       };
-      render();
+
+      const grid = document.getElementById("nt-grid");
+      function renderTiles() {
+        grid.innerHTML = "";
+        const tiles = getTiles();
+        tiles.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nt-tile";
+          const icoClass = t.icon?.startsWith("fa-brands") ? t.icon : `fa-solid ${t.icon || "fa-globe"}`;
+          btn.innerHTML = `<span class="nt-tile-ico"><i class="${icoClass}"></i></span><span class="nt-tile-label">${t.name}</span><span class="nt-tile-del" title="Remove">✕</span>`;
+          btn.addEventListener("click", () => openTarget(t.url));
+          btn.querySelector(".nt-tile-del").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const next = getTiles();
+            next.splice(idx, 1);
+            saveTiles(next);
+          });
+          grid.appendChild(btn);
+        });
+
+        // + Add shortcut button
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "nt-tile";
+        addBtn.innerHTML = `<span class="nt-tile-ico"><i class="fa-solid fa-plus"></i></span><span class="nt-tile-label">Add Site</span>`;
+        addBtn.addEventListener("click", () => {
+          const name = (prompt("Shortcut name (e.g. Twitch):") || "").trim();
+          if (!name) return;
+          const url = (prompt("Website URL (e.g. https://twitch.tv):") || "").trim();
+          if (!url) return;
+          const cleanUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+          const next = getTiles();
+          next.push({ name: name.slice(0, 14), url: cleanUrl, icon: "fa-globe" });
+          saveTiles(next);
+        });
+        grid.appendChild(addBtn);
+      }
+      renderTiles();
     })();
   </script>
 </body>
