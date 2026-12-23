@@ -155,7 +155,7 @@ async function navigate(value, path, proxyOverride) {
 
   let url = value.trim();
   const engine = store.get("engine");
-  const defaultEngine = location.hostname.endsWith(".workers.dev") ? "https://www.google.com/search?q=" : "https://search.brave.com/search?q=";
+  const defaultEngine = localStorage.getItem("nh-search-engine") || "https://search.yahoo.com/search?p=";
   const searchUrl = engine ? engine : defaultEngine;
 
   if (!isValidUrl(url)) {
@@ -376,42 +376,11 @@ function isValidUrl(val = "") {
     }
   }
 
-  function deleteScramjetIdb() {
-    return new Promise((resolve) => {
-      try {
-        if (typeof indexedDB === "undefined") return resolve();
-        const req = indexedDB.deleteDatabase("$scramjet");
-        const done = () => resolve();
-        req.onsuccess = done;
-        req.onerror = done;
-        req.onblocked = done;
-        setTimeout(done, 1200);
-      } catch {
-        resolve();
-      }
-    });
-  }
-
   async function init() {
     const [{ BareMuxConnection }, { ScramjetController }] = await Promise.all([import(vendor.baremux), window.$scramjetLoadController()]);
 
     const scramjet = new ScramjetController(self.__scramjet$config);
-    window.__urls = {
-      encodeUrl: url => scramjet.encodeUrl(url),
-      decodeUrl: url => scramjet.decodeUrl(url),
-    };
-
-    try {
-      await scramjet.init();
-    } catch (idbErr) {
-      // Recover once if the "$scramjet" IndexedDB schema is stale or missing object stores
-      try {
-        await deleteScramjetIdb();
-        await scramjet.init();
-      } catch (retryErr) {
-        console.warn("Scramjet IndexedDB unavailable, continuing with fallback encoding:", retryErr?.message || idbErr?.message || retryErr);
-      }
-    }
+    await scramjet.init();
 
     const connection = new BareMuxConnection(vendor.baremuxWorker);
     activeConnection = connection;
@@ -421,6 +390,11 @@ function isValidUrl(val = "") {
     navigator.serviceWorker?.addEventListener("message", event => {
       if (event.data?.type === "wisp-failed") failOverWisp();
     });
+
+    window.__urls = {
+      encodeUrl: url => scramjet.encodeUrl(url),
+      decodeUrl: url => scramjet.decodeUrl(url),
+    };
   }
 
   async function boot() {
@@ -428,7 +402,7 @@ function isValidUrl(val = "") {
     try {
       await init();
     } catch (error) {
-      console.warn("Scramjet transport could not initialize:", error?.message || error);
+      console.error("Scramjet transport failed to start:", error);
     }
   }
 

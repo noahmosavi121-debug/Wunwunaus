@@ -382,7 +382,7 @@ window.addEventListener("load", () => {
 
   function toTargetUrl(raw) {
     const formValue = addressBar.stripZeroWidth(String(raw)).trim();
-    const engine = store.get("engine") || "https://search.brave.com/search?q=";
+    const engine = store.get("engine") || localStorage.getItem("nh-search-engine") || "https://search.yahoo.com/search?p=";
     return isUrl(formValue) ? prependHttps(formValue) : `${engine}${formValue}`;
   }
 
@@ -485,6 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
     newIframe.sandbox = "allow-same-origin allow-scripts allow-forms allow-pointer-lock allow-modals allow-orientation-lock allow-presentation allow-storage-access-by-user-activation";
 
     const src = (startUrl && resolveStoredUrl(startUrl)) || window.location.origin + addressBar.INTERNAL_PAGES.home.route;
+    const _addrPre = document.getElementById("input"); if (_addrPre && (!startUrl || startUrl.includes("/newtab"))) _addrPre.value = "hydrogen://newtab";
     const startPage = addressBar.internalPageForUrl(src);
 
     tabTitle.textContent = addressBar.laceKeywords(startPage ? startPage.title : `New Tab ${tabCounter}`);
@@ -592,6 +593,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (selectedIframe) {
       selectedIframe.classList.add("active");
       addressBar.updateAddressBar();
+      const _ai = document.getElementById("input");
+      if (_ai && (!_ai.value || _ai.value === "about:blank")) _ai.value = "hydrogen://newtab";
     } else {
       console.error("No selected iframe found with ID:", tabId);
     }
@@ -628,9 +631,9 @@ if (navigator.userAgent.includes("Chrome")) {
 document.addEventListener("DOMContentLoaded", () => {
   const sel = document.getElementById("tabs-engine-select");
   if (!sel || !window.store) return;
-  const cur = store.get("engine") || "https://search.brave.com/search?q=";
+  const cur = store.get("engine") || localStorage.getItem("nh-search-engine") || "https://search.yahoo.com/search?p=";
   if (Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
-  sel.addEventListener("change", () => store.set("engine", sel.value));
+  sel.addEventListener("change", () => { store.set("engine", sel.value); localStorage.setItem("nh-search-engine", sel.value); });
 });
 
 

@@ -2820,4 +2820,122 @@
   siGuest?.addEventListener("click", () => {
     siEnter?.click();
   });
+
+  // ==================== HYDROGEN OS v8.2 (POLISH & FX) ====================
+  // 1. Live Wallpaper Ken-Burns Drift (enabled by default, toggle in Control Center)
+  if (localStorage.getItem("os-live-wall") !== "0") document.body.classList.add("os-live-wall");
+
+  // 2. Cursor Trail FX Canvas (Off / Comet / Sparks)
+  const trCvs = document.createElement("canvas");
+  trCvs.id = "os-trail-canvas";
+  document.body.appendChild(trCvs);
+  const trCtx = trCvs.getContext("2d");
+  const resizeTr = () => { trCvs.width = window.innerWidth; trCvs.height = window.innerHeight; };
+  resizeTr(); window.addEventListener("resize", resizeTr);
+  const trail = [];
+  window.addEventListener("pointermove", (e) => {
+    const mode = localStorage.getItem("os-cursor-trail") || "comet";
+    if (mode === "off") return;
+    if (mode === "sparks") {
+      for (let i = 0; i < 2; i++) trail.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 2.2, vy: (Math.random() - 0.5) * 2.2, life: 1, r: 1.5 + Math.random() * 2.5 });
+    } else {
+      trail.push({ x: e.clientX, y: e.clientY, vx: 0, vy: 0, life: 1, r: 4.5 });
+    }
+    if (trail.length > 65) trail.splice(0, trail.length - 65);
+  }, { passive: true });
+  (function trTick() {
+    trCtx.clearRect(0, 0, trCvs.width, trCvs.height);
+    const acc = getComputedStyle(document.documentElement).getPropertyValue("--os-accent").trim() || "#00e5ff";
+    const mode = localStorage.getItem("os-cursor-trail") || "comet";
+    if (mode !== "off" && trail.length) {
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const p = trail[i];
+        p.x += p.vx; p.y += p.vy; p.life -= mode === "sparks" ? 0.045 : 0.06;
+        if (p.life <= 0) { trail.splice(i, 1); continue; }
+        trCtx.beginPath(); trCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        trCtx.fillStyle = acc; trCtx.globalAlpha = p.life * 0.55;
+        trCtx.fill();
+      }
+      trCtx.globalAlpha = 1;
+    }
+    requestAnimationFrame(trTick);
+  })();
+
+  // 3. Soft WebAudio Boot Chime on Sign-In
+  const playBootChime = () => {
+    if (localStorage.getItem("os-sfx") === "0") return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [261.63, 329.63, 392.0, 523.25];
+      notes.forEach((hz, i) => {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = "sine"; osc.frequency.value = hz;
+        const t = ac.currentTime + i * 0.075;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        osc.connect(g).connect(ac.destination);
+        osc.start(t); osc.stop(t + 0.95);
+      });
+    } catch {}
+  };
+  document.getElementById("os-boot-enter")?.addEventListener("click", playBootChime);
+
+  // 4. Floating Clock Screensaver (idle 2 min or trigger from Control Center)
+  const saver = document.createElement("div");
+  saver.className = "os-saver hidden";
+  saver.innerHTML = `<div class="os-saver-time" id="os-sv-time">00:00</div><div class="os-saver-sub">tap anywhere to wake</div>`;
+  document.body.appendChild(saver);
+  const updateSaver = () => {
+    const d = new Date();
+    const el = document.getElementById("os-sv-time");
+    if (el) el.textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  };
+  let idleTimer = null;
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    if (!saver.classList.contains("hidden")) saver.classList.add("hidden");
+    idleTimer = setTimeout(() => { updateSaver(); saver.classList.remove("hidden"); }, 120000);
+  };
+  ["pointerdown", "keydown", "mousemove", "touchstart"].forEach((ev) => window.addEventListener(ev, resetIdle, { passive: true }));
+  saver.addEventListener("click", () => { saver.classList.add("hidden"); resetIdle(); });
+  setInterval(() => { if (!saver.classList.contains("hidden")) updateSaver(); }, 10000);
+  resetIdle();
+
+  // Add Trail + Screensaver + Drift buttons into Control Center
+  const ccToggles = document.querySelector(".os-cc-toggles");
+  if (ccToggles && !document.getElementById("os-cc-trail")) {
+    const trBtn = document.createElement("button");
+    trBtn.type = "button"; trBtn.id = "os-cc-trail"; trBtn.className = "os-cc-tile";
+    const syncTr = () => {
+      const m = localStorage.getItem("os-cursor-trail") || "comet";
+      trBtn.classList.toggle("active", m !== "off");
+      trBtn.innerHTML = `<i class="fa-solid fa-wand-sparkles"></i><span>Trail: ${m}</span>`;
+    };
+    syncTr();
+    trBtn.onclick = () => {
+      const cur = localStorage.getItem("os-cursor-trail") || "comet";
+      const next = cur === "comet" ? "sparks" : cur === "sparks" ? "off" : "comet";
+      localStorage.setItem("os-cursor-trail", next); syncTr();
+    };
+    const drBtn = document.createElement("button");
+    drBtn.type = "button"; drBtn.id = "os-cc-drift"; drBtn.className = "os-cc-tile";
+    drBtn.classList.toggle("active", document.body.classList.contains("os-live-wall"));
+    drBtn.innerHTML = `<i class="fa-solid fa-film"></i><span>Drift</span>`;
+    drBtn.onclick = () => {
+      const on = document.body.classList.toggle("os-live-wall");
+      localStorage.setItem("os-live-wall", on ? "1" : "0");
+      drBtn.classList.toggle("active", on);
+    };
+    const svBtn = document.createElement("button");
+    svBtn.type = "button"; svBtn.id = "os-cc-saver"; svBtn.className = "os-cc-tile";
+    svBtn.innerHTML = `<i class="fa-solid fa-moon"></i><span>Sleep</span>`;
+    svBtn.onclick = () => {
+      document.getElementById("os-cc")?.classList.add("hidden");
+      updateSaver(); saver.classList.remove("hidden");
+    };
+    ccToggles.appendChild(trBtn);
+    ccToggles.appendChild(drBtn);
+    ccToggles.appendChild(svBtn);
+  }
 })();
