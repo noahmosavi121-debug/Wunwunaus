@@ -6,8 +6,11 @@
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <link rel="shortcut icon" id="tab-favicon" href="/assets/media/favicon/thesaurus.png" />
-  <title id="page-title">Synonyms and Antonyms of Words | Thesaurus.com</title>
+  <title id="page-title">Hydrogen Games</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Smooch+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/global.css" />
   <link rel="stylesheet" href="/assets/css/container.css" />
   <link rel="stylesheet" href="/assets/css/nav.css" />
@@ -15,48 +18,279 @@
   <script src="/assets/js/main.js"></script>
   <script src="/assets/js/vendor.js"></script>
   <script defer src="/assets/js/search.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="/assets/js/backend-config.js"></script>
   <style>
+    :root {
+      --hg-bg: #08090c;
+      --hg-card: rgba(15, 17, 23, 0.88);
+      --hg-border: rgba(255, 255, 255, 0.09);
+      --hg-text: #f4f4f5;
+      --hg-muted: rgba(212, 212, 216, 0.62);
+      --hg-accent: #38bdf8;
+    }
+    html, body {
+      background: radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.12), transparent 46%),
+                  radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.10), transparent 42%),
+                  var(--hg-bg) !important;
+      color: var(--hg-text) !important;
+      font-family: "Smooch Sans", system-ui, -apple-system, sans-serif !important;
+      min-height: 100vh;
+    }
+    body button, body input, body select {
+      font-family: "Smooch Sans", system-ui, -apple-system, sans-serif !important;
+    }
+
+    /* Tabs Bar */
     .games-tabs-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 14px 4px;
-      margin-top: 74px;
+      padding: 12px 14px 4px;
+      margin-top: 72px;
       position: relative;
       z-index: 5;
     }
-    body.in-os-win .games-tabs-bar {
-      margin-top: 4px !important;
-    }
+    body.in-os-win .games-tabs-bar { margin-top: 8px !important; }
     .games-tab-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 18px;
+      padding: 7px 18px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(10, 15, 28, 0.65);
-      color: #cbd5e1;
-      font-size: 13px;
+      border: 1px solid var(--hg-border);
+      background: rgba(15, 17, 23, 0.78);
+      color: var(--hg-muted);
+      font-size: 16px;
       font-weight: 700;
+      letter-spacing: 0.02em;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       transition: all 0.16s ease;
     }
-    .games-tab-btn:hover {
+    .games-tab-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .games-tab-btn.active {
+      background: #ffffff;
+      color: #09090b;
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Featured New Drops Grid */
+    .hg-featured {
+      max-width: 1260px;
+      margin: 14px auto 8px;
+      padding: 0 18px;
+    }
+    .hg-sec-hdr {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .hg-sec-hdr h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+    }
+    .hg-sec-hdr span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--hg-muted);
+    }
+    .hg-drop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .hg-drop-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--hg-border);
+      background: var(--hg-card);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .hg-drop-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 0%, var(--c1, #38bdf8), transparent 62%);
+      opacity: 0.18;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .hg-drop-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--c1, rgba(255,255,255,0.28));
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+    .hg-drop-card:hover::before { opacity: 0.3; }
+    .hg-drop-ico {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .hg-drop-meta {
+      position: relative;
+      min-width: 0;
+      flex: 1;
+    }
+    .hg-drop-meta strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hg-drop-meta small {
+      display: block;
+      font-size: 13px;
+      color: var(--hg-muted);
+      margin-top: 2px;
+    }
+    .hg-play-pill {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
     }
-    .games-tab-btn.active {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(129, 140, 248, 0.24));
-      border-color: rgba(0, 229, 255, 0.55);
+    .hg-drop-card:hover .hg-play-pill {
+      background: #ffffff;
+      color: #09090b;
+    }
+
+    /* Search & Filter Bar Revamp */
+    .input-container {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      max-width: 760px !important;
+      margin: 18px auto 12px !important;
+      padding: 0 18px !important;
+      flex-wrap: wrap;
+    }
+    #search, #category {
+      background: var(--hg-card) !important;
+      border: 1px solid var(--hg-border) !important;
+      border-radius: 12px !important;
+      color: #fff !important;
+      padding: 9px 14px !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      outline: none !important;
+      backdrop-filter: blur(12px);
+    }
+    #search { flex: 1; min-width: 200px; }
+    #search:focus, #category:focus { border-color: var(--hg-accent) !important; }
+    #random-game-btn {
+      padding: 9px 16px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--hg-border) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #fff !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    #random-game-btn:hover { background: #fff !important; color: #09090b !important; }
+
+    /* Existing Games Grid Polish */
+    #apps-container {
+      max-width: 1260px;
+      margin: 0 auto 40px;
+      padding: 0 14px;
+    }
+    .apps .column, #apps-container .column {
+      background: var(--hg-card) !important;
+      border: 1px solid var(--hg-border) !important;
+      border-radius: 16px !important;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    .apps .column:hover, #apps-container .column:hover {
+      transform: translateY(-3px) !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42) !important;
+    }
+
+    /* Fullscreen In-Page Game Player */
+    .hg-player {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: #050608;
+      display: none;
+      flex-direction: column;
+    }
+    .hg-player.open { display: flex; }
+    .hg-player-bar {
+      height: 44px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(12, 14, 18, 0.96);
+      border-bottom: 1px solid var(--hg-border);
+      flex-shrink: 0;
+    }
+    .hg-player-title {
+      font-size: 19px;
+      font-weight: 800;
       color: #fff;
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
     }
+    .hg-player-acts { display: flex; gap: 6px; }
+    .hg-p-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hg-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hg-p-btn:hover { background: #fff; color: #09090b; }
+    #hg-player-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+
+    /* GN Math Games Wrap */
     .gn-math-wrap {
       display: none;
       position: relative;
@@ -65,53 +299,27 @@
       margin: 8px auto 12px;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--hg-border);
       background: #050814;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
-    body.in-os-win .gn-math-wrap {
-      height: calc(100vh - 64px) !important;
-    }
-    .gn-math-wrap.active {
-      display: block;
-    }
-    .gn-math-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    body.in-os-win .gn-math-wrap { height: calc(100vh - 64px) !important; }
+    .gn-math-wrap.active { display: block; }
+    .gn-math-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
     .gn-math-pills {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      z-index: 10;
-      display: flex;
-      gap: 5px;
-      opacity: 0.55;
-      transition: opacity 0.16s ease;
+      position: absolute; top: 8px; right: 10px; z-index: 10;
+      display: flex; gap: 5px; opacity: 0.65; transition: opacity 0.16s ease;
     }
-    .gn-math-wrap:hover .gn-math-pills {
-      opacity: 1;
-    }
+    .gn-math-wrap:hover .gn-math-pills { opacity: 1; }
     .gn-pill {
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(8, 12, 24, 0.85);
-      color: #e2e8f0;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(8,12,24,0.88); color: #e2e8f0; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .gn-pill.active, .gn-pill:hover {
-      border-color: #00e5ff;
-      color: #00e5ff;
-    }
+    .gn-pill.active, .gn-pill:hover { border-color: var(--hg-accent); color: var(--hg-accent); }
+
+    body.gn-tab-active .hg-featured,
     body.gn-tab-active .input-container,
-    body.gn-tab-active #apps-container {
-      display: none !important;
-    }
+    body.gn-tab-active #apps-container { display: none !important; }
   </style>
 </head>
 
@@ -127,19 +335,27 @@
     </button>
   </div>
 
+  <!-- Featured New Drops (Your 9 Uploaded Games) -->
+  <section class="hg-featured" aria-label="Featured Games">
+    <div class="hg-sec-hdr">
+      <h2>Featured Drops</h2>
+      <span>9 new games • tap to play</span>
+    </div>
+    <div class="hg-drop-grid" id="hg-drop-grid"></div>
+  </section>
+
   <div class="input-container">
-    <input type="text" id="search" onkeyup="bar()" placeholder="Search" />
+    <input type="text" id="search" onkeyup="bar()" placeholder="Search 330+ games…" />
     <select id="category" name="category" onchange="category()">
-      <option value="all">&#65;&#108;&#108;</option>
-      <option value="android">
-        &#65;&#110;&#100;&#114;&#111;&#105;&#100;&#32;&#69;&#109;&#117;&#108;&#97;&#116;&#111;&#114;</option>
-      <option value="2P">&#77;&#117;&#108;&#116;&#105;&#112;&#108;&#97;&#121;&#101;&#114;</option>
-      <option value="sports">&#83;&#112;&#111;&#114;&#116;&#115;</option>
-      <option value="flash">&#70;&#108;&#97;&#115;&#104;</option>
-      <option value="emu">&#69;&#109;&#117;&#108;&#97;&#116;&#111;&#114;</option>
-      <option value="local">&#76;&#111;&#99;&#97;&#108;</option>
+      <option value="all">All</option>
+      <option value="local">Local / Featured</option>
+      <option value="android">Android Emulator</option>
+      <option value="2P">Multiplayer</option>
+      <option value="sports">Sports</option>
+      <option value="flash">Flash</option>
+      <option value="emu">Emulator</option>
     </select>
-    <button type="button" id="random-game-btn" title="Launch a random game" style="margin-left:8px;padding:10px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);color:#e0f2fe;font-weight:700;cursor:pointer;">🎲 Random</button>
+    <button type="button" id="random-game-btn" title="Launch a random game">🎲 Random</button>
   </div>
 
   <div id="apps-container">
@@ -156,11 +372,83 @@
     <iframe id="gn-math-frame" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe>
   </div>
 
+  <!-- In-Page Fullscreen Game Player -->
+  <div id="hg-player" class="hg-player" aria-hidden="true">
+    <div class="hg-player-bar">
+      <div class="hg-player-title" id="hg-player-title">Game</div>
+      <div class="hg-player-acts">
+        <button type="button" class="hg-p-btn" id="hg-p-reload"><i class="fa-solid fa-rotate-right"></i> Reload</button>
+        <button type="button" class="hg-p-btn" id="hg-p-pop"><i class="fa-solid fa-arrow-up-right-from-square"></i> New Tab</button>
+        <button type="button" class="hg-p-btn" id="hg-p-fs"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+        <button type="button" class="hg-p-btn" id="hg-p-close"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+    <iframe id="hg-player-frame" allowfullscreen allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"></iframe>
+  </div>
+
   <script>
     (() => {
+      const DROPS = [
+        { title: "Just Shapes & Beats", genre: "Rhythm • Bullet Hell", url: "/games/just-shapes-beats.html", icon: "fa-music", c1: "#f43f5e", c2: "#ec4899" },
+        { title: "YOMI Hustle", genre: "Fighting • Turn-Based", url: "/games/your-only-move-is-hustle.html", icon: "fa-hand-fist", c1: "#38bdf8", c2: "#6366f1" },
+        { title: "Plants vs. Zombies", genre: "Tower Defense • Classic", url: "/games/plants-vs-zombies.html", icon: "fa-seedling", c1: "#22c55e", c2: "#84cc16" },
+        { title: "Kick The Buddy", genre: "Sandbox • Physics", url: "/games/kick-the-buddy.html", icon: "fa-burst", c1: "#fb923c", c2: "#facc15" },
+        { title: "PDTA 3D", genre: "3D Puzzle • Mystery", url: "/games/please-dont-touch-anything-3d.html", icon: "fa-cube", c1: "#a855f7", c2: "#ec4899" },
+        { title: "Cookie Clicker", genre: "Idle • Clicker", url: "/games/cookie-clicker.html", icon: "fa-cookie-bite", c1: "#f59e0b", c2: "#d97706" },
+        { title: "Web Dashers", genre: "Platformer • GD Mod", url: "/games/webdashers.html", icon: "fa-bolt", c1: "#a3e635", c2: "#22c55e" },
+        { title: "World's Hardest Game", genre: "Arcade • Hardcore", url: "/games/the-worlds-hardest-game.html", icon: "fa-skull", c1: "#ef4444", c2: "#dc2626" },
+        { title: "60 Seconds!", genre: "Survival • Strategy", url: "/games/60-seconds.html", icon: "fa-clock", c1: "#eab308", c2: "#f97316" },
+      ];
+
+      const player = document.getElementById("hg-player");
+      const pFrame = document.getElementById("hg-player-frame");
+      const pTitle = document.getElementById("hg-player-title");
+      let activeUrl = "";
+
+      function openGame(title, url) {
+        activeUrl = url;
+        pTitle.textContent = title;
+        pFrame.src = url;
+        player.classList.add("open");
+        player.setAttribute("aria-hidden", "false");
+      }
+      function closeGame() {
+        player.classList.remove("open");
+        player.setAttribute("aria-hidden", "true");
+        pFrame.src = "about:blank";
+        activeUrl = "";
+      }
+
+      document.getElementById("hg-p-close").onclick = closeGame;
+      document.getElementById("hg-p-reload").onclick = () => { if (activeUrl) pFrame.src = activeUrl; };
+      document.getElementById("hg-p-pop").onclick = () => { if (activeUrl) window.open(activeUrl, "_blank", "noopener"); };
+      document.getElementById("hg-p-fs").onclick = () => {
+        if (!document.fullscreenElement) pFrame.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+      window.addEventListener("message", (e) => { if (e.data === "h-close-game") closeGame(); });
+
+      const grid = document.getElementById("hg-drop-grid");
+      DROPS.forEach((g) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "hg-drop-card";
+        card.style.setProperty("--c1", g.c1);
+        card.style.setProperty("--c2", g.c2);
+        card.innerHTML = `
+          <div class="hg-drop-ico"><i class="fa-solid ${g.icon}"></i></div>
+          <div class="hg-drop-meta">
+            <strong>${g.title}</strong>
+            <small>${g.genre}</small>
+          </div>
+          <div class="hg-play-pill"><i class="fa-solid fa-play"></i></div>`;
+        card.onclick = () => openGame(g.title, g.url);
+        grid.appendChild(card);
+      });
+
       document.getElementById("random-game-btn")?.addEventListener("click", () => {
-        const cards = Array.from(document.querySelectorAll("#apps-container .apps a, #apps-container .apps .box, #apps-container .apps > div"));
-        if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
+        const g = DROPS[Math.floor(Math.random() * DROPS.length)];
+        openGame(g.title, g.url);
       });
 
       const GN_URL = "https://genizymath.github.io";
