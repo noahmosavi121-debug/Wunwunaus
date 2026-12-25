@@ -3091,3 +3091,496 @@
     };
   }
 })();
+
+/* ==================== HYDROGEN OS v10.0 (GALLIUM-INSPIRED SUITE) ==================== */
+(() => {
+  if (window.__h10Loaded) return;
+  window.__h10Loaded = true;
+
+  const KEY = "h10-cfg";
+  const PACKS = {
+    hydrogen:  { mode: "dark",    accent: "#38bdf8", font: "default", radius: 16, opacity: 0.88, blur: true  },
+    aero:      { mode: "light",   accent: "#0ea5e9", font: "system",  radius: 14, opacity: 0.82, blur: true  },
+    "retro 95":{ mode: "light",   accent: "#008080", font: "mono",    radius: 2,  opacity: 0.98, blur: false },
+    terminal:  { mode: "dark",    accent: "#22c55e", font: "mono",    radius: 4,  opacity: 0.94, blur: false },
+    vaporwave: { mode: "dark",    accent: "#e879f9", font: "default", radius: 18, opacity: 0.84, blur: true  },
+    midnight:  { mode: "dark",    accent: "#818cf8", font: "default", radius: 16, opacity: 0.92, blur: true  },
+    sunset:    { mode: "dark",    accent: "#fb923c", font: "default", radius: 16, opacity: 0.86, blur: true  },
+    forest:    { mode: "dark",    accent: "#34d399", font: "serif",   radius: 16, opacity: 0.88, blur: true  },
+    winter:    { mode: "dark",    accent: "#bae6fd", font: "default", radius: 18, opacity: 0.84, blur: true  },
+    minimal:   { mode: "minimal", accent: "#e4e4e7", font: "system",  radius: 10, opacity: 0.95, blur: false },
+  };
+  const SWATCHES = ["#38bdf8", "#818cf8", "#e879f9", "#f472b6", "#fb7185", "#fb923c", "#facc15", "#22c55e", "#e4e4e7"];
+
+  const defaults = {
+    pack: "hydrogen", mode: "dark", accent: "#38bdf8", font: "default",
+    radius: 16, opacity: 0.88, blur: true, anim: true, hideDock: false,
+    companion: "hydro", showCal: true, showBat: true, region: "Los Angeles",
+    clock24: false, clockSec: false, dnd: false, sfx: true,
+  };
+  let cfg = { ...defaults, ...(() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } })() };
+  const saveCfg = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+
+  function applyCfg() {
+    const b = document.body;
+    const r = document.documentElement.style;
+    r.setProperty("--h10-accent", cfg.accent);
+    r.setProperty("--os-accent", cfg.accent);
+    r.setProperty("--h10-radius", `${cfg.radius}px`);
+    r.setProperty("--h10-opacity", String(cfg.opacity));
+    b.classList.toggle("h10-light", cfg.mode === "light");
+    b.classList.toggle("h10-minimal", cfg.mode === "minimal");
+    b.classList.toggle("h10-no-blur", !cfg.blur);
+    b.classList.toggle("h10-no-anim", !cfg.anim);
+    b.classList.toggle("h10-hide-dock", !!cfg.hideDock);
+    b.classList.remove("h10-font-mono", "h10-font-system", "h10-font-serif");
+    if (cfg.font !== "default") b.classList.add(`h10-font-${cfg.font}`);
+    const cw = document.getElementById("h10-w-cal");
+    const bw = document.getElementById("h10-w-bat");
+    if (cw) cw.classList.toggle("hidden", !cfg.showCal);
+    if (bw) bw.classList.toggle("hidden", !cfg.showBat);
+    renderCompanions();
+  }
+
+  function applyPack(name) {
+    const p = PACKS[name];
+    if (!p) return;
+    cfg = { ...cfg, pack: name, ...p };
+    saveCfg();
+    applyCfg();
+    showMiniToast(`${name} theme on`);
+  }
+
+  function showMiniToast(msg) {
+    let t = document.getElementById("h10-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "h10-toast";
+      t.style.cssText = "position:fixed;top:48px;right:16px;z-index:9900;padding:8px 14px;border-radius:12px;background:rgba(13,15,20,0.92);border:1px solid rgba(255,255,255,0.14);color:#fff;font-size:14px;font-weight:700;backdrop-filter:blur(12px);transition:opacity .25s ease;pointer-events:none;opacity:0;";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = "1";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = "0"; }, 1800);
+  }
+
+  // Dock hover-reveal strip for auto-hide dock
+  const dockZone = document.createElement("div");
+  dockZone.className = "h10-dock-zone";
+  document.body.appendChild(dockZone);
+
+  // Right-side Desktop Widgets (Calendar + Live Battery)
+  const wWrap = document.createElement("div");
+  wWrap.className = "h10-widgets";
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+  const monthName = now.toLocaleString("en-US", { month: "long" }).toLowerCase();
+  const firstDow = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  let calCells = ["s","m","t","w","t","f","s"].map((d) => `<div class="h10-cal-dow">${d}</div>`).join("");
+  for (let i = 0; i < firstDow; i++) calCells += `<div class="h10-cal-day dim"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) calCells += `<div class="h10-cal-day${d === today ? " today" : ""}">${d}</div>`;
+  wWrap.innerHTML = `
+    <div class="h10-widget" id="h10-w-cal">
+      <div class="h10-cal-hdr"><span>${monthName} ${y}</span><span style="opacity:.5;font-size:12px;">${cfg.region}</span></div>
+      <div class="h10-cal-grid">${calCells}</div>
+    </div>
+    <div class="h10-widget" id="h10-w-bat">
+      <div style="font-size:12px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.08em;">battery</div>
+      <div class="h10-bat-val" id="h10-bat-val">n/a</div>
+      <div style="font-size:11.5px;opacity:.55;" id="h10-bat-sub">Checking battery status…</div>
+      <div class="h10-bat-bar"><div class="h10-bat-fill" id="h10-bat-fill" style="width:0%"></div></div>
+    </div>`;
+  document.body.appendChild(wWrap);
+
+  if (navigator.getBattery) {
+    navigator.getBattery().then((bat) => {
+      const upd = () => {
+        const pct = Math.round(bat.level * 100);
+        const val = document.getElementById("h10-bat-val");
+        const sub = document.getElementById("h10-bat-sub");
+        const fill = document.getElementById("h10-bat-fill");
+        if (val) val.textContent = `${pct}%`;
+        if (sub) sub.textContent = bat.charging ? "Charging" : "On battery";
+        if (fill) fill.style.width = `${pct}%`;
+      };
+      upd();
+      bat.addEventListener("levelchange", upd);
+      bat.addEventListener("chargingchange", upd);
+    }).catch(() => {});
+  } else {
+    const sub = document.getElementById("h10-bat-sub");
+    if (sub) sub.textContent = "battery info is not available in this browser";
+  }
+
+  // Animated Desktop Companions (Hydro & His Brother)
+  const compLayer = document.createElement("div");
+  compLayer.className = "h10-comp-layer";
+  document.body.appendChild(compLayer);
+
+  const buddySvg = (hat, shirt, hair) => `
+    <svg viewBox="0 0 60 76" width="58" height="74" fill="none">
+      <ellipse cx="30" cy="70" rx="14" ry="4" fill="rgba(0,0,0,0.35)"/>
+      <rect x="20" y="54" width="8" height="15" rx="4" fill="#1e293b"/>
+      <rect x="32" y="54" width="8" height="15" rx="4" fill="#1e293b"/>
+      <rect x="17" y="34" width="26" height="23" rx="8" fill="${shirt}"/>
+      <rect x="11" y="36" width="7" height="16" rx="3.5" fill="${shirt}"/>
+      <rect x="42" y="36" width="7" height="16" rx="3.5" fill="${shirt}"/>
+      <circle cx="30" cy="22" r="14" fill="#fde68a"/>
+      <path d="M16 20c0-8 6-13 14-13s14 5 14 13v2H16v-2z" fill="${hair}"/>
+      <path d="M15 16c2-9 28-9 30 0z" fill="${hat}"/>
+      <rect x="14" y="15" width="32" height="5" rx="2.5" fill="#e2e8f0"/>
+      <circle cx="25" cy="23" r="1.8" fill="#09090b"/>
+      <circle cx="35" cy="23" r="1.8" fill="#09090b"/>
+      <path d="M27 28q3 2.5 6 0" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+
+  const TIPS = [
+    "hey! try Settings → Appearance for 10 instant theme packs.",
+    "press Ctrl+K (or open Helium AI) to jump anywhere fast.",
+    "click any theme pack — winter & vaporwave go crazy.",
+    "right-click the desktop to tweak your workspace anytime.",
+    "tap me again whenever you wanna wave!",
+  ];
+
+  function makeBuddy(id, hat, shirt, hair, leftPct) {
+    const el = document.createElement("div");
+    el.className = "h10-buddy";
+    el.style.left = `${leftPct}%`;
+    el.innerHTML = `<div class="h10-buddy-bubble hidden"></div>${buddySvg(hat, shirt, hair)}`;
+    const bub = el.querySelector(".h10-buddy-bubble");
+    el.onclick = (e) => {
+      e.stopPropagation();
+      el.classList.remove("wave"); void el.offsetWidth; el.classList.add("wave");
+      bub.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+      bub.classList.remove("hidden");
+      clearTimeout(el._bt);
+      el._bt = setTimeout(() => bub.classList.add("hidden"), 3800);
+    };
+    return el;
+  }
+
+  function renderCompanions() {
+    compLayer.innerHTML = "";
+    if (cfg.companion === "hydro" || cfg.companion === "both") {
+      compLayer.appendChild(makeBuddy("hydro", "#2563eb", "#1d4ed8", "#78350f", 26));
+    }
+    if (cfg.companion === "brother" || cfg.companion === "both") {
+      compLayer.appendChild(makeBuddy("brother", "#b91c1c", "#991b1b", "#451a03", 70));
+    }
+  }
+  setInterval(() => {
+    if (!cfg.anim) return;
+    compLayer.querySelectorAll(".h10-buddy").forEach((b) => {
+      if (Math.random() > 0.55) return;
+      const cur = parseFloat(b.style.left) || 30;
+      const nxt = Math.max(8, Math.min(86, cur + (Math.random() * 14 - 7)));
+      b.style.left = `${nxt}%`;
+    });
+  }, 5500);
+
+  // Floating Window Helper for new v10.0 apps (Settings, Helium AI, Event)
+  function openH10Win(id, title, w, h, buildFn) {
+    let win = document.getElementById(`h10-win-${id}`);
+    if (win) { win.style.display = "flex"; win.style.zIndex = String(Date.now() % 9000 + 600); return; }
+    win = document.createElement("div");
+    win.id = `h10-win-${id}`;
+    win.className = "os-window";
+    win.style.cssText = `position:fixed;left:calc(50% - ${w / 2}px);top:calc(50% - ${h / 2}px);width:min(${w}px,94vw);height:min(${h}px,84vh);display:flex;flex-direction:column;border-radius:var(--h10-radius);overflow:hidden;background:rgba(13,15,20,0.94);border:1px solid rgba(255,255,255,0.14);box-shadow:0 28px 75px rgba(0,0,0,0.68);z-index:8200;color:#f4f4f5;backdrop-filter:blur(var(--h10-blur));`;
+    win.innerHTML = `
+      <div class="h10-win-hdr" style="height:36px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.08);cursor:move;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" data-cl style="width:12px;height:12px;border-radius:50%;border:none;background:#ff5f57;cursor:pointer;"></button>
+          <span style="width:12px;height:12px;border-radius:50%;background:#febc2e;display:inline-block;"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#28c840;display:inline-block;"></span>
+          <strong style="margin-left:8px;font-size:15px;">${title}</strong>
+        </div>
+      </div>
+      <div class="h10-win-body" style="flex:1;min-height:0;overflow:hidden;"></div>`;
+    document.body.appendChild(win);
+    win.querySelector("[data-cl]").onclick = () => win.remove();
+    // Simple drag
+    const hdr = win.querySelector(".h10-win-hdr");
+    hdr.onpointerdown = (e) => {
+      if (e.target.closest("button")) return;
+      const sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop;
+      const mv = (ev) => { win.style.left = `${ev.clientX - sx}px`; win.style.top = `${Math.max(32, ev.clientY - sy)}px`; };
+      const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", up);
+    };
+    buildFn(win.querySelector(".h10-win-body"));
+  }
+
+  // Categorized macOS-style Settings App
+  function openGSettings() {
+    openH10Win("gsettings", "settings", 760, 500, (body) => {
+      const tabs = [
+        ["appearance", "fa-palette", "appearance"],
+        ["desktop", "fa-desktop", "desktop"],
+        ["dock", "fa-grip", "dock"],
+        ["accounts", "fa-user", "accounts"],
+        ["storage", "fa-hard-drive", "storage"],
+        ["shortcuts", "fa-keyboard", "shortcuts"],
+        ["about", "fa-circle-info", "about"],
+      ];
+      let active = "appearance";
+      const render = () => {
+        const nav = tabs.map(([id, ic, lbl]) => `<button type="button" class="h10-gset-tab${active === id ? " active" : ""}" data-t="${id}"><i class="fa-solid ${ic}" style="width:16px;"></i> ${lbl}</button>`).join("");
+        let pane = "";
+        if (active === "appearance") {
+          pane = `
+            <h3 class="h10-gset-title">appearance</h3>
+            <div class="h10-gset-sec">theme pack</div>
+            <div class="h10-pack-grid">${Object.keys(PACKS).map((p) => `<button type="button" class="h10-pack-btn${cfg.pack === p ? " active" : ""}" data-pack="${p}">${p}</button>`).join("")}</div>
+            <div class="h10-gset-sec">fine tuning</div>
+            <div class="h10-gset-row"><div><strong>theme mode</strong><small>dark, light, or flat minimal look</small></div>
+              <div class="h10-seg">${["dark","light","minimal"].map((m) => `<button type="button" class="${cfg.mode === m ? "active" : ""}" data-mode="${m}">${m}</button>`).join("")}</div>
+            </div>
+            <div class="h10-gset-row"><div><strong>accent colour</strong><small>selected items, buttons and sliders</small></div>
+              <div class="h10-swatches">${SWATCHES.map((c) => `<button type="button" class="h10-swatch${cfg.accent.toLowerCase() === c ? " active" : ""}" style="background:${c}" data-ac="${c}"></button>`).join("")}<input type="color" id="h10-ac-pick" value="${cfg.accent}" style="width:24px;height:24px;border:none;background:none;cursor:pointer;"/></div>
+            </div>
+            <div class="h10-gset-row"><div><strong>interface font</strong><small>typeface used across the system</small></div>
+              <div class="h10-seg">${["default","mono","system","serif"].map((f) => `<button type="button" class="${cfg.font === f ? "active" : ""}" data-font="${f}">${f}</button>`).join("")}</div>
+            </div>
+            <div class="h10-gset-row"><div><strong>corner roundness</strong><small>${cfg.radius}px radius</small></div>
+              <input type="range" id="h10-rad" min="2" max="26" value="${cfg.radius}"/>
+            </div>
+            <div class="h10-gset-row"><div><strong>window opacity</strong><small>${Math.round(cfg.opacity * 100)}%</small></div>
+              <input type="range" id="h10-op" min="55" max="100" value="${Math.round(cfg.opacity * 100)}"/>
+            </div>
+            <div class="h10-gset-row"><div><strong>glass blur</strong><small>frosted panels & windows</small></div>
+              <input type="checkbox" id="h10-blur" ${cfg.blur ? "checked" : ""}/>
+            </div>
+            <div class="h10-gset-row"><div><strong>companion</strong><small>who hangs out on your desktop</small></div>
+              <div class="h10-seg">${["hydro","brother","both","none"].map((c) => `<button type="button" class="${cfg.companion === c ? "active" : ""}" data-comp="${c}">${c}</button>`).join("")}</div>
+            </div>
+            <div class="h10-gset-row"><div><strong>animations</strong><small>window motion and buddy idle</small></div>
+              <input type="checkbox" id="h10-anim" ${cfg.anim ? "checked" : ""}/>
+            </div>
+            <button type="button" class="h10-btn" id="h10-reset">reset appearance</button>`;
+        } else if (active === "desktop") {
+          pane = `
+            <h3 class="h10-gset-title">desktop & widgets</h3>
+            <div class="h10-gset-row"><div><strong>calendar widget</strong><small>monthly grid in top right</small></div><input type="checkbox" id="h10-scal" ${cfg.showCal ? "checked" : ""}/></div>
+            <div class="h10-gset-row"><div><strong>battery widget</strong><small>live battery level card</small></div><input type="checkbox" id="h10-sbat" ${cfg.showBat ? "checked" : ""}/></div>
+            <div class="h10-gset-row"><div><strong>region</strong><small>displayed on calendar header</small></div><input type="text" id="h10-reg" value="${cfg.region}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:4px 8px;color:#fff;width:130px;"/></div>
+            <button type="button" class="h10-btn primary" id="h10-open-ev">preview 2x bits event card</button>`;
+        } else if (active === "dock") {
+          pane = `
+            <h3 class="h10-gset-title">dock</h3>
+            <div class="h10-gset-row"><div><strong>auto-hide dock</strong><small>reveal when pointer hits bottom edge</small></div><input type="checkbox" id="h10-hd" ${cfg.hideDock ? "checked" : ""}/></div>`;
+        } else if (active === "accounts") {
+          const me = localStorage.getItem("nh-display-name") || "Jsaguy";
+          pane = `
+            <h3 class="h10-gset-title">accounts</h3>
+            <div class="h10-gset-row"><div><strong>${me}</strong><small>signed in locally</small></div><button type="button" class="h10-btn" id="h10-edit-name">rename</button></div>`;
+        } else if (active === "storage") {
+          pane = `
+            <h3 class="h10-gset-title">storage</h3>
+            <div class="h10-gset-row"><div><strong>browser storage</strong><small id="h10-stor-info">checking quota…</small></div><button type="button" class="h10-btn" id="h10-clr-cache">clear cached prefs</button></div>`;
+          navigator.storage?.estimate?.().then((e) => {
+            const el = body.querySelector("#h10-stor-info");
+            if (el) el.textContent = `${((e.usage || 0) / 1e6).toFixed(2)} MB used of ${((e.quota || 0) / 1e9).toFixed(1)} GB`;
+          });
+        } else if (active === "shortcuts") {
+          pane = `
+            <h3 class="h10-gset-title">shortcuts</h3>
+            <div class="h10-gset-row"><strong>alt + tab</strong><small>switch open windows</small></div>
+            <div class="h10-gset-row"><strong>ctrl + k</strong><small>quick spotlight search</small></div>
+            <div class="h10-gset-row"><strong>double-click titlebar</strong><small>maximize window</small></div>`;
+        } else {
+          pane = `
+            <h3 class="h10-gset-title">about hydrogen OS</h3>
+            <div class="h10-gset-row"><strong>version</strong><small>10.0 obsidian</small></div>
+            <div class="h10-gset-row"><strong>platform</strong><small>${navigator.platform || "web"}</small></div>
+            <div class="h10-gset-row"><strong>cpu cores</strong><small>${navigator.hardwareConcurrency || "n/a"}</small></div>
+            <div class="h10-gset-row"><strong>display</strong><small>${screen.width} × ${screen.height}</small></div>
+            <div class="h10-gset-row"><strong>timezone</strong><small>${Intl.DateTimeFormat().resolvedOptions().timeZone}</small></div>
+            <button type="button" class="h10-btn primary" id="h10-replay-wiz">replay setup tour</button>`;
+        }
+        body.innerHTML = `<div class="h10-gset"><div class="h10-gset-nav">${nav}</div><div class="h10-gset-body">${pane}</div></div>`;
+        body.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { active = b.dataset.t; render(); });
+        body.querySelectorAll("[data-pack]").forEach((b) => b.onclick = () => { applyPack(b.dataset.pack); render(); });
+        body.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { cfg.mode = b.dataset.mode; saveCfg(); applyCfg(); render(); });
+        body.querySelectorAll("[data-ac]").forEach((b) => b.onclick = () => { cfg.accent = b.dataset.ac; saveCfg(); applyCfg(); render(); });
+        body.querySelectorAll("[data-font]").forEach((b) => b.onclick = () => { cfg.font = b.dataset.font; saveCfg(); applyCfg(); render(); });
+        body.querySelectorAll("[data-comp]").forEach((b) => b.onclick = () => { cfg.companion = b.dataset.comp; saveCfg(); applyCfg(); render(); });
+        const acp = body.querySelector("#h10-ac-pick"); if (acp) acp.oninput = (e) => { cfg.accent = e.target.value; saveCfg(); applyCfg(); };
+        const rad = body.querySelector("#h10-rad"); if (rad) rad.oninput = (e) => { cfg.radius = +e.target.value; saveCfg(); applyCfg(); };
+        const op = body.querySelector("#h10-op"); if (op) op.oninput = (e) => { cfg.opacity = +e.target.value / 100; saveCfg(); applyCfg(); };
+        const bl = body.querySelector("#h10-blur"); if (bl) bl.onchange = (e) => { cfg.blur = e.target.checked; saveCfg(); applyCfg(); };
+        const an = body.querySelector("#h10-anim"); if (an) an.onchange = (e) => { cfg.anim = e.target.checked; saveCfg(); applyCfg(); };
+        const rst = body.querySelector("#h10-reset"); if (rst) rst.onclick = () => { cfg = { ...defaults }; saveCfg(); applyCfg(); render(); };
+        const sc = body.querySelector("#h10-scal"); if (sc) sc.onchange = (e) => { cfg.showCal = e.target.checked; saveCfg(); applyCfg(); };
+        const sb = body.querySelector("#h10-sbat"); if (sb) sb.onchange = (e) => { cfg.showBat = e.target.checked; saveCfg(); applyCfg(); };
+        const rg = body.querySelector("#h10-reg"); if (rg) rg.onchange = (e) => { cfg.region = e.target.value.trim() || "Los Angeles"; saveCfg(); showMiniToast("region updated"); };
+        const hd = body.querySelector("#h10-hd"); if (hd) hd.onchange = (e) => { cfg.hideDock = e.target.checked; saveCfg(); applyCfg(); };
+        const oe = body.querySelector("#h10-open-ev"); if (oe) oe.onclick = () => showEventCard();
+        const en = body.querySelector("#h10-edit-name"); if (en) en.onclick = () => { const n = prompt("Display name:", localStorage.getItem("nh-display-name") || "Jsaguy"); if (n) { localStorage.setItem("nh-display-name", n.trim()); render(); } };
+        const cc = body.querySelector("#h10-clr-cache"); if (cc) cc.onclick = () => { localStorage.removeItem(KEY); cfg = { ...defaults }; applyCfg(); showMiniToast("preferences reset"); render(); };
+        const rw = body.querySelector("#h10-replay-wiz"); if (rw) rw.onclick = () => openSetupWizard();
+      };
+      render();
+    });
+  }
+
+  // Helium AI Assistant App (built-in local OS command helper)
+  function openHeliumAI() {
+    openH10Win("helium", "helium", 680, 460, (body) => {
+      const me = localStorage.getItem("nh-display-name") || "guest";
+      body.innerHTML = `
+        <div class="h10-ai">
+          <div class="h10-ai-side">
+            <button type="button" class="h10-btn" id="h10-ai-new" style="width:100%;">+ new chat</button>
+            <div style="font-size:11px;opacity:.45;margin:8px 4px 2px;text-transform:uppercase;letter-spacing:.08em;">tips</div>
+            <div style="font-size:12.5px;opacity:.68;padding:0 4px;">Try: "winter theme", "open settings", "what time is it", "show event"</div>
+          </div>
+          <div class="h10-ai-main">
+            <div class="h10-ai-msgs" id="h10-ai-msgs">
+              <div class="h10-ai-empty"><div class="h10-ai-spin">✦</div><h3 style="margin:0;font-size:26px;">good evening, ${me.toLowerCase()}</h3><div style="opacity:.55;font-size:14px;">helium • local assistant</div></div>
+            </div>
+            <form class="h10-ai-form" id="h10-ai-form">
+              <input id="h10-ai-inp" type="text" placeholder="how can helium help?" autocomplete="off"/>
+              <button type="submit" class="h10-btn primary">↑</button>
+            </form>
+          </div>
+        </div>`;
+      const msgs = body.querySelector("#h10-ai-msgs");
+      const add = (txt, who) => {
+        msgs.querySelector(".h10-ai-empty")?.remove();
+        const d = document.createElement("div");
+        d.className = `h10-ai-msg ${who}`;
+        d.textContent = txt;
+        msgs.appendChild(d);
+        msgs.scrollTop = msgs.scrollHeight;
+      };
+      body.querySelector("#h10-ai-new").onclick = () => {
+        msgs.innerHTML = `<div class="h10-ai-empty"><div class="h10-ai-spin">✦</div><h3 style="margin:0;font-size:26px;">good evening, ${me.toLowerCase()}</h3><div style="opacity:.55;font-size:14px;">helium • local assistant</div></div>`;
+      };
+      body.querySelector("#h10-ai-form").onsubmit = (e) => {
+        e.preventDefault();
+        const inp = body.querySelector("#h10-ai-inp");
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = "";
+        add(q, "user");
+        const ql = q.toLowerCase();
+        const packHit = Object.keys(PACKS).find((p) => ql.includes(p));
+        let reply = `Got it — I'm running locally on Hydrogen OS v10.0. Ask me to switch themes (like "winter theme"), open "settings", check the "time", or "show event"!`;
+        if (packHit) { applyPack(packHit); reply = `Switched your theme pack to "${packHit}"!`; }
+        else if (ql.includes("setting")) { openGSettings(); reply = "Opened Settings for you."; }
+        else if (ql.includes("event") || ql.includes("bits")) { showEventCard(); reply = "Popped up the 2x bits event card!"; }
+        else if (ql.includes("time")) { reply = `It's currently ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} (${cfg.region}).`; }
+        else if (ql.includes("tour") || ql.includes("setup")) { openSetupWizard(); reply = "Launched the setup tour!"; }
+        setTimeout(() => add(reply, "bot"), 180);
+      };
+    });
+  }
+
+  // 2x Bits Event Countdown Card
+  function showEventCard() {
+    document.getElementById("h10-ev-ov")?.remove();
+    const ov = document.createElement("div");
+    ov.id = "h10-ev-ov";
+    ov.className = "h10-overlay";
+    const target = Date.now() + 8 * 86400000 + 17 * 3600000 + 3600000;
+    ov.innerHTML = `
+      <div class="h10-event-card">
+        <span class="h10-ev-badge">limited event</span>
+        <div class="h10-ev-title">2x bits</div>
+        <div style="opacity:.7;font-size:15px;margin-top:4px;">on everything you earn</div>
+        <div class="h10-ev-timer">
+          <div class="h10-ev-box"><strong id="ev-d">8</strong><span>DAYS</span></div>
+          <div class="h10-ev-box"><strong id="ev-h">17</strong><span>HRS</span></div>
+          <div class="h10-ev-box"><strong id="ev-m">00</strong><span>MIN</span></div>
+          <div class="h10-ev-box"><strong id="ev-s">00</strong><span>SEC</span></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="button" class="h10-btn primary" id="h10-ev-winter">try winter theme</button>
+          <button type="button" class="h10-btn" id="h10-ev-close">close</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    const iv = setInterval(() => {
+      if (!document.body.contains(ov)) { clearInterval(iv); return; }
+      const diff = Math.max(0, target - Date.now());
+      ov.querySelector("#ev-d").textContent = String(Math.floor(diff / 86400000));
+      ov.querySelector("#ev-h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+      ov.querySelector("#ev-m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      ov.querySelector("#ev-s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    }, 1000);
+    ov.querySelector("#h10-ev-winter").onclick = () => { applyPack("winter"); ov.remove(); };
+    ov.querySelector("#h10-ev-close").onclick = () => ov.remove();
+  }
+
+  // First-Boot Setup Wizard (account → companion → region → finish)
+  function openSetupWizard() {
+    document.getElementById("h10-wiz-ov")?.remove();
+    const ov = document.createElement("div");
+    ov.id = "h10-wiz-ov";
+    ov.className = "h10-overlay";
+    let step = 0;
+    const render = () => {
+      let content = "";
+      if (step === 0) {
+        content = `<h2>your account</h2><div class="h10-wiz-sub">pick a display name or continue as guest</div>
+          <input id="h10-w-name" type="text" placeholder="username" value="${localStorage.getItem("nh-display-name") || "Jsaguy"}" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;font-size:16px;"/>`;
+      } else if (step === 1) {
+        content = `<h2>companion</h2><div class="h10-wiz-sub">they hang out on your desktop — switch anytime in settings</div>
+          <div class="h10-wiz-grid">${[["hydro","hydro","blue beanie buddy"],["brother","his brother","red cap buddy"],["both","both","the whole squad"],["none","nobody","clean desktop"]].map(([k,t,s]) => `<button type="button" class="h10-wiz-opt${cfg.companion === k ? " active" : ""}" data-wc="${k}"><strong>${t}</strong><div style="font-size:12px;opacity:.6;">${s}</div></button>`).join("")}</div>`;
+      } else if (step === 2) {
+        content = `<h2>theme pack</h2><div class="h10-wiz-sub">one click sets colours, fonts & vibe</div>
+          <div class="h10-pack-grid">${["hydrogen","winter","vaporwave","midnight","terminal","aero","sunset","minimal"].map((p) => `<button type="button" class="h10-pack-btn${cfg.pack === p ? " active" : ""}" data-wp="${p}">${p}</button>`).join("")}</div>`;
+      }
+      ov.innerHTML = `<div class="h10-wiz-card">
+        <div class="h10-wiz-top"><span class="h10-wiz-brand">hydrogen</span><button type="button" class="h10-btn" id="h10-w-skip" style="padding:4px 10px;font-size:12.5px;">skip</button></div>
+        ${content}
+        <div class="h10-wiz-foot">
+          <button type="button" class="h10-btn" id="h10-w-back" ${step === 0 ? "disabled style='opacity:.35'" : ""}>← back</button>
+          <button type="button" class="h10-btn primary" id="h10-w-next">${step === 2 ? "finish" : "continue →"}</button>
+        </div>
+      </div>`;
+      ov.querySelector("#h10-w-skip").onclick = () => { localStorage.setItem("h10-seen-setup", "1"); ov.remove(); };
+      ov.querySelector("#h10-w-back").onclick = () => { if (step > 0) { step--; render(); } };
+      ov.querySelectorAll("[data-wc]").forEach((b) => b.onclick = () => { cfg.companion = b.dataset.wc; saveCfg(); applyCfg(); render(); });
+      ov.querySelectorAll("[data-wp]").forEach((b) => b.onclick = () => { applyPack(b.dataset.wp); render(); });
+      ov.querySelector("#h10-w-next").onclick = () => {
+        if (step === 0) {
+          const v = ov.querySelector("#h10-w-name")?.value?.trim();
+          if (v) localStorage.setItem("nh-display-name", v);
+        }
+        if (step < 2) { step++; render(); }
+        else { localStorage.setItem("h10-seen-setup", "1"); ov.remove(); showMiniToast("welcome to hydrogen v10!"); }
+      };
+    };
+    document.body.appendChild(ov);
+    render();
+  }
+
+  // Add compact quick-launch pills for Settings v10 & Helium AI on the dock
+  const dock = document.getElementById("os-dock");
+  if (dock && !document.getElementById("h10-dk-set")) {
+    const mk = (id, title, ic, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = id; b.className = "os-dock-item"; b.title = title;
+      b.innerHTML = `<i class="fa-solid ${ic}"></i>`;
+      b.onclick = fn;
+      return b;
+    };
+    dock.appendChild(mk("h10-dk-ai", "Helium AI", "fa-sparkles", openHeliumAI));
+    dock.appendChild(mk("h10-dk-set", "Settings v10", "fa-sliders", openGSettings));
+  }
+
+  // Expose globally
+  window.openH10Settings = openGSettings;
+  window.openHeliumAI = openHeliumAI;
+  window.openH10Event = showEventCard;
+  window.openH10Setup = openSetupWizard;
+
+  applyCfg();
+  if (localStorage.getItem("h10-seen-setup") !== "1") {
+    setTimeout(openSetupWizard, 900);
+  }
+})();
