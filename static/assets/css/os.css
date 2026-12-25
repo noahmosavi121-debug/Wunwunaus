@@ -2644,3 +2644,229 @@ body.os-live-wall .os-wallpaper {
 }
 .os-wn-card h3 { margin: 0 0 6px; font-size: 26px; font-weight: 800; }
 .os-wn-list { margin: 10px 0 16px; padding-left: 18px; font-size: 16px; line-height: 1.5; color: rgba(228,228,231,0.88); }
+
+/* ==================== HYDROGEN OS v10.0 (GALLIUM-INSPIRED POLISH) ==================== */
+:root {
+  --h10-radius: 16px;
+  --h10-opacity: 0.88;
+  --h10-blur: 22px;
+  --h10-accent: #38bdf8;
+  --h10-font: "Smooch Sans", system-ui, -apple-system, sans-serif;
+}
+
+body.h10-font-mono, body.h10-font-mono button, body.h10-font-mono input, body.h10-font-mono select {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+body.h10-font-system, body.h10-font-system button, body.h10-font-system input, body.h10-font-system select {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+body.h10-font-serif, body.h10-font-serif button, body.h10-font-serif input, body.h10-font-serif select {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+
+body.h10-light {
+  --os-bg: #eef2f7;
+  --os-text: #0f172a;
+  color: #0f172a !important;
+}
+body.h10-light .os-window,
+body.h10-light .h10-widget,
+body.h10-light .h10-gset-card,
+body.h10-light .h10-wiz-card,
+body.h10-light .h10-event-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+body.h10-minimal .os-window,
+body.h10-minimal .h10-widget {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body.h10-no-blur .os-window,
+body.h10-no-blur .h10-widget,
+body.h10-no-blur #os-dock {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.h10-no-anim * {
+  animation: none !important;
+  transition: none !important;
+}
+body.h10-hide-dock #os-dock {
+  transform: translateX(-50%) translateY(120%);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+body.h10-hide-dock #os-dock:hover,
+body.h10-hide-dock .h10-dock-zone:hover + #os-dock {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.h10-dock-zone {
+  position: fixed; left: 10%; right: 10%; bottom: 0; height: 14px; z-index: 4999; pointer-events: auto;
+}
+
+/* Right-side Obsidian Desktop Widgets (Calendar + Battery) */
+.h10-widgets {
+  position: fixed; top: 52px; right: 16px; width: 226px; z-index: 120;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+}
+.h10-widget {
+  pointer-events: auto;
+  background: rgba(13, 15, 20, var(--h10-opacity));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--h10-radius);
+  padding: 12px 13px;
+  color: #f4f4f5;
+  backdrop-filter: blur(var(--h10-blur));
+  -webkit-backdrop-filter: blur(var(--h10-blur));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.h10-widget.hidden { display: none; }
+.h10-cal-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.h10-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12px; }
+.h10-cal-dow { opacity: 0.45; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.h10-cal-day { padding: 3px 0; border-radius: 99px; font-weight: 600; opacity: 0.85; }
+.h10-cal-day.today { background: var(--h10-accent); color: #09090b; font-weight: 900; opacity: 1; }
+.h10-cal-day.dim { opacity: 0.25; }
+.h10-bat-val { font-size: 26px; font-weight: 800; line-height: 1.05; }
+.h10-bat-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); margin-top: 8px; overflow: hidden; }
+.h10-bat-fill { height: 100%; border-radius: 99px; background: var(--h10-accent); transition: width 0.3s ease; }
+
+/* Animated Desktop Companions (Hydro & His Brother) */
+.h10-comp-layer {
+  position: fixed; left: 0; right: 0; bottom: 72px; height: 96px;
+  pointer-events: none; z-index: 4500;
+}
+.h10-buddy {
+  position: absolute; bottom: 0; width: 58px; height: 74px;
+  pointer-events: auto; cursor: pointer;
+  animation: h10Bob 2.6s ease-in-out infinite;
+  transition: left 1.8s ease-in-out, transform 0.2s ease;
+  user-select: none;
+}
+.h10-buddy:hover { transform: scale(1.12) translateY(-4px); }
+.h10-buddy.wave svg { animation: h10Wave 0.45s ease 3; }
+@keyframes h10Bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes h10Wave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-10deg); } }
+.h10-buddy-bubble {
+  position: absolute; bottom: 78px; left: 50%; transform: translateX(-50%);
+  width: 210px; padding: 9px 11px; border-radius: 13px;
+  background: rgba(13, 15, 20, 0.96); border: 1px solid rgba(255,255,255,0.16);
+  color: #f4f4f5; font-size: 13.5px; line-height: 1.3;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55); pointer-events: auto;
+}
+.h10-buddy-bubble.hidden { display: none; }
+
+/* Categorized Settings App (macOS-style Sidebar) */
+.h10-gset {
+  display: grid; grid-template-columns: 162px 1fr; height: 100%; min-height: 410px;
+  background: rgba(12, 14, 18, 0.95); color: #f4f4f5;
+}
+.h10-gset-nav {
+  border-right: 1px solid rgba(255,255,255,0.08); padding: 10px 8px;
+  display: flex; flex-direction: column; gap: 3px; overflow-y: auto;
+}
+.h10-gset-tab {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: 8px; border: none; background: transparent; color: rgba(244,244,245,0.68);
+  font-size: 14.5px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.h10-gset-tab:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.h10-gset-tab.active { background: var(--h10-accent); color: #09090b; }
+.h10-gset-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.h10-gset-title { font-size: 24px; font-weight: 800; margin: 0; }
+.h10-gset-sec { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.52; margin-top: 4px; }
+.h10-gset-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.h10-gset-row strong { display: block; font-size: 15.5px; }
+.h10-gset-row small { display: block; font-size: 12.5px; opacity: 0.58; }
+.h10-pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 7px; }
+.h10-pack-btn {
+  padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05); color: #f4f4f5; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; text-align: center;
+}
+.h10-pack-btn.active { border-color: var(--h10-accent); background: rgba(56,189,248,0.18); color: #fff; }
+.h10-swatches { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.h10-swatch {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+}
+.h10-swatch.active { border-color: #fff; transform: scale(1.12); }
+.h10-seg { display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 9px; padding: 3px; gap: 2px; }
+.h10-seg button {
+  padding: 4px 10px; border-radius: 7px; border: none; background: transparent;
+  color: rgba(244,244,245,0.72); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.h10-seg button.active { background: var(--h10-accent); color: #09090b; }
+
+/* Setup Wizard Modal */
+.h10-overlay {
+  position: fixed; inset: 0; z-index: 9800; display: grid; place-items: center;
+  background: rgba(5, 7, 11, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.h10-overlay.hidden { display: none; }
+.h10-wiz-card {
+  width: min(500px, 92vw); padding: 24px; border-radius: 24px;
+  background: rgba(13, 15, 20, 0.94); border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.75); color: #f4f4f5;
+}
+.h10-wiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.h10-wiz-brand { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.9; }
+.h10-wiz-card h2 { margin: 0 0 4px; font-size: 30px; font-weight: 800; }
+.h10-wiz-sub { font-size: 15px; opacity: 0.65; margin-bottom: 16px; }
+.h10-wiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+.h10-wiz-opt {
+  padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05); color: #f4f4f5; cursor: pointer; text-align: center;
+}
+.h10-wiz-opt.active { border-color: var(--h10-accent); background: rgba(56,189,248,0.16); }
+.h10-wiz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+.h10-btn {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07); color: #f4f4f5; font-size: 14.5px; font-weight: 700; cursor: pointer;
+}
+.h10-btn.primary { background: #ffffff; color: #09090b; border-color: transparent; }
+
+/* 2x Bits Limited Event Card */
+.h10-event-card {
+  width: min(390px, 92vw); padding: 24px; border-radius: 22px; text-align: center;
+  background: radial-gradient(circle at 50% 0%, rgba(239,68,68,0.22), transparent 60%), rgba(13, 15, 20, 0.96);
+  border: 1px solid rgba(239, 68, 68, 0.35); color: #f4f4f5;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.75);
+}
+.h10-ev-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 99px;
+  background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.45);
+  color: #fca5a5; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.h10-ev-title { font-size: 46px; font-weight: 900; margin: 6px 0 0; line-height: 1; }
+.h10-ev-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+.h10-ev-box {
+  padding: 10px 6px; border-radius: 12px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.h10-ev-box strong { display: block; font-size: 24px; line-height: 1; }
+.h10-ev-box span { font-size: 10px; opacity: 0.55; letter-spacing: 0.08em; }
+
+/* Helium AI Assistant App */
+.h10-ai { display: grid; grid-template-columns: 170px 1fr; height: 100%; min-height: 390px; background: #0c0d11; color: #f4f4f5; }
+.h10-ai-side { border-right: 1px solid rgba(255,255,255,0.08); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.h10-ai-main { display: flex; flex-direction: column; min-height: 0; }
+.h10-ai-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.h10-ai-empty { margin: auto; text-align: center; opacity: 0.9; }
+.h10-ai-spin { font-size: 32px; color: var(--h10-accent); display: inline-block; animation: h10Spin 8s linear infinite; margin-bottom: 8px; }
+@keyframes h10Spin { to { transform: rotate(360deg); } }
+.h10-ai-msg { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 15px; line-height: 1.4; }
+.h10-ai-msg.user { align-self: flex-end; background: var(--h10-accent); color: #09090b; font-weight: 700; }
+.h10-ai-msg.bot { align-self: flex-start; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09); }
+.h10-ai-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+.h10-ai-form input {
+  flex: 1; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05); color: #fff; padding: 8px 14px; font-size: 14.5px; outline: none;
+}
